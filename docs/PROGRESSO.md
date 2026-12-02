@@ -10,7 +10,7 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
 | ------ | ------------------------------------- | ------ | ------------------------------ |
 | 0      | Fundação do projeto                   | ✅     | Aprovado em 02/12/2026         |
 | 1      | Banco, login e permissões             | ✅     | Aprovado em 02/12/2026         |
-| 2      | Layout, navegação e identidade visual | 🔨     | Em homologação (PR)            |
+| 2      | Layout, navegação e identidade visual | ✅     | Aprovado em 02/12/2026         |
 | 3      | Cadastros base                        | ⏳     | Precisa das regras de comissão |
 
 ## Fase 2 — Versão enxuta em uso real
@@ -71,3 +71,5 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
   cartões no celular, máscaras e validações BR com CNPJ alfanumérico, abas, linha do tempo, estados,
   confirmação, toasts, cartões de indicador), PWA (manifest, ícones, service worker com push
   preparado, /offline, /instalar) e vitrine /design. 44 testes de unidade e 33 de tela.
+- **02/12/2026 — Módulo 2 aprovado:** migration `tema_perfil` aplicada na produção; texto branco no
+  botão laranja mantido (D32).
