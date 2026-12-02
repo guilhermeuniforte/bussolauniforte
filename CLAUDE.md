@@ -103,8 +103,8 @@ Os dois projetos Supabase ficam na organização "aTrinca" (plano Free), região
 - Homologação `bussola-v2-homolog`: ref `xrbwstbzfdritrcdeksh` — https://xrbwstbzfdritrcdeksh.supabase.co
 - Produção `bussola-v2-prod`: ref `jzxeaffjkbzvdepdfoxc` — https://jzxeaffjkbzvdepdfoxc.supabase.co
 
-Para juntar um módulo aprovado: `git merge --no-ff` local na `main` e `git push` (o merge pela API do
-GitHub não dispara o deploy da Vercel). Confira depois se o deploy de produção saiu.
+Depois de juntar um módulo na `main`, confira se o deploy de produção saiu na Vercel (às vezes leva
+alguns minutos para começar; se não começar em ~10 min, um push na `main` dispara de novo).
 
 Migrations aplicadas pelo conector do Supabase recebem a versão do momento da aplicação; renomeie o
 arquivo local para a mesma versão (veja `list_migrations`), para o CLI e o banco ficarem iguais.
