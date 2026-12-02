@@ -2,7 +2,7 @@
 // para poder testar com Vitest.
 
 /** Páginas abertas sem sessão. */
-const ROTAS_PUBLICAS = ['/entrar', '/esqueci-senha', '/auth/confirmar']
+const ROTAS_PUBLICAS = ['/entrar', '/esqueci-senha', '/auth/confirmar', '/offline', '/instalar']
 
 /** Páginas que exigem sessão, mas que o usuário acessa logo depois do link de convite. */
 const ROTAS_DE_SENHA = ['/definir-senha']

@@ -96,6 +96,7 @@ export type Database = {
           id: string
           nome: string
           papel: Database['public']['Enums']['papel_usuario']
+          tema: string
         }
         Insert: {
           ativo?: boolean
@@ -105,6 +106,7 @@ export type Database = {
           id: string
           nome: string
           papel?: Database['public']['Enums']['papel_usuario']
+          tema?: string
         }
         Update: {
           ativo?: boolean
@@ -114,6 +116,7 @@ export type Database = {
           id?: string
           nome?: string
           papel?: Database['public']['Enums']['papel_usuario']
+          tema?: string
         }
         Relationships: []
       }

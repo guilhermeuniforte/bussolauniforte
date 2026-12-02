@@ -1,0 +1,110 @@
+import {
+  BarChart3,
+  Bot,
+  CalendarCheck,
+  FileStack,
+  FileText,
+  Handshake,
+  HandCoins,
+  LayoutDashboard,
+  Megaphone,
+  RefreshCw,
+  Settings,
+  ShieldAlert,
+  Target,
+  Users,
+  Wallet,
+  type LucideIcon,
+} from 'lucide-react'
+
+export type ItemMenu = {
+  rotulo: string
+  href: string
+  icone: LucideIcon
+  /** Módulo do plano em que a tela chega. Sem valor = já disponível. */
+  emBreveModulo?: number
+  /** Busca global: palavras extras para achar o item. */
+  palavras?: string[]
+}
+
+export type SecaoMenu = { titulo: string; itens: ItemMenu[] }
+
+/** Menu principal na ordem do plano. Quando um módulo ficar pronto, basta tirar `emBreveModulo`. */
+export const SECOES_MENU: SecaoMenu[] = [
+  {
+    titulo: 'Principal',
+    itens: [
+      { rotulo: 'Início', href: '/', icone: LayoutDashboard, palavras: ['meu dia', 'resumo'] },
+      { rotulo: 'Clientes', href: '/clientes', icone: Users, emBreveModulo: 4 },
+      {
+        rotulo: 'Apólices',
+        href: '/apolices',
+        icone: FileText,
+        emBreveModulo: 6,
+        palavras: ['endossos'],
+      },
+      { rotulo: 'Renovações', href: '/renovacoes', icone: RefreshCw, emBreveModulo: 7 },
+      { rotulo: 'Crédito e Consórcio', href: '/credito', icone: HandCoins, emBreveModulo: 20 },
+    ],
+  },
+  {
+    titulo: 'Operação',
+    itens: [
+      {
+        rotulo: 'Financeiro',
+        href: '/financeiro',
+        icone: Wallet,
+        emBreveModulo: 8,
+        palavras: ['comissões', 'parcelas'],
+      },
+      {
+        rotulo: 'Comercial',
+        href: '/comercial',
+        icone: Handshake,
+        emBreveModulo: 9,
+        palavras: ['cotações', 'funil'],
+      },
+      { rotulo: 'Tarefas e Agenda', href: '/agenda', icone: CalendarCheck, emBreveModulo: 10 },
+      { rotulo: 'Sinistros', href: '/sinistros', icone: ShieldAlert, emBreveModulo: 11 },
+      { rotulo: 'Documentos', href: '/documentos', icone: FileStack, emBreveModulo: 5 },
+    ],
+  },
+  {
+    titulo: 'Gestão',
+    itens: [
+      { rotulo: 'Metas', href: '/metas', icone: Target, emBreveModulo: 12 },
+      {
+        rotulo: 'Relatórios',
+        href: '/relatorios',
+        icone: BarChart3,
+        emBreveModulo: 12,
+        palavras: ['painéis'],
+      },
+      { rotulo: 'Marketing', href: '/marketing', icone: Megaphone, emBreveModulo: 18 },
+      {
+        rotulo: 'Assistente',
+        href: '/assistente',
+        icone: Bot,
+        emBreveModulo: 15,
+        palavras: ['jarvis'],
+      },
+    ],
+  },
+]
+
+export const ITEM_CONFIGURACOES: ItemMenu = {
+  rotulo: 'Configurações',
+  href: '/configuracoes',
+  icone: Settings,
+  palavras: ['usuários', 'perfil', 'tema'],
+}
+
+/** Atalhos da barra inferior do celular (o resto fica em "Mais"). */
+export const ATALHOS_CELULAR = ['/', '/clientes', '/apolices', '/renovacoes']
+
+export const TODOS_ITENS: ItemMenu[] = [...SECOES_MENU.flatMap((s) => s.itens), ITEM_CONFIGURACOES]
+
+/** Item ativo: "/" só na raiz; os demais pelo começo do caminho. */
+export function itemAtivo(href: string, caminho: string) {
+  return href === '/' ? caminho === '/' : caminho === href || caminho.startsWith(`${href}/`)
+}
