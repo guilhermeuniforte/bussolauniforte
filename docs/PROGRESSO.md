@@ -52,3 +52,6 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
   storage, e-mail, IA e transcrição (só interfaces); rotas `/api/saude` e `/api/backup/heartbeat`;
   migration da tabela `backups_execucoes`; GitHub Actions (CI, manter-ativo, backup semanal);
   scripts da máquina de backup Windows; página "Bússola — em construção".
+- **02/12/2026 — Módulo 0:** projetos Supabase `bussola-v2-homolog` e `bussola-v2-prod` criados
+  (sa-east-1, Free); migration `monitoramento_backup` aplicada na homologação; advisors de
+  segurança sem alertas. Produção recebe a migration após a aprovação do módulo.

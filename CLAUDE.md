@@ -86,7 +86,13 @@ docs/                    ARQUITETURA, DECISOES, MODELO-DE-DADOS, PROGRESSO, BACK
 | Homologação | `bussola-v2-homolog`      | previews (todas as branches)               |
 | Produção    | `bussola-v2-prod`         | branch `main` → bussolauniforte.vercel.app |
 
-Os dois projetos Supabase ficam na organização "aTrinca", região São Paulo.
+Os dois projetos Supabase ficam na organização "aTrinca" (plano Free), região São Paulo (sa-east-1):
+
+- Homologação `bussola-v2-homolog`: ref `xrbwstbzfdritrcdeksh` — https://xrbwstbzfdritrcdeksh.supabase.co
+- Produção `bussola-v2-prod`: ref `jzxeaffjkbzvdepdfoxc` — https://jzxeaffjkbzvdepdfoxc.supabase.co
+
+Migrations aplicadas pelo conector do Supabase recebem a versão do momento da aplicação; renomeie o
+arquivo local para a mesma versão (veja `list_migrations`), para o CLI e o banco ficarem iguais.
 
 ## Comandos
 
