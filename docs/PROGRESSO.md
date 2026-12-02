@@ -6,12 +6,12 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
 
 ## Fase 1 — Fundação
 
-| Módulo | Nome                                  | Status | Observações                                                               |
-| ------ | ------------------------------------- | ------ | ------------------------------------------------------------------------- |
-| 0      | Fundação do projeto                   | 🔨     | Código pronto; falta conectar GitHub, Vercel e criar os projetos Supabase |
-| 1      | Banco, login e permissões             | ⏳     | Todos veem tudo (D04); convite por link (D07)                             |
-| 2      | Layout, navegação e identidade visual | ⏳     |                                                                           |
-| 3      | Cadastros base                        | ⏳     | Precisa das regras de comissão                                            |
+| Módulo | Nome                                  | Status | Observações                                   |
+| ------ | ------------------------------------- | ------ | --------------------------------------------- |
+| 0      | Fundação do projeto                   | ✅     | Aprovado em 02/12/2026                        |
+| 1      | Banco, login e permissões             | ⏳     | Todos veem tudo (D04); convite por link (D07) |
+| 2      | Layout, navegação e identidade visual | ⏳     |                                               |
+| 3      | Cadastros base                        | ⏳     | Precisa das regras de comissão                |
 
 ## Fase 2 — Versão enxuta em uso real
 
@@ -55,3 +55,6 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
 - **02/12/2026 — Módulo 0:** projetos Supabase `bussola-v2-homolog` e `bussola-v2-prod` criados
   (sa-east-1, Free); migration `monitoramento_backup` aplicada na homologação; advisors de
   segurança sem alertas. Produção recebe a migration após a aprovação do módulo.
+- **02/12/2026 — Módulo 0 aprovado:** Vercel `bussolauniforte` (Hobby) ligada ao GitHub; produção em
+  bussolauniforte.vercel.app; variáveis por ambiente (Production → `bussola-v2-prod`, Preview →
+  `bussola-v2-homolog`); migration `monitoramento_backup` aplicada na produção; advisors sem alertas.
