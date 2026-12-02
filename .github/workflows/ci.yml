@@ -45,3 +45,20 @@ jobs:
           name: relatorio-playwright
           path: playwright-report/
           retention-days: 7
+
+  banco:
+    name: Migrations e testes de RLS (Supabase local)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Subir o banco local e aplicar as migrations
+        run: supabase db start
+
+      - name: Testes de permissões (pgTAP)
+        run: supabase test db

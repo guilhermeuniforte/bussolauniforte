@@ -6,12 +6,12 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
 
 ## Fase 1 — Fundação
 
-| Módulo | Nome                                  | Status | Observações                                   |
-| ------ | ------------------------------------- | ------ | --------------------------------------------- |
-| 0      | Fundação do projeto                   | ✅     | Aprovado em 02/12/2026                        |
-| 1      | Banco, login e permissões             | ⏳     | Todos veem tudo (D04); convite por link (D07) |
-| 2      | Layout, navegação e identidade visual | ⏳     |                                               |
-| 3      | Cadastros base                        | ⏳     | Precisa das regras de comissão                |
+| Módulo | Nome                                  | Status | Observações                    |
+| ------ | ------------------------------------- | ------ | ------------------------------ |
+| 0      | Fundação do projeto                   | ✅     | Aprovado em 02/12/2026         |
+| 1      | Banco, login e permissões             | 🔨     | Em homologação (PR)            |
+| 2      | Layout, navegação e identidade visual | ⏳     |                                |
+| 3      | Cadastros base                        | ⏳     | Precisa das regras de comissão |
 
 ## Fase 2 — Versão enxuta em uso real
 
@@ -58,3 +58,7 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
 - **02/12/2026 — Módulo 0 aprovado:** Vercel `bussolauniforte` (Hobby) ligada ao GitHub; produção em
   bussolauniforte.vercel.app; variáveis por ambiente (Production → `bussola-v2-prod`, Preview →
   `bussola-v2-homolog`); migration `monitoramento_backup` aplicada na produção; advisors sem alertas.
+- **02/12/2026 — Módulo 1:** tabelas `perfis` e `auditoria` (somente inserção), funções
+  `seguranca.*`, trigger de criação de perfil, proteções de papel/situação; login, definir senha por
+  link, esqueci a senha, proxy de rotas; tela de usuários do admin (convite e redefinição por link,
+  ativar/desativar com bloqueio no Auth); 24 testes pgTAP passando na homologação; job de banco no CI.
