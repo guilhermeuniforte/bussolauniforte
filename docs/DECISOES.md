@@ -2,6 +2,18 @@
 
 Cada decisão tem data, o que foi decidido e o motivo. Decisões novas entram no topo.
 
+## 02/12/2026 — Banco, login e permissões (Módulo 1)
+
+| #   | Decisão                                                                                                                         | Motivo                                                                                                                                                      |
+| --- | ------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| D18 | Sem tabela de compartilhamentos e sem telefone de WhatsApp no perfil.                                                           | Com "todos veem tudo" (D04) o compartilhamento não tem uso; WhatsApp está fora do escopo. Voltam se a regra mudar.                                          |
+| D19 | Funções de permissão no esquema `seguranca`, fora da API.                                                                       | Não ficam expostas como RPC; as políticas de todos os módulos usam `seguranca.*`.                                                                           |
+| D20 | Desativar = perfil inativo (o RLS bloqueia tudo na hora) + bloqueio de login no Supabase Auth. Usuário nunca é apagado.         | Acesso cortado imediatamente, mesmo com sessão aberta, e histórico preservado.                                                                              |
+| D21 | Convite e redefinição de senha por link gerado pelo admin (`/auth/confirmar?token_hash=…`), válido por 24 h e de uso único.     | Complementa a D07 (sem servidor de e-mail). A validade de 24 h é configurada no painel do Supabase (Auth → Email → OTP expiration).                         |
+| D22 | O primeiro admin (Guilherme) é criado uma única vez no painel do Supabase de produção; os demais entram por convite no sistema. | Não existe cadastro público; alguém precisa ser o primeiro.                                                                                                 |
+| D24 | Proteção "Vercel Authentication" desligada nos previews.                                                                        | Os links de convite precisam abrir para quem não tem conta na Vercel; a homologação usa dados fictícios e banco próprio, e o login da Bússola protege tudo. |
+| D23 | Testes de RLS em pgTAP (`supabase/tests`), rodando no CI num Supabase local a cada push.                                        | Garante que nenhuma mudança futura abra dados por engano.                                                                                                   |
+
 ## 02/12/2026 — Fundação (Módulo 0)
 
 | #   | Decisão                                                                                                                                                                                                                                                                                      | Motivo                                                                                                                                                                                                        |

@@ -1,6 +1,7 @@
 import 'server-only'
 import { createClient } from '@supabase/supabase-js'
 import { envPublica, envServidor } from '@/lib/env'
+import type { Database } from './database.types'
 
 /**
  * Cliente com a CHAVE SECRETA: ignora o RLS.
@@ -9,7 +10,9 @@ import { envPublica, envServidor } from '@/lib/env'
  * sem checar a permissão antes.
  */
 export function criarClienteServico() {
-  return createClient(envPublica().NEXT_PUBLIC_SUPABASE_URL, envServidor('SUPABASE_SECRET_KEY'), {
-    auth: { persistSession: false, autoRefreshToken: false },
-  })
+  return createClient<Database>(
+    envPublica().NEXT_PUBLIC_SUPABASE_URL,
+    envServidor('SUPABASE_SECRET_KEY'),
+    { auth: { persistSession: false, autoRefreshToken: false } },
+  )
 }
