@@ -88,7 +88,7 @@ Todas com RLS: usuários ativos leem; só o admin grava. Auditoria e `atualizado
 | `parceiros`           | nome, cnpj, codigo_susep, contato_nome, email, telefone, ativo, observacoes                                                                     | "Uniforte Seguros" na carga inicial             |
 | `regras_comissao`     | seguradora_id e ramo_id (nulos = todas/todos), percentual_comissao, percentual_parceiro (0–100, nulos = não definido), parceiro_id, ativa       | uma regra por combinação (`nulls not distinct`) |
 
-Função `regra_comissao_aplicavel(seguradora, ramo)` → percentual_comissao, percentual_parceiro,
+Função `regra_comissao_aplicavel(seguradora, ramo, produto opcional)` → percentual_comissao, percentual_parceiro,
 percentual_corretores (100 − parceiro), parceiro_id (padrão Uniforte) e as regras de origem (D35).
 
 A divisão entre corretores de cada venda fica numa tabela por apólice no Módulo 6 (D33).

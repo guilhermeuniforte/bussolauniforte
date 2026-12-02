@@ -20,15 +20,96 @@ import { BotaoExcluir } from './botao-excluir'
 import { CampoAtivo, CampoSelecao, DialogoCadastro } from './dialogo-cadastro'
 import type { Opcao } from './produtos'
 
+export type ProdutoOpcao = Opcao & { seguradora_id: string; seguradora: string; ramos: Opcao[] }
+
 const pct = (v: number | null | undefined) =>
   v === null || v === undefined ? '' : String(v).replace('.', ',')
 const mostrarPct = (v: number | null | undefined) =>
   v === null || v === undefined ? 'em branco' : `${pct(v)}%`
 
 type RegraLista = RegraComissao & {
+  produto: string | null
   seguradora: string | null
   ramo: string | null
   parceiro: string | null
+}
+
+/** Produto (opcional), seguradora e ramo da regra. Com produto, a seguradora vem dele e os ramos são os do produto. */
+function EscopoRegra({
+  regra,
+  erros,
+  seguradoras,
+  ramos,
+  produtos,
+}: {
+  regra?: RegraLista
+  erros?: Record<string, string>
+  seguradoras: Opcao[]
+  ramos: Opcao[]
+  produtos: ProdutoOpcao[]
+}) {
+  const [produtoId, setProdutoId] = useState(regra?.produto_id ?? '')
+  const produto = produtos.find((p) => p.id === produtoId)
+  return (
+    <>
+      <CampoSelecao
+        nome="produto_id"
+        rotulo="Produto (opcional)"
+        value={produtoId}
+        onChange={(e) => setProdutoId(e.target.value)}
+        erro={erros?.produto_id}
+      >
+        <option value="">Nenhum (vale por seguradora/ramo)</option>
+        {produtos.map((p) => (
+          <option key={p.id} value={p.id}>
+            {p.seguradora} · {p.nome}
+          </option>
+        ))}
+      </CampoSelecao>
+      <div className="grid gap-4 sm:grid-cols-2">
+        {produto ? (
+          <div className="space-y-1.5">
+            <p className="text-sm font-medium">Seguradora</p>
+            <p className="rounded-campo border-border bg-muted flex min-h-11 items-center border px-4 text-sm">
+              {produto.seguradora}
+            </p>
+          </div>
+        ) : (
+          <CampoSelecao
+            nome="seguradora_id"
+            rotulo="Seguradora"
+            defaultValue={regra?.seguradora_id ?? ''}
+            erro={erros?.seguradora_id}
+          >
+            <option value="">Todas</option>
+            {seguradoras.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.nome}
+              </option>
+            ))}
+          </CampoSelecao>
+        )}
+        <CampoSelecao
+          key={produtoId}
+          nome="ramo_id"
+          rotulo="Ramo"
+          defaultValue={
+            produto && !produto.ramos.some((r) => r.id === regra?.ramo_id)
+              ? ''
+              : (regra?.ramo_id ?? '')
+          }
+          erro={erros?.ramo_id}
+        >
+          <option value="">{produto ? 'Todos os ramos do produto' : 'Todos'}</option>
+          {(produto ? produto.ramos : ramos).map((r) => (
+            <option key={r.id} value={r.id}>
+              {r.nome}
+            </option>
+          ))}
+        </CampoSelecao>
+      </div>
+    </>
+  )
 }
 
 function FormularioRegra({
@@ -36,18 +117,20 @@ function FormularioRegra({
   seguradoras,
   ramos,
   parceiros,
+  produtos,
 }: {
   regra?: RegraLista
   seguradoras: Opcao[]
   ramos: Opcao[]
   parceiros: Opcao[]
+  produtos: ProdutoOpcao[]
 }) {
   return (
     <DialogoCadastro
       entidade="regras_comissao"
       id={regra?.id}
       titulo={regra ? 'Editar regra' : 'Nova regra de comissão'}
-      descricao="Deixe seguradora ou ramo em branco para valer para todos. Percentual em branco = ainda não definido."
+      descricao="Deixe produto, seguradora ou ramo em branco para valer para todos. Percentual em branco = ainda não definido."
       gatilho={
         regra ? (
           <Button size="sm" variant="fantasma" aria-label="Editar regra">
@@ -62,34 +145,13 @@ function FormularioRegra({
     >
       {(e) => (
         <>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <CampoSelecao
-              nome="seguradora_id"
-              rotulo="Seguradora"
-              defaultValue={regra?.seguradora_id ?? ''}
-              erro={e.campos?.seguradora_id}
-            >
-              <option value="">Todas</option>
-              {seguradoras.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.nome}
-                </option>
-              ))}
-            </CampoSelecao>
-            <CampoSelecao
-              nome="ramo_id"
-              rotulo="Ramo"
-              defaultValue={regra?.ramo_id ?? ''}
-              erro={e.campos?.ramo_id}
-            >
-              <option value="">Todos</option>
-              {ramos.map((r) => (
-                <option key={r.id} value={r.id}>
-                  {r.nome}
-                </option>
-              ))}
-            </CampoSelecao>
-          </div>
+          <EscopoRegra
+            regra={regra}
+            erros={e.campos}
+            seguradoras={seguradoras}
+            ramos={ramos}
+            produtos={produtos}
+          />
           <div className="grid gap-4 sm:grid-cols-2">
             <Campo
               nome="percentual_comissao"
@@ -139,15 +201,18 @@ export function ListaRegras({
   seguradoras,
   ramos,
   parceiros,
+  produtos,
   podeEditar,
 }: {
   regras: RegraLista[]
   seguradoras: Opcao[]
   ramos: Opcao[]
   parceiros: Opcao[]
+  produtos: ProdutoOpcao[]
   podeEditar: boolean
 }) {
   const colunas: ColunaTabela<RegraLista>[] = [
+    { chave: 'produto', titulo: 'Produto', valor: (r) => r.produto ?? '—', ordenavel: true },
     {
       chave: 'seguradora',
       titulo: 'Seguradora',
@@ -185,11 +250,14 @@ export function ListaRegras({
             seguradoras={seguradoras}
             ramos={ramos}
             parceiros={parceiros}
+            produtos={produtos}
           />
           <BotaoExcluir
             entidade="regras_comissao"
             id={r.id}
-            nome={`${r.seguradora ?? 'Todas'} · ${r.ramo ?? 'Todos'}`}
+            nome={[r.produto, r.seguradora ?? 'Todas', r.ramo ?? 'Todos']
+              .filter(Boolean)
+              .join(' · ')}
           />
         </div>
       ),
@@ -198,13 +266,18 @@ export function ListaRegras({
   return (
     <div className="space-y-4">
       <Alert tom="info">
-        Vale a regra mais específica: seguradora + ramo, depois só seguradora, depois só ramo,
-        depois a geral. Cada percentual é buscado separadamente, então uma regra pode definir só a
-        comissão e herdar a parte do parceiro de outra.
+        Vale a regra mais específica: produto + ramo, produto, seguradora + ramo, seguradora, ramo
+        e, por último, a geral. Cada percentual é buscado separadamente, então uma regra pode
+        definir só a comissão e herdar a parte do parceiro de outra.
       </Alert>
       {podeEditar && (
         <div className="flex justify-end">
-          <FormularioRegra seguradoras={seguradoras} ramos={ramos} parceiros={parceiros} />
+          <FormularioRegra
+            seguradoras={seguradoras}
+            ramos={ramos}
+            parceiros={parceiros}
+            produtos={produtos}
+          />
         </div>
       )}
       <TabelaDados
@@ -239,12 +312,15 @@ export function SimuladorComissao({
   seguradoras,
   ramos,
   corretores,
+  produtos = [],
 }: {
   seguradoras: Opcao[]
   ramos: Opcao[]
   corretores: Opcao[]
+  produtos?: ProdutoOpcao[]
 }) {
   const [seguradoraId, setSeguradoraId] = useState('')
+  const [produtoId, setProdutoId] = useState('')
   const [ramoId, setRamoId] = useState('')
   const [regra, setRegra] = useState<RegraAplicavel | null>(null)
   const [erroRegra, setErroRegra] = useState<string | null>(null)
@@ -256,12 +332,16 @@ export function SimuladorComissao({
   ])
   const [consultando, iniciar] = useTransition()
 
-  function buscarRegra(seg: string, ramo: string) {
+  const produtosDaSeguradora = produtos.filter((p) => p.seguradora_id === seguradoraId)
+  const produto = produtos.find((p) => p.id === produtoId)
+  const ramosDisponiveis = produto ? produto.ramos : ramos
+
+  function buscarRegra(seg: string, ramo: string, prod: string) {
     setRegra(null)
     setErroRegra(null)
     if (!seg || !ramo) return
     iniciar(async () => {
-      const r = await consultarRegra(seg, ramo)
+      const r = await consultarRegra(seg, ramo, prod || null)
       if ('erro' in r) {
         setErroRegra(r.erro)
         return
@@ -325,7 +405,8 @@ export function SimuladorComissao({
           value={seguradoraId}
           onChange={(e) => {
             setSeguradoraId(e.target.value)
-            buscarRegra(e.target.value, ramoId)
+            setProdutoId('')
+            buscarRegra(e.target.value, ramoId, '')
           }}
         >
           <option value="">Escolha…</option>
@@ -336,16 +417,39 @@ export function SimuladorComissao({
           ))}
         </CampoSelecao>
         <CampoSelecao
+          nome="sim_produto"
+          rotulo="Produto (opcional)"
+          value={produtoId}
+          disabled={!produtosDaSeguradora.length}
+          onChange={(e) => {
+            const novo = produtos.find((p) => p.id === e.target.value)
+            const ramo =
+              novo && !novo.ramos.some((r) => r.id === ramoId) ? (novo.ramos[0]?.id ?? '') : ramoId
+            setProdutoId(e.target.value)
+            setRamoId(ramo)
+            buscarRegra(seguradoraId, ramo, e.target.value)
+          }}
+        >
+          <option value="">
+            {produtosDaSeguradora.length ? 'Nenhum' : 'Sem produtos cadastrados'}
+          </option>
+          {produtosDaSeguradora.map((p) => (
+            <option key={p.id} value={p.id}>
+              {p.nome}
+            </option>
+          ))}
+        </CampoSelecao>
+        <CampoSelecao
           nome="sim_ramo"
           rotulo="Ramo"
           value={ramoId}
           onChange={(e) => {
             setRamoId(e.target.value)
-            buscarRegra(seguradoraId, e.target.value)
+            buscarRegra(seguradoraId, e.target.value, produtoId)
           }}
         >
           <option value="">Escolha…</option>
-          {ramos.map((r) => (
+          {ramosDisponiveis.map((r) => (
             <option key={r.id} value={r.id}>
               {r.nome}
             </option>

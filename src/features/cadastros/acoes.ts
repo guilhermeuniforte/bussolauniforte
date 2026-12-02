@@ -5,7 +5,7 @@ import { z } from 'zod'
 import { criarClienteServidor } from '@/lib/supabase/cliente-servidor'
 import { obterUsuarioAtual } from '@/features/auth/sessao'
 import { errosPorCampo } from '@/features/auth/esquemas'
-import { mensagemErroBanco, SCHEMAS, type EntidadeCadastro } from './esquemas'
+import { mensagemErroBanco, produtoSchema, SCHEMAS, type EntidadeCadastro } from './esquemas'
 
 export type EstadoCadastro = {
   ok?: boolean
@@ -35,10 +35,29 @@ export async function salvarCadastro(
   if (!ENTIDADES.includes(entidade)) return { erro: 'Cadastro inválido.' }
   if (!(await exigirAdminNaAcao())) return { erro: mensagemErroBanco('42501', entidade) }
 
-  const dados = SCHEMAS[entidade].safeParse(Object.fromEntries(formData))
+  const entrada: Record<string, unknown> = Object.fromEntries(formData)
+  if (entidade === 'produtos') entrada.ramos = formData.getAll('ramos')
+  const dados = SCHEMAS[entidade].safeParse(entrada)
   if (!dados.success) return { campos: errosPorCampo(dados.error) }
 
   const supabase = await criarClienteServidor()
+
+  // Produto e seus ramos são gravados juntos, numa função do banco (tudo ou nada).
+  if (entidade === 'produtos') {
+    const p = dados.data as z.infer<typeof produtoSchema>
+    const { data, error } = await supabase.rpc('salvar_produto', {
+      p_id: id,
+      p_seguradora_id: p.seguradora_id,
+      p_nome: p.nome,
+      p_ativo: p.ativo,
+      p_observacoes: p.observacoes,
+      p_ramos: p.ramos,
+    })
+    if (error) return { erro: mensagemErroBanco(error.code, entidade) }
+    revalidatePath('/cadastros', 'layout')
+    return { ok: true, id: data }
+  }
+
   const tabela = supabase.from(entidade)
   const resultado = id
     ? await tabela
@@ -81,10 +100,11 @@ export type RegraAplicavel = {
   regraParceiroId: string | null
 }
 
-/** Regra de comissão que vale para seguradora + ramo (a mesma função que o Módulo 6 vai usar). */
+/** Regra de comissão que vale para seguradora + ramo (+ produto, se houver) — a mesma função que o Módulo 6 vai usar. */
 export async function consultarRegra(
   seguradoraId: string,
   ramoId: string,
+  produtoId?: string | null,
 ): Promise<RegraAplicavel | { erro: string }> {
   if (!z.uuid().safeParse(seguradoraId).success || !z.uuid().safeParse(ramoId).success) {
     return { erro: 'Escolha a seguradora e o ramo.' }
@@ -92,7 +112,11 @@ export async function consultarRegra(
   await obterUsuarioAtual()
   const supabase = await criarClienteServidor()
   const { data, error } = await supabase
-    .rpc('regra_comissao_aplicavel', { p_seguradora_id: seguradoraId, p_ramo_id: ramoId })
+    .rpc('regra_comissao_aplicavel', {
+      p_seguradora_id: seguradoraId,
+      p_ramo_id: ramoId,
+      ...(produtoId && z.uuid().safeParse(produtoId).success ? { p_produto_id: produtoId } : {}),
+    })
     .single()
   if (error || !data) return { erro: 'Não foi possível consultar a regra.' }
   return {

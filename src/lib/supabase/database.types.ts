@@ -209,15 +209,35 @@ export type Database = {
         }
         Relationships: []
       }
+      produto_ramos: {
+        Row: { criado_em: string; id: string; produto_id: string; ramo_id: string }
+        Insert: { criado_em?: string; id?: string; produto_id: string; ramo_id: string }
+        Update: { criado_em?: string; id?: string; produto_id?: string; ramo_id?: string }
+        Relationships: [
+          {
+            foreignKeyName: 'produto_ramos_produto_id_fkey'
+            columns: ['produto_id']
+            isOneToOne: false
+            referencedRelation: 'produtos'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'produto_ramos_ramo_id_fkey'
+            columns: ['ramo_id']
+            isOneToOne: false
+            referencedRelation: 'ramos'
+            referencedColumns: ['id']
+          },
+        ]
+      }
       produtos: {
         Row: {
           ativo: boolean
           atualizado_em: string
           criado_em: string
           id: string
-          nome: string | null
+          nome: string
           observacoes: string | null
-          ramo_id: string
           seguradora_id: string
         }
         Insert: {
@@ -225,9 +245,8 @@ export type Database = {
           atualizado_em?: string
           criado_em?: string
           id?: string
-          nome?: string | null
+          nome: string
           observacoes?: string | null
-          ramo_id: string
           seguradora_id: string
         }
         Update: {
@@ -235,19 +254,11 @@ export type Database = {
           atualizado_em?: string
           criado_em?: string
           id?: string
-          nome?: string | null
+          nome?: string
           observacoes?: string | null
-          ramo_id?: string
           seguradora_id?: string
         }
         Relationships: [
-          {
-            foreignKeyName: 'produtos_ramo_id_fkey'
-            columns: ['ramo_id']
-            isOneToOne: false
-            referencedRelation: 'ramos'
-            referencedColumns: ['id']
-          },
           {
             foreignKeyName: 'produtos_seguradora_id_fkey'
             columns: ['seguradora_id']
@@ -294,6 +305,7 @@ export type Database = {
           parceiro_id: string | null
           percentual_comissao: number | null
           percentual_parceiro: number | null
+          produto_id: string | null
           ramo_id: string | null
           seguradora_id: string | null
         }
@@ -306,6 +318,7 @@ export type Database = {
           parceiro_id?: string | null
           percentual_comissao?: number | null
           percentual_parceiro?: number | null
+          produto_id?: string | null
           ramo_id?: string | null
           seguradora_id?: string | null
         }
@@ -318,10 +331,18 @@ export type Database = {
           parceiro_id?: string | null
           percentual_comissao?: number | null
           percentual_parceiro?: number | null
+          produto_id?: string | null
           ramo_id?: string | null
           seguradora_id?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: 'regras_comissao_produto_id_fkey'
+            columns: ['produto_id']
+            isOneToOne: false
+            referencedRelation: 'produtos'
+            referencedColumns: ['id']
+          },
           {
             foreignKeyName: 'regras_comissao_parceiro_id_fkey'
             columns: ['parceiro_id']
@@ -390,12 +411,23 @@ export type Database = {
     }
     Views: { [_ in never]: never }
     Functions: {
+      salvar_produto: {
+        Args: {
+          p_id: string | null
+          p_seguradora_id: string
+          p_nome: string
+          p_ativo: boolean
+          p_observacoes: string | null
+          p_ramos: string[]
+        }
+        Returns: string
+      }
       registrar_acesso: {
         Args: { acao: string; registro_id?: string; tabela?: string }
         Returns: undefined
       }
       regra_comissao_aplicavel: {
-        Args: { p_ramo_id: string; p_seguradora_id: string }
+        Args: { p_ramo_id: string; p_seguradora_id: string; p_produto_id?: string }
         Returns: {
           parceiro_id: string
           percentual_comissao: number | null
@@ -420,5 +452,6 @@ export type Seguradora = Tabelas['seguradoras']['Row']
 export type ContatoSeguradora = Tabelas['contatos_seguradora']['Row']
 export type Ramo = Tabelas['ramos']['Row']
 export type Produto = Tabelas['produtos']['Row']
+export type ProdutoRamo = Tabelas['produto_ramos']['Row']
 export type Parceiro = Tabelas['parceiros']['Row']
 export type RegraComissao = Tabelas['regras_comissao']['Row']

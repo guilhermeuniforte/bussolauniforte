@@ -48,6 +48,40 @@ describe('simulador de comissão', () => {
     expect(screen.getByText('Francisco (50%)')).toBeTruthy()
   })
 
+  it('com produto, mostra só os ramos do produto e consulta a regra dele', async () => {
+    const { consultarRegra } = await import('./acoes')
+    render(
+      <SimuladorComissao
+        seguradoras={[{ id: 's', nome: 'Allianz' }]}
+        ramos={[
+          { id: 'r1', nome: 'RCTR-C' },
+          { id: 'r2', nome: 'RC-DC' },
+          { id: 'r3', nome: 'Auto' },
+        ]}
+        produtos={[
+          {
+            id: 'p',
+            nome: 'Pequeno Transportador',
+            seguradora_id: 's',
+            seguradora: 'Allianz',
+            ramos: [
+              { id: 'r1', nome: 'RCTR-C' },
+              { id: 'r2', nome: 'RC-DC' },
+            ],
+          },
+        ]}
+        corretores={corretores}
+      />,
+    )
+    fireEvent.change(screen.getByLabelText('Seguradora'), { target: { value: 's' } })
+    fireEvent.change(screen.getByLabelText('Produto (opcional)'), { target: { value: 'p' } })
+    const opcoes = Array.from((screen.getByLabelText('Ramo') as HTMLSelectElement).options).map(
+      (o) => o.text,
+    )
+    expect(opcoes).toEqual(['Escolha…', 'RCTR-C', 'RC-DC'])
+    await waitFor(() => expect(consultarRegra).toHaveBeenLastCalledWith('s', 'r1', 'p'))
+  })
+
   it('avisa quando os percentuais dos corretores não somam 100%', () => {
     render(<SimuladorComissao seguradoras={[]} ramos={[]} corretores={corretores} />)
     fireEvent.change(screen.getByLabelText('% da parte'), { target: { value: '80' } })

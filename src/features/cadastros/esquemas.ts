@@ -110,8 +110,8 @@ export const ramoSchema = z.object({
 
 export const produtoSchema = z.object({
   seguradora_id: z.uuid('Escolha a seguradora.'),
-  ramo_id: z.uuid('Escolha o ramo.'),
-  nome: textoOpcional(120),
+  nome: z.string().trim().min(2, 'Informe o nome do produto.').max(120),
+  ramos: z.array(z.uuid()).min(1, 'Marque pelo menos um ramo.'),
   ativo: ativo,
   observacoes: textoOpcional(1000),
 })
@@ -128,6 +128,7 @@ export const parceiroSchema = z.object({
 })
 
 export const regraSchema = z.object({
+  produto_id: uuidOpcional,
   seguradora_id: uuidOpcional,
   ramo_id: uuidOpcional,
   parceiro_id: uuidOpcional,
@@ -153,11 +154,13 @@ export const SCHEMAS = {
 export function mensagemErroBanco(codigo: string | undefined, entidade: EntidadeCadastro): string {
   if (codigo === '23505') {
     return entidade === 'regras_comissao'
-      ? 'Já existe uma regra para essa combinação de seguradora e ramo. Edite a existente.'
+      ? 'Já existe uma regra para essa combinação de produto, seguradora e ramo. Edite a existente.'
       : 'Já existe um cadastro com esse nome (ou CNPJ).'
   }
   if (codigo === '23503')
     return 'Este cadastro está em uso e não pode ser excluído. Desative em vez de excluir.'
   if (codigo === '42501') return 'Só o administrador pode alterar os cadastros.'
+  if (codigo === '23514' && entidade === 'regras_comissao')
+    return 'Confira os percentuais (0 a 100%) e se o ramo faz parte do produto escolhido.'
   return 'Não foi possível salvar. Tente de novo.'
 }

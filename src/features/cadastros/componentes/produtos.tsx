@@ -3,6 +3,7 @@
 import { Pencil, Plus } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { Textarea } from '@/components/ui/textarea'
 import { TabelaDados, type ColunaTabela } from '@/components/padroes/tabela-dados'
 import { Campo } from '@/features/auth/componentes/campo'
 import type { Produto } from '@/lib/supabase/database.types'
@@ -10,7 +11,42 @@ import { BotaoExcluir } from './botao-excluir'
 import { CampoAtivo, CampoSelecao, DialogoCadastro } from './dialogo-cadastro'
 
 export type Opcao = { id: string; nome: string }
-type ProdutoLista = Produto & { seguradora: string; ramo: string }
+export type ProdutoLista = Produto & { seguradora: string; ramos: Opcao[] }
+
+/** Ramos do produto como caixinhas de marcar (um ou vários). */
+function CampoRamos({
+  ramos,
+  marcados,
+  erro,
+}: {
+  ramos: Opcao[]
+  marcados: string[]
+  erro?: string
+}) {
+  return (
+    <fieldset className="space-y-2">
+      <legend className="text-sm font-medium">Ramos que o produto abrange</legend>
+      <div className="rounded-campo border-border grid max-h-64 gap-1 overflow-y-auto border p-2 sm:grid-cols-2">
+        {ramos.map((r) => (
+          <label
+            key={r.id}
+            className="hover:bg-muted flex min-h-10 cursor-pointer items-center gap-3 rounded-md px-2 text-sm"
+          >
+            <input
+              type="checkbox"
+              name="ramos"
+              value={r.id}
+              defaultChecked={marcados.includes(r.id)}
+              className="size-5 accent-[var(--menu-ativo)]"
+            />
+            {r.nome}
+          </label>
+        ))}
+      </div>
+      {erro && <p className="text-status-erro text-sm">{erro}</p>}
+    </fieldset>
+  )
+}
 
 function FormularioProduto({
   produto,
@@ -25,11 +61,11 @@ function FormularioProduto({
     <DialogoCadastro
       entidade="produtos"
       id={produto?.id}
-      titulo={produto ? 'Editar produto' : 'Novo produto'}
-      descricao="Combinação de seguradora e ramo. O nome do produto é opcional."
+      titulo={produto ? `Editar ${produto.nome}` : 'Novo produto'}
+      descricao="Ex.: Allianz “Pequeno Transportador”, abrangendo RCTR-C e RC-DC."
       gatilho={
         produto ? (
-          <Button size="sm" variant="fantasma" aria-label="Editar produto">
+          <Button size="sm" variant="fantasma" aria-label={`Editar ${produto.nome}`}>
             <Pencil aria-hidden />
           </Button>
         ) : (
@@ -56,27 +92,27 @@ function FormularioProduto({
               </option>
             ))}
           </CampoSelecao>
-          <CampoSelecao
-            nome="ramo_id"
-            rotulo="Ramo"
-            defaultValue={produto?.ramo_id ?? ''}
-            erro={e.campos?.ramo_id}
-          >
-            <option value="" disabled>
-              Escolha…
-            </option>
-            {ramos.map((r) => (
-              <option key={r.id} value={r.id}>
-                {r.nome}
-              </option>
-            ))}
-          </CampoSelecao>
           <Campo
             nome="nome"
-            rotulo="Nome do produto (opcional)"
+            rotulo="Nome do produto"
             defaultValue={produto?.nome ?? ''}
             erro={e.campos?.nome}
           />
+          <CampoRamos
+            ramos={ramos}
+            marcados={produto?.ramos.map((r) => r.id) ?? []}
+            erro={e.campos?.ramos}
+          />
+          <div className="space-y-1.5">
+            <label htmlFor="observacoes" className="text-sm font-medium">
+              Observações
+            </label>
+            <Textarea
+              id="observacoes"
+              name="observacoes"
+              defaultValue={produto?.observacoes ?? ''}
+            />
+          </div>
           <CampoAtivo marcado={produto?.ativo ?? true} />
         </>
       )}
@@ -97,8 +133,8 @@ export function ListaProdutos({
 }) {
   const colunas: ColunaTabela<ProdutoLista>[] = [
     { chave: 'seguradora', titulo: 'Seguradora', valor: (p) => p.seguradora, ordenavel: true },
-    { chave: 'ramo', titulo: 'Ramo', valor: (p) => p.ramo, ordenavel: true },
-    { chave: 'nome', titulo: 'Produto', valor: (p) => p.nome ?? '—', ordenavel: true },
+    { chave: 'nome', titulo: 'Produto', valor: (p) => p.nome, ordenavel: true },
+    { chave: 'ramos', titulo: 'Ramos', valor: (p) => p.ramos.map((r) => r.nome).join(', ') },
     {
       chave: 'ativo',
       titulo: 'Situação',
@@ -114,7 +150,7 @@ export function ListaProdutos({
       celula: (p) => (
         <div className="flex gap-1">
           <FormularioProduto produto={p} seguradoras={seguradoras} ramos={ramos} />
-          <BotaoExcluir entidade="produtos" id={p.id} nome={`${p.seguradora} · ${p.ramo}`} />
+          <BotaoExcluir entidade="produtos" id={p.id} nome={`${p.seguradora} · ${p.nome}`} />
         </div>
       ),
     })
@@ -130,12 +166,12 @@ export function ListaProdutos({
         linhas={produtos}
         colunas={colunas}
         chaveLinha={(p) => p.id}
-        buscaPlaceholder="Buscar por seguradora, ramo ou produto…"
+        buscaPlaceholder="Buscar por seguradora, produto ou ramo…"
         nomeArquivo="produtos"
         vazio={
           <p className="text-muted-foreground py-8 text-center text-sm">
-            Nenhum produto ainda. Cadastre só quando precisar distinguir produtos de uma seguradora
-            no mesmo ramo.
+            Nenhum produto ainda. Cadastre quando a seguradora tiver produtos diferentes (ex.:
+            “Pequeno Transportador” e “RCTR-C padrão”), inclusive os que juntam vários ramos.
           </p>
         }
       />

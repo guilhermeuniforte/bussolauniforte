@@ -76,5 +76,6 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
 - **02/12/2026 — Módulo 3:** cadastros de seguradoras (com contatos), ramos, produtos, parceiros e
   regras de comissão; carga das 76 seguradoras, 23 ramos e Uniforte; função
   `regra_comissao_aplicavel` (regra mais específica por percentual); simulador com vários corretores
-  por venda; edição só para o admin; item "Cadastros" no menu. 16 testes pgTAP, 52 de unidade e 36 de
-  tela. Migrations `cadastros_base` e `comissao_sem_corretor_na_regra` só na homologação.
+  por venda; produtos com vários ramos e regra por produto (D38); edição só para o admin; item
+  "Cadastros" no menu. 25 testes pgTAP, 53 de unidade e 36 de tela. Migrations `cadastros_base`,
+  `comissao_sem_corretor_na_regra` e `produtos_varios_ramos` só na homologação.
