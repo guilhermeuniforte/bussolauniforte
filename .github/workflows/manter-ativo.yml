@@ -1,0 +1,29 @@
+name: Manter ativo e checar saúde
+
+# Todo dia às 08:17 (Brasília). O Supabase grátis pausa depois de 7 dias sem uso;
+# esta rotina garante atividade nos feriados e funciona como monitor básico.
+on:
+  schedule:
+    - cron: '17 11 * * *'
+  workflow_dispatch:
+
+jobs:
+  producao:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Saúde da produção (aplicação + banco)
+        run: curl -fsS --retry 3 --retry-delay 20 "${{ vars.APP_URL || 'https://bussolauniforte.vercel.app' }}/api/saude?banco=1"
+
+  homologacao:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    if: ${{ vars.HOMOLOG_SUPABASE_URL != '' }}
+    steps:
+      # Os previews da Vercel mudam de endereço, então falamos direto com a API do Supabase.
+      # A chave publicável não é segredo (o RLS protege os dados).
+      - name: Atividade no Supabase de homologação
+        run: |
+          curl -fsS --retry 3 --retry-delay 20 \
+            "${{ vars.HOMOLOG_SUPABASE_URL }}/rest/v1/backups_execucoes?select=id&limit=1" \
+            -H "apikey: ${{ vars.HOMOLOG_SUPABASE_PUBLISHABLE_KEY }}"

@@ -1,0 +1,71 @@
+name: Backup semanal (cópia fora do escritório)
+
+# Domingo às 03:23 (Brasília). Cópia criptografada do banco de produção, guardada como
+# artefato do GitHub por 35 dias (≈ 5 semanas). Complementa o backup diário da máquina local.
+#
+# Configuração no GitHub (Settings > Secrets and variables > Actions):
+#   Secret   SUPABASE_DB_URL_PROD     string de conexão do pooler (modo sessão, porta 5432)
+#   Secret   BACKUP_HEARTBEAT_TOKEN   mesmo valor cadastrado na Vercel
+#   Variable AGE_PUBLIC_KEY           chave PÚBLICA age (age1...). A privada fica fora do GitHub.
+#   Variable APP_URL                  (opcional) padrão https://bussolauniforte.vercel.app
+on:
+  schedule:
+    - cron: '23 6 * * 0'
+  workflow_dispatch:
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      APP_URL: ${{ vars.APP_URL || 'https://bussolauniforte.vercel.app' }}
+    steps:
+      - name: Marcar início
+        run: echo "INICIO=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_ENV"
+
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Instalar age (criptografia)
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq age
+
+      - name: Exportar banco (papéis, estrutura e dados)
+        env:
+          DB_URL: ${{ secrets.SUPABASE_DB_URL_PROD }}
+        run: |
+          mkdir -p backup
+          supabase db dump --db-url "$DB_URL" -f backup/roles.sql --role-only
+          supabase db dump --db-url "$DB_URL" -f backup/schema.sql
+          supabase db dump --db-url "$DB_URL" -f backup/data.sql --use-copy --data-only
+
+      - name: Compactar e criptografar
+        run: |
+          NOME="bussola-prod-$(date -u +%Y-%m-%d)"
+          tar -czf "$NOME.tar.gz" -C backup .
+          echo "TAMANHO=$(stat -c %s "$NOME.tar.gz")" >> "$GITHUB_ENV"
+          age -r "${{ vars.AGE_PUBLIC_KEY }}" -o "$NOME.tar.gz.age" "$NOME.tar.gz"
+          rm -rf backup "$NOME.tar.gz"
+          echo "NOME=$NOME" >> "$GITHUB_ENV"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.NOME }}
+          path: ${{ env.NOME }}.tar.gz.age
+          retention-days: 35
+          compression-level: 0
+
+      - name: Avisar o sistema (sucesso)
+        run: |
+          curl -fsS -X POST "$APP_URL/api/backup/heartbeat" \
+            -H "Authorization: Bearer ${{ secrets.BACKUP_HEARTBEAT_TOKEN }}" \
+            -H "Content-Type: application/json" \
+            -d "{\"origem\":\"github_semanal\",\"status\":\"sucesso\",\"iniciadoEm\":\"$INICIO\",\"concluidoEm\":\"$(date -u +%Y-%m-%dT%H:%M:%SZ)\",\"tamanhoBancoBytes\":$TAMANHO}"
+
+      - name: Avisar o sistema (falha)
+        if: failure()
+        run: |
+          curl -sS -X POST "$APP_URL/api/backup/heartbeat" \
+            -H "Authorization: Bearer ${{ secrets.BACKUP_HEARTBEAT_TOKEN }}" \
+            -H "Content-Type: application/json" \
+            -d "{\"origem\":\"github_semanal\",\"status\":\"falha\",\"iniciadoEm\":\"${INICIO:-$(date -u +%Y-%m-%dT%H:%M:%SZ)}\",\"concluidoEm\":\"$(date -u +%Y-%m-%dT%H:%M:%SZ)\",\"mensagem\":\"Falha no workflow: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}\"}"

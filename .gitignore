@@ -32,6 +32,7 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
 
 # vercel
 .vercel
@@ -39,3 +40,18 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# testes
+/playwright-report
+/test-results
+
+# supabase local
+supabase/.temp
+supabase/.branches
+
+# backup local: nunca versionar segredos nem cópias
+backup-local/segredos*
+backup-local/*.clixml
+*.dump
+*.age
+backup-local/config.ps1

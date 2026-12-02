@@ -1,0 +1,60 @@
+# Progresso
+
+Ordem de execução (a numeração dos módulos não muda). Um módulo só começa com o anterior aprovado.
+
+Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escopo
+
+## Fase 1 — Fundação
+
+| Módulo | Nome                                  | Status | Observações                                   |
+| ------ | ------------------------------------- | ------ | --------------------------------------------- |
+| 0      | Fundação do projeto                   | ✅     | Aprovado em 02/12/2026                        |
+| 1      | Banco, login e permissões             | ⏳     | Todos veem tudo (D04); convite por link (D07) |
+| 2      | Layout, navegação e identidade visual | ⏳     |                                               |
+| 3      | Cadastros base                        | ⏳     | Precisa das regras de comissão                |
+
+## Fase 2 — Versão enxuta em uso real
+
+| Módulo | Nome                                      | Status | Observações                                                  |
+| ------ | ----------------------------------------- | ------ | ------------------------------------------------------------ |
+| 4      | Clientes                                  | ⏳     |                                                              |
+| 5      | Central de documentos                     | ⏳     |                                                              |
+| 6      | Apólices e endossos                       | ⏳     |                                                              |
+| 7      | Renovações e alertas                      | ⏳     |                                                              |
+| 8      | Financeiro: parcelas, faturas e comissões | ⏳     | **Portão: uso real.** Ativar a máquina de backup local antes |
+| 16     | Migração de dados                         | ⛔     | Desativado: o sistema começa vazio (D03)                     |
+
+## Fase 3 — Comercial, operação e integrações
+
+| Módulo | Nome                                                   | Status | Observações                                        |
+| ------ | ------------------------------------------------------ | ------ | -------------------------------------------------- |
+| 9      | Comercial: cotações, oportunidades e funil             | ⏳     |                                                    |
+| 20     | Linha financeira: consórcios, crédito e financiamentos | ⏳     |                                                    |
+| 10     | Tarefas, agenda e reuniões                             | ⏳     | Agenda pessoal privada (D05, D12)                  |
+| 11     | Sinistros                                              | ⏳     |                                                    |
+| 12     | Dashboard, metas e relatórios                          | ⏳     | Inclui Modo TV                                     |
+| 13     | Integração com o Outlook                               | ⏳     | Depende da TI da Uniforte; sem IA por padrão (D13) |
+| 14     | WhatsApp                                               | ⛔     | Fora do escopo inicial                             |
+
+## Fase 4 — Inteligência e conteúdo
+
+| Módulo | Nome                                | Status | Observações                  |
+| ------ | ----------------------------------- | ------ | ---------------------------- |
+| 15     | Assistente (Jarvis)                 | ⏳     | Só comandos no modo gratuito |
+| 18     | Marketing e redes sociais           | ⏳     |                              |
+| 19     | Estúdio de conteúdo                 | ⏳     |                              |
+| 17     | Segurança, testes finais e produção | ⏳     | Repetir a cada 6 meses       |
+
+## Histórico
+
+- **02/12/2026 — Módulo 0:** projeto Next.js 16 criado; ESLint, Prettier, Vitest e Playwright
+  (3 tamanhos de tela) configurados; Supabase CLI com cadastro público desligado; adaptadores de
+  storage, e-mail, IA e transcrição (só interfaces); rotas `/api/saude` e `/api/backup/heartbeat`;
+  migration da tabela `backups_execucoes`; GitHub Actions (CI, manter-ativo, backup semanal);
+  scripts da máquina de backup Windows; página "Bússola — em construção".
+- **02/12/2026 — Módulo 0:** projetos Supabase `bussola-v2-homolog` e `bussola-v2-prod` criados
+  (sa-east-1, Free); migration `monitoramento_backup` aplicada na homologação; advisors de
+  segurança sem alertas. Produção recebe a migration após a aprovação do módulo.
+- **02/12/2026 — Módulo 0 aprovado:** Vercel `bussolauniforte` (Hobby) ligada ao GitHub; produção em
+  bussolauniforte.vercel.app; variáveis por ambiente (Production → `bussola-v2-prod`, Preview →
+  `bussola-v2-homolog`); migration `monitoramento_backup` aplicada na produção; advisors sem alertas.
