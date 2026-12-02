@@ -9,7 +9,7 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
 | Módulo | Nome                                  | Status | Observações                    |
 | ------ | ------------------------------------- | ------ | ------------------------------ |
 | 0      | Fundação do projeto                   | ✅     | Aprovado em 02/12/2026         |
-| 1      | Banco, login e permissões             | 🔨     | Em homologação (PR)            |
+| 1      | Banco, login e permissões             | ✅     | Aprovado em 02/12/2026         |
 | 2      | Layout, navegação e identidade visual | ⏳     |                                |
 | 3      | Cadastros base                        | ⏳     | Precisa das regras de comissão |
 
@@ -62,3 +62,6 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
   `seguranca.*`, trigger de criação de perfil, proteções de papel/situação; login, definir senha por
   link, esqueci a senha, proxy de rotas; tela de usuários do admin (convite e redefinição por link,
   ativar/desativar com bloqueio no Auth); 24 testes pgTAP passando na homologação; job de banco no CI.
+- **02/12/2026 — Módulo 1 aprovado:** testado na homologação (convite, definir senha, bloqueio do
+  corretor na área do admin, desativação com queda da sessão, link de senha); auditoria conferida;
+  migration `login_permissoes` aplicada na produção.
