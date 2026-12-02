@@ -10,7 +10,7 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
 | ------ | ------------------------------------- | ------ | ------------------------------ |
 | 0      | Fundação do projeto                   | ✅     | Aprovado em 02/12/2026         |
 | 1      | Banco, login e permissões             | ✅     | Aprovado em 02/12/2026         |
-| 2      | Layout, navegação e identidade visual | ⏳     |                                |
+| 2      | Layout, navegação e identidade visual | 🔨     | Em homologação (PR)            |
 | 3      | Cadastros base                        | ⏳     | Precisa das regras de comissão |
 
 ## Fase 2 — Versão enxuta em uso real
@@ -65,3 +65,9 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
 - **02/12/2026 — Módulo 1 aprovado:** testado na homologação (convite, definir senha, bloqueio do
   corretor na área do admin, desativação com queda da sessão, link de senha); auditoria conferida;
   migration `login_permissoes` aplicada na produção.
+- **02/12/2026 — Módulo 2:** casca responsiva (menu lateral recolhível, barra inferior no celular,
+  busca Ctrl+K, notificações, menu do usuário), temas claro/escuro/automático salvos no perfil sem
+  piscar, Meu perfil, Configurações, logo oficial, componentes padrão (tabela de dados com CSV e
+  cartões no celular, máscaras e validações BR com CNPJ alfanumérico, abas, linha do tempo, estados,
+  confirmação, toasts, cartões de indicador), PWA (manifest, ícones, service worker com push
+  preparado, /offline, /instalar) e vitrine /design. 44 testes de unidade e 33 de tela.

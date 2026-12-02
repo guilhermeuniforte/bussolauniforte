@@ -10,9 +10,9 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default: 'bg-primary text-primary-foreground hover:bg-laranja-claro',
-        secundario: 'bg-marinho text-white hover:bg-azul-violeta',
-        contorno: 'border border-border bg-background hover:bg-card',
-        fantasma: 'hover:bg-card',
+        secundario: 'bg-menu-ativo text-menu-ativo-texto hover:opacity-90',
+        contorno: 'border border-border bg-background hover:bg-muted',
+        fantasma: 'hover:bg-muted',
         perigo: 'bg-status-erro text-white hover:opacity-90',
       },
       size: {

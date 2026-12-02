@@ -2,6 +2,19 @@
 
 Cada decisão tem data, o que foi decidido e o motivo. Decisões novas entram no topo.
 
+## 02/12/2026 — Layout, navegação e identidade visual (Módulo 2)
+
+| #   | Decisão                                                                                                                                                                                                       | Motivo                                                                                  |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| D25 | Logo oficial da Bússola (bússola branca e laranja sobre marinho) usado no app, nos ícones do PWA e no login.                                                                                                  | Enviado pelo Guilherme. Ícone "maskable" gerado com fundo marinho preenchido.           |
+| D26 | Tema salvo no perfil (`perfis.tema`) e num cookie lido por um script antes da primeira pintura.                                                                                                               | Vale em todos os aparelhos e não "pisca" o tema errado.                                 |
+| D27 | Menu: celular (até 767 px) com barra inferior + "Mais"; tablet (768–1279 px) só ícones; notebook (≥ 1280 px) com nomes e opção de recolher (lembrada no aparelho).                                            | Referências enviadas (menu de ícones em pílula, seções nomeadas) e uso real no celular. |
+| D28 | Light: página branca e cartões gelo (#F7F7F9), como definido no plano. As referências usam fundo cinza com cartões brancos; trocar é mudar 2 variáveis de cor.                                                | Seguir a tabela de identidade do plano.                                                 |
+| D29 | CNPJ alfanumérico (Receita Federal, desde jul/2026) já aceito na validação e na máscara.                                                                                                                      | Clientes novos podem ter CNPJ com letras.                                               |
+| D30 | Service worker guarda só arquivos estáticos; páginas e dados sempre da rede; sem internet mostra /offline.                                                                                                    | LGPD: nenhum dado de cliente fica no aparelho.                                          |
+| D31 | Vitrine `/design` (admin) e `/dev/vitrine` (só no computador de desenvolvimento, com usuário fictício, para revisão visual e testes).                                                                         | Revisar o visual sem depender de login e banco.                                         |
+| D32 | Contraste WCAG AA conferido: todas as combinações passam, exceto texto branco sobre o laranja #FE5C01 (3,1:1 — passa só para texto grande). Mantido por ser a cor da marca; decisão pendente com o Guilherme. | Transparência sobre acessibilidade.                                                     |
+
 ## 02/12/2026 — Banco, login e permissões (Módulo 1)
 
 | #   | Decisão                                                                                                                         | Motivo                                                                                                                                                      |

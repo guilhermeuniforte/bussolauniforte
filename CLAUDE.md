@@ -62,6 +62,18 @@ docs/                    ARQUITETURA, DECISOES, MODELO-DE-DADOS, PROGRESSO, BACK
   entregar.
 - O registro do shadcn/ui não é acessível no ambiente do Claude: componentes são escritos à mão
   seguindo o padrão do shadcn (`components.json` já configurado).
+- Reaproveite os componentes padrão antes de criar novos (veja todos em `/design`):
+  `src/components/ui/*` (botão, campo, abas, diálogo, menu, badge de status, toaster) e
+  `src/components/padroes/*` (TabelaDados, CampoMascara, CabecalhoPagina, CartaoIndicador/ValorReais,
+  LinhaDoTempo, EstadoVazio/EstadoErro/CarregandoLista, ConfirmarAcao).
+- Máscaras e validações brasileiras em `src/lib/br/` (CPF, CNPJ alfanumérico, telefone, CEP, placa,
+  data dd/mm/aaaa, moeda). Colunas da TabelaDados têm funções: defina-as num componente `'use client'`.
+- Toda página logada fica em `src/app/(app)/` (o layout desenha menu e cabeçalho e confere a sessão).
+  Quando um módulo ficar pronto, tire `emBreveModulo` do item em `src/features/navegacao/itens.ts`.
+- Leitura de cookies/sessão em página ou layout vai dentro de `<Suspense>` (exigência do
+  `cacheComponents` do Next 16).
+- Revisão visual local: `npm run dev` e abrir `http://localhost:3000/dev/vitrine` (use `localhost`,
+  não `127.0.0.1`: o Next bloqueia o recarregamento automático em outra origem e a página não reage).
 
 ## REGRAS FIXAS
 

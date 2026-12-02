@@ -4,12 +4,12 @@
 @import '@fontsource/poppins/500.css';
 @import '@fontsource/poppins/600.css';
 
-/* Tema escuro controlado pela classe .dark no <html> (escolha salva no perfil, Módulo 2). */
+/* Tema escuro controlado pela classe .dark no <html> (script anti-piscar + perfil). */
 @custom-variant dark (&:is(.dark *));
 
 /*
  * Identidade visual da Bússola (paleta inspirada no site da Uniforte, sem a marca dela).
- * Os componentes completos e a página /design entram no Módulo 2.
+ * Laranja só na ação principal da tela e em um destaque por painel; o marinho carrega o resto.
  */
 :root {
   --marinho: #26265b;
@@ -21,20 +21,26 @@
   --cinza-azulado: #6e6e8a;
   --gelo: #f7f7f9;
 
+  /* Tema claro */
   --background: #ffffff;
   --foreground: var(--tinta);
   --card: var(--gelo);
   --card-foreground: var(--tinta);
+  --muted: #eeeef4;
   --muted-foreground: var(--cinza-azulado);
   --primary: var(--laranja);
   --primary-foreground: #ffffff;
   --estrutura: var(--marinho);
-  --border: #e6e6ee;
+  --menu: var(--gelo);
+  --menu-ativo: var(--marinho);
+  --menu-ativo-texto: #ffffff;
+  --border: #e4e4ee;
+  --sobreposicao: rgb(20 20 58 / 0.45);
   --radius: 1rem;
 
   /* Status, separados da marca. O vermelho é bem distinto do laranja. */
-  --status-ok: #1f9d55;
-  --status-atencao: #d4a106;
+  --status-ok: #1a7f4b;
+  --status-atencao: #8a6400;
   --status-erro: #c81e3a;
 }
 
@@ -43,9 +49,18 @@
   --foreground: #ffffff;
   --card: var(--marinho);
   --card-foreground: #ffffff;
-  --muted-foreground: #b9b9d6;
-  --estrutura: var(--azul-violeta);
-  --border: #33336e;
+  --muted: #2e2e68;
+  --muted-foreground: #c3c3dd;
+  --estrutura: #c9c9f2;
+  --menu: #1b1b48;
+  --menu-ativo: var(--azul-violeta);
+  --menu-ativo-texto: #ffffff;
+  --border: #35356f;
+  --sobreposicao: rgb(5 5 20 / 0.6);
+
+  --status-ok: #4ccf8a;
+  --status-atencao: #f2c94c;
+  --status-erro: #ff6b81;
 }
 
 @theme inline {
@@ -53,11 +68,16 @@
   --color-foreground: var(--foreground);
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
+  --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-estrutura: var(--estrutura);
+  --color-menu: var(--menu);
+  --color-menu-ativo: var(--menu-ativo);
+  --color-menu-ativo-texto: var(--menu-ativo-texto);
   --color-border: var(--border);
+  --color-sobreposicao: var(--sobreposicao);
   --color-marinho: var(--marinho);
   --color-azul-violeta: var(--azul-violeta);
   --color-marinho-profundo: var(--marinho-profundo);
@@ -71,8 +91,37 @@
   --radius-cartao: calc(var(--radius) + 0.5rem);
 }
 
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
+}
+
+/* Números com centavos em cinza (ex.: R$ 1.234<span class="centavos">,56</span>). */
+.centavos {
+  color: var(--muted-foreground);
+  font-size: 0.7em;
+}
+
+/* Espaço da barra inferior do celular + área segura do iPhone. */
+.pb-barra-celular {
+  padding-bottom: calc(5rem + env(safe-area-inset-bottom));
+}
+@media (min-width: 768px) {
+  .pb-barra-celular {
+    padding-bottom: 2rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

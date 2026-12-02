@@ -12,6 +12,9 @@ export async function proxy(request: NextRequest) {
   const { resposta, usuarioId } = await atualizarSessao(request)
   const { pathname, search } = request.nextUrl
 
+  // Vitrine de componentes só no computador de desenvolvimento (em produção a página não existe).
+  if (process.env.NODE_ENV !== 'production' && pathname.startsWith('/dev/')) return resposta
+
   if (!usuarioId && !ehRotaPublica(pathname)) {
     const destino = new URL('/entrar', request.url)
     if (pathname !== '/') destino.searchParams.set('proxima', pathname + search)
@@ -28,6 +31,6 @@ export async function proxy(request: NextRequest) {
 export const config = {
   // Não passa pelas rotas de API (cada uma tem a própria autenticação), arquivos estáticos e ícones.
   matcher: [
-    '/((?!api/|_next/static|_next/image|favicon.ico|manifest|icons/|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)',
+    '/((?!api/|_next/|favicon.ico|icon.png|apple-icon.png|manifest.webmanifest|sw.js|icons/|marca/|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|js|woff2?)$).*)',
   ],
 }
