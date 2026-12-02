@@ -31,7 +31,7 @@ select throws_ok(
   $$ insert into public.regras_comissao (percentual_comissao) values (20) $$,
   '42501', null, 'Corretor não cria regra de comissão');
 select throws_ok(
-  $$ select public.salvar_produto(null, (select id from public.seguradoras where nome = 'ALLIANZ SEGUROS'), 'Teste', true, null,
+  $$ select public.salvar_produto(null, (select id from public.seguradoras where nome ilike 'allianz%'), 'Teste', true, null,
        array[(select id from public.ramos where nome = 'RCTR-C')]) $$,
   '42501', null, 'Corretor não cadastra produto');
 
@@ -65,13 +65,13 @@ select results_eq(
 
 select results_eq(
   $$ select percentual_comissao, percentual_parceiro, percentual_corretores from public.regra_comissao_aplicavel(
-       (select id from public.seguradoras where nome = 'ALLIANZ SEGUROS'), (select id from public.ramos where nome = 'Auto')) $$,
+       (select id from public.seguradoras where nome ilike 'allianz%'), (select id from public.ramos where nome = 'Auto')) $$,
   $$ values (25.00::numeric, 30.00::numeric, 70.00::numeric) $$,
   'Allianz + Auto: comissão do ramo e divisão do padrão geral');
 
 select results_eq(
   $$ select percentual_comissao, percentual_parceiro from public.regra_comissao_aplicavel(
-       (select id from public.seguradoras where nome = 'ALLIANZ SEGUROS'), (select id from public.ramos where nome = 'Residencial')) $$,
+       (select id from public.seguradoras where nome ilike 'allianz%'), (select id from public.ramos where nome = 'Residencial')) $$,
   $$ values (20.00::numeric, 30.00::numeric) $$,
   'Allianz + Residencial: tudo do padrão geral');
 
@@ -92,7 +92,7 @@ select throws_ok(
 -- Produto com vários ramos e regra por produto
 -- ---------------------------------------------------------------------------
 select lives_ok($$
-  select public.salvar_produto(null, (select id from public.seguradoras where nome = 'ALLIANZ SEGUROS'), 'Pequeno Transportador', true, null,
+  select public.salvar_produto(null, (select id from public.seguradoras where nome ilike 'allianz%'), 'Pequeno Transportador', true, null,
     array[(select id from public.ramos where nome = 'RCTR-C'), (select id from public.ramos where nome = 'RC-DC')])
 $$, 'Admin cadastra produto com dois ramos');
 
@@ -101,30 +101,30 @@ select is(
   2, 'O produto ficou com os dois ramos');
 
 select throws_ok(
-  $$ select public.salvar_produto(null, (select id from public.seguradoras where nome = 'ALLIANZ SEGUROS'), 'Sem ramo', true, null, array[]::uuid[]) $$,
+  $$ select public.salvar_produto(null, (select id from public.seguradoras where nome ilike 'allianz%'), 'Sem ramo', true, null, array[]::uuid[]) $$,
   '23514', null, 'Produto sem ramo é recusado');
 
 select lives_ok($$
   insert into public.regras_comissao (produto_id, seguradora_id, ramo_id, percentual_comissao) values
-    (null, (select id from public.seguradoras where nome = 'ALLIANZ SEGUROS'), (select id from public.ramos where nome = 'RCTR-C'), 15),
+    (null, (select id from public.seguradoras where nome ilike 'allianz%'), (select id from public.ramos where nome = 'RCTR-C'), 15),
     ((select id from public.produtos where nome = 'Pequeno Transportador'), null, null, 18),
     ((select id from public.produtos where nome = 'Pequeno Transportador'), null, (select id from public.ramos where nome = 'RC-DC'), 22)
 $$, 'Admin cadastra regras por seguradora + ramo, por produto e por produto + ramo');
 
 select is(
   (select seguradora_id from public.regras_comissao where produto_id is not null and ramo_id is null),
-  (select id from public.seguradoras where nome = 'ALLIANZ SEGUROS'), 'A regra do produto herda a seguradora do produto');
+  (select id from public.seguradoras where nome ilike 'allianz%'), 'A regra do produto herda a seguradora do produto');
 
 select results_eq(
   $$ select percentual_comissao, percentual_parceiro from public.regra_comissao_aplicavel(
-       (select id from public.seguradoras where nome = 'ALLIANZ SEGUROS'), (select id from public.ramos where nome = 'RCTR-C'),
+       (select id from public.seguradoras where nome ilike 'allianz%'), (select id from public.ramos where nome = 'RCTR-C'),
        (select id from public.produtos where nome = 'Pequeno Transportador')) $$,
   $$ values (18.00::numeric, 30.00::numeric) $$,
   'Produto vence seguradora + ramo (18% em vez de 15%); parte da Uniforte do geral');
 
 select is(
   (select percentual_comissao from public.regra_comissao_aplicavel(
-     (select id from public.seguradoras where nome = 'ALLIANZ SEGUROS'), (select id from public.ramos where nome = 'RC-DC'),
+     (select id from public.seguradoras where nome ilike 'allianz%'), (select id from public.ramos where nome = 'RC-DC'),
      (select id from public.produtos where nome = 'Pequeno Transportador'))),
   22.00::numeric, 'Produto + ramo vence só o produto');
 
