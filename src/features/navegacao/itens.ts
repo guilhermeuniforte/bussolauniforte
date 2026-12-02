@@ -1,5 +1,6 @@
 import {
   BarChart3,
+  Building2,
   Bot,
   CalendarCheck,
   FileStack,
@@ -67,6 +68,12 @@ export const SECOES_MENU: SecaoMenu[] = [
       { rotulo: 'Tarefas e Agenda', href: '/agenda', icone: CalendarCheck, emBreveModulo: 10 },
       { rotulo: 'Sinistros', href: '/sinistros', icone: ShieldAlert, emBreveModulo: 11 },
       { rotulo: 'Documentos', href: '/documentos', icone: FileStack, emBreveModulo: 5 },
+      {
+        rotulo: 'Cadastros',
+        href: '/cadastros',
+        icone: Building2,
+        palavras: ['seguradoras', 'ramos', 'produtos', 'parceiros', 'comissão', 'regras'],
+      },
     ],
   },
   {

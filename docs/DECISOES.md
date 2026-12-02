@@ -2,6 +2,16 @@
 
 Cada decisão tem data, o que foi decidido e o motivo. Decisões novas entram no topo.
 
+## 02/12/2026 — Cadastros base (Módulo 3)
+
+| #   | Decisão                                                                                                                                                                                                                                                                                                                                              | Motivo                                                                                                                              |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| D33 | **Comissão em dois níveis.** A regra (seguradora/ramo) guarda só a comissão total paga pela seguradora (% do prêmio líquido) e a parte do parceiro (% da comissão, Uniforte por padrão). O restante é dos corretores, e a divisão entre eles (um ou vários, percentuais somando 100%) é definida em cada venda, numa tabela por apólice no Módulo 6. | Pedido do Guilherme: a comissão varia por ramo (ex.: 25%, 20%) e uma venda pode ser dividida entre Uniforte, Guilherme e Francisco. |
+| D34 | Percentuais em branco = "não definido": nenhuma regra vem preenchida, e o valor é digitado na venda até existir regra.                                                                                                                                                                                                                               | Pedido do Guilherme.                                                                                                                |
+| D35 | Vale a regra mais específica (seguradora+ramo → seguradora → ramo → geral), buscada **separadamente para cada percentual**; uma combinação só pode ter uma regra. A função `regra_comissao_aplicavel()` é a única fonte, usada no simulador e depois nas apólices.                                                                                   | Evita repetir a parte da Uniforte em cada regra por ramo.                                                                           |
+| D36 | Todos os usuários ativos leem os cadastros; só o admin cria, altera ou exclui. Cadastro em uso não pode ser excluído (o banco recusa): desativa-se.                                                                                                                                                                                                  | Cadastros são a base de tudo; mudança errada afeta todas as vendas.                                                                 |
+| D37 | Carga inicial na migration: 76 seguradoras informadas pelo Guilherme, 23 ramos e o parceiro Uniforte Seguros. Produtos são opcionais (só quando precisar distinguir produtos da mesma seguradora no mesmo ramo).                                                                                                                                     | O sistema começa vazio de clientes, mas precisa da base para cadastrar apólices.                                                    |
+
 ## 02/12/2026 — Layout, navegação e identidade visual (Módulo 2)
 
 | #   | Decisão                                                                                                                                                                                                                   | Motivo                                                                                  |
@@ -51,10 +61,10 @@ Cada decisão tem data, o que foi decidido e o motivo. Decisões novas entram no
 
 ## Decisões pendentes
 
-| Assunto                                                              | Quando precisa                      |
-| -------------------------------------------------------------------- | ----------------------------------- |
-| Regras de comissão: percentual da Uniforte e de cada vendedor        | Módulo 3                            |
-| Tempo de guarda de documentos e de dados de clientes inativos (LGPD) | Módulos 5 e 17                      |
-| Fornecedor de IA e teto mensal (se um dia ligar)                     | Módulo 15                           |
-| Autorização da TI da Uniforte para o app no Microsoft 365            | Módulo 13                           |
-| Compra/instalação da máquina Windows de backup                       | Antes do uso real (fim do Módulo 8) |
+| Assunto                                                                            | Quando precisa                      |
+| ---------------------------------------------------------------------------------- | ----------------------------------- |
+| Percentuais de comissão por seguradora/ramo (preenchidos pelo admin quando quiser) | A qualquer momento (tela pronta)    |
+| Tempo de guarda de documentos e de dados de clientes inativos (LGPD)               | Módulos 5 e 17                      |
+| Fornecedor de IA e teto mensal (se um dia ligar)                                   | Módulo 15                           |
+| Autorização da TI da Uniforte para o app no Microsoft 365                          | Módulo 13                           |
+| Compra/instalação da máquina Windows de backup                                     | Antes do uso real (fim do Módulo 8) |

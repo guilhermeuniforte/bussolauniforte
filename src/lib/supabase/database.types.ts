@@ -87,6 +87,95 @@ export type Database = {
         }
         Relationships: []
       }
+      contatos_seguradora: {
+        Row: {
+          area: string
+          atualizado_em: string
+          criado_em: string
+          email: string | null
+          id: string
+          nome: string
+          observacoes: string | null
+          seguradora_id: string
+          telefone: string | null
+          whatsapp: string | null
+        }
+        Insert: {
+          area?: string
+          atualizado_em?: string
+          criado_em?: string
+          email?: string | null
+          id?: string
+          nome: string
+          observacoes?: string | null
+          seguradora_id: string
+          telefone?: string | null
+          whatsapp?: string | null
+        }
+        Update: {
+          area?: string
+          atualizado_em?: string
+          criado_em?: string
+          email?: string | null
+          id?: string
+          nome?: string
+          observacoes?: string | null
+          seguradora_id?: string
+          telefone?: string | null
+          whatsapp?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'contatos_seguradora_seguradora_id_fkey'
+            columns: ['seguradora_id']
+            isOneToOne: false
+            referencedRelation: 'seguradoras'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      parceiros: {
+        Row: {
+          ativo: boolean
+          atualizado_em: string
+          cnpj: string | null
+          codigo_susep: string | null
+          contato_nome: string | null
+          criado_em: string
+          email: string | null
+          id: string
+          nome: string
+          observacoes: string | null
+          telefone: string | null
+        }
+        Insert: {
+          ativo?: boolean
+          atualizado_em?: string
+          cnpj?: string | null
+          codigo_susep?: string | null
+          contato_nome?: string | null
+          criado_em?: string
+          email?: string | null
+          id?: string
+          nome: string
+          observacoes?: string | null
+          telefone?: string | null
+        }
+        Update: {
+          ativo?: boolean
+          atualizado_em?: string
+          cnpj?: string | null
+          codigo_susep?: string | null
+          contato_nome?: string | null
+          criado_em?: string
+          email?: string | null
+          id?: string
+          nome?: string
+          observacoes?: string | null
+          telefone?: string | null
+        }
+        Relationships: []
+      }
       perfis: {
         Row: {
           ativo: boolean
@@ -120,12 +209,201 @@ export type Database = {
         }
         Relationships: []
       }
+      produtos: {
+        Row: {
+          ativo: boolean
+          atualizado_em: string
+          criado_em: string
+          id: string
+          nome: string | null
+          observacoes: string | null
+          ramo_id: string
+          seguradora_id: string
+        }
+        Insert: {
+          ativo?: boolean
+          atualizado_em?: string
+          criado_em?: string
+          id?: string
+          nome?: string | null
+          observacoes?: string | null
+          ramo_id: string
+          seguradora_id: string
+        }
+        Update: {
+          ativo?: boolean
+          atualizado_em?: string
+          criado_em?: string
+          id?: string
+          nome?: string | null
+          observacoes?: string | null
+          ramo_id?: string
+          seguradora_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'produtos_ramo_id_fkey'
+            columns: ['ramo_id']
+            isOneToOne: false
+            referencedRelation: 'ramos'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'produtos_seguradora_id_fkey'
+            columns: ['seguradora_id']
+            isOneToOne: false
+            referencedRelation: 'seguradoras'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      ramos: {
+        Row: {
+          ativo: boolean
+          atualizado_em: string
+          criado_em: string
+          grupo: string
+          id: string
+          nome: string
+        }
+        Insert: {
+          ativo?: boolean
+          atualizado_em?: string
+          criado_em?: string
+          grupo: string
+          id?: string
+          nome: string
+        }
+        Update: {
+          ativo?: boolean
+          atualizado_em?: string
+          criado_em?: string
+          grupo?: string
+          id?: string
+          nome?: string
+        }
+        Relationships: []
+      }
+      regras_comissao: {
+        Row: {
+          ativa: boolean
+          atualizado_em: string
+          criado_em: string
+          id: string
+          observacoes: string | null
+          parceiro_id: string | null
+          percentual_comissao: number | null
+          percentual_parceiro: number | null
+          ramo_id: string | null
+          seguradora_id: string | null
+        }
+        Insert: {
+          ativa?: boolean
+          atualizado_em?: string
+          criado_em?: string
+          id?: string
+          observacoes?: string | null
+          parceiro_id?: string | null
+          percentual_comissao?: number | null
+          percentual_parceiro?: number | null
+          ramo_id?: string | null
+          seguradora_id?: string | null
+        }
+        Update: {
+          ativa?: boolean
+          atualizado_em?: string
+          criado_em?: string
+          id?: string
+          observacoes?: string | null
+          parceiro_id?: string | null
+          percentual_comissao?: number | null
+          percentual_parceiro?: number | null
+          ramo_id?: string | null
+          seguradora_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'regras_comissao_parceiro_id_fkey'
+            columns: ['parceiro_id']
+            isOneToOne: false
+            referencedRelation: 'parceiros'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'regras_comissao_ramo_id_fkey'
+            columns: ['ramo_id']
+            isOneToOne: false
+            referencedRelation: 'ramos'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'regras_comissao_seguradora_id_fkey'
+            columns: ['seguradora_id']
+            isOneToOne: false
+            referencedRelation: 'seguradoras'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      seguradoras: {
+        Row: {
+          ativa: boolean
+          atualizado_em: string
+          cnpj: string | null
+          codigo_susep: string | null
+          criado_em: string
+          id: string
+          nome: string
+          observacoes: string | null
+          portal_corretor: string | null
+          razao_social: string | null
+          site: string | null
+        }
+        Insert: {
+          ativa?: boolean
+          atualizado_em?: string
+          cnpj?: string | null
+          codigo_susep?: string | null
+          criado_em?: string
+          id?: string
+          nome: string
+          observacoes?: string | null
+          portal_corretor?: string | null
+          razao_social?: string | null
+          site?: string | null
+        }
+        Update: {
+          ativa?: boolean
+          atualizado_em?: string
+          cnpj?: string | null
+          codigo_susep?: string | null
+          criado_em?: string
+          id?: string
+          nome?: string
+          observacoes?: string | null
+          portal_corretor?: string | null
+          razao_social?: string | null
+          site?: string | null
+        }
+        Relationships: []
+      }
     }
     Views: { [_ in never]: never }
     Functions: {
       registrar_acesso: {
         Args: { acao: string; registro_id?: string; tabela?: string }
         Returns: undefined
+      }
+      regra_comissao_aplicavel: {
+        Args: { p_ramo_id: string; p_seguradora_id: string }
+        Returns: {
+          parceiro_id: string
+          percentual_comissao: number | null
+          percentual_corretores: number | null
+          percentual_parceiro: number | null
+          regra_comissao_id: string | null
+          regra_parceiro_id: string | null
+        }[]
       }
     }
     Enums: {
@@ -135,5 +413,12 @@ export type Database = {
   }
 }
 
-export type Perfil = Database['public']['Tables']['perfis']['Row']
+type Tabelas = Database['public']['Tables']
+export type Perfil = Tabelas['perfis']['Row']
 export type PapelUsuario = Database['public']['Enums']['papel_usuario']
+export type Seguradora = Tabelas['seguradoras']['Row']
+export type ContatoSeguradora = Tabelas['contatos_seguradora']['Row']
+export type Ramo = Tabelas['ramos']['Row']
+export type Produto = Tabelas['produtos']['Row']
+export type Parceiro = Tabelas['parceiros']['Row']
+export type RegraComissao = Tabelas['regras_comissao']['Row']

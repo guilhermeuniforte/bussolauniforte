@@ -75,4 +75,20 @@ admin).
 
 ## Negócio
 
-(Começa no Módulo 3.)
+### Cadastros base (Módulo 3)
+
+Todas com RLS: usuários ativos leem; só o admin grava. Auditoria e `atualizado_em` por trigger.
+
+| Tabela                | Campos principais                                                                                                                               | Observações                                     |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| `seguradoras`         | nome (único, sem diferenciar maiúsculas), razao_social, cnpj (único quando preenchido), codigo_susep, site, portal_corretor, ativa, observacoes | 76 na carga inicial                             |
+| `contatos_seguradora` | seguradora_id (apaga junto), nome, area (comercial, sinistro, cobranca, emissao, outro), email, telefone, whatsapp, observacoes                 |                                                 |
+| `ramos`               | nome (único), grupo (automovel, patrimonial, pessoas, transportes, responsabilidade, garantia, outro), ativo                                    | 23 na carga inicial                             |
+| `produtos`            | seguradora_id, ramo_id (ambos impedem exclusão), nome (opcional), ativo, observacoes                                                            | único por seguradora + ramo + nome              |
+| `parceiros`           | nome, cnpj, codigo_susep, contato_nome, email, telefone, ativo, observacoes                                                                     | "Uniforte Seguros" na carga inicial             |
+| `regras_comissao`     | seguradora_id e ramo_id (nulos = todas/todos), percentual_comissao, percentual_parceiro (0–100, nulos = não definido), parceiro_id, ativa       | uma regra por combinação (`nulls not distinct`) |
+
+Função `regra_comissao_aplicavel(seguradora, ramo)` → percentual_comissao, percentual_parceiro,
+percentual_corretores (100 − parceiro), parceiro_id (padrão Uniforte) e as regras de origem (D35).
+
+A divisão entre corretores de cada venda fica numa tabela por apólice no Módulo 6 (D33).
