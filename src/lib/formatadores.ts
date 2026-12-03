@@ -24,8 +24,15 @@ export function formatarMoeda(valor: number): string {
   return moeda.format(valor).replace(/ /g, ' ')
 }
 
-/** Date ou ISO → "02/12/2026" (horário de Brasília). */
+/**
+ * Date ou ISO → "02/12/2026" (horário de Brasília). Datas sem hora ("2026-12-02", como
+ * nascimento) são só reordenadas: convertê-las com fuso faria voltar um dia.
+ */
 export function formatarData(valor: Date | string): string {
+  if (typeof valor === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(valor)) {
+    const [ano, mes, dia] = valor.split('-')
+    return `${dia}/${mes}/${ano}`
+  }
   return data.format(typeof valor === 'string' ? new Date(valor) : valor)
 }
 

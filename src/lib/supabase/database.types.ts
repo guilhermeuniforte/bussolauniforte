@@ -87,6 +87,329 @@ export type Database = {
         }
         Relationships: []
       }
+      clientes: {
+        Row: {
+          id: string
+          tipo: string
+          nome: string
+          nome_fantasia: string | null
+          documento: string | null
+          data_nascimento: string | null
+          profissao: string | null
+          cnae: string | null
+          rntrc: string | null
+          estado_civil: string | null
+          cnh_numero: string | null
+          cnh_categoria: string | null
+          cnh_validade: string | null
+          inscricao_estadual: string | null
+          renda_mensal: number | null
+          faturamento_anual: number | null
+          cliente_desde: string | null
+          email: string | null
+          telefone: string | null
+          whatsapp: string | null
+          cep: string | null
+          logradouro: string | null
+          numero: string | null
+          complemento: string | null
+          bairro: string | null
+          cidade: string | null
+          uf: string | null
+          origem: string | null
+          indicado_por: string | null
+          corretor_responsavel_id: string | null
+          status: string
+          observacoes: string | null
+          consentimento_lgpd_em: string | null
+          consentimento_lgpd_canal: string | null
+          criado_por: string | null
+          criado_em: string
+          atualizado_em: string
+        }
+        Insert: {
+          id?: string
+          tipo: string
+          nome: string
+          nome_fantasia?: string | null
+          documento?: string | null
+          data_nascimento?: string | null
+          profissao?: string | null
+          cnae?: string | null
+          rntrc?: string | null
+          estado_civil?: string | null
+          cnh_numero?: string | null
+          cnh_categoria?: string | null
+          cnh_validade?: string | null
+          inscricao_estadual?: string | null
+          renda_mensal?: number | null
+          faturamento_anual?: number | null
+          cliente_desde?: string | null
+          email?: string | null
+          telefone?: string | null
+          whatsapp?: string | null
+          cep?: string | null
+          logradouro?: string | null
+          numero?: string | null
+          complemento?: string | null
+          bairro?: string | null
+          cidade?: string | null
+          uf?: string | null
+          origem?: string | null
+          indicado_por?: string | null
+          corretor_responsavel_id?: string | null
+          status?: string
+          observacoes?: string | null
+          consentimento_lgpd_em?: string | null
+          consentimento_lgpd_canal?: string | null
+          criado_por?: string | null
+          criado_em?: string
+          atualizado_em?: string
+        }
+        Update: {
+          id?: string
+          tipo?: string
+          nome?: string
+          nome_fantasia?: string | null
+          documento?: string | null
+          data_nascimento?: string | null
+          profissao?: string | null
+          cnae?: string | null
+          rntrc?: string | null
+          estado_civil?: string | null
+          cnh_numero?: string | null
+          cnh_categoria?: string | null
+          cnh_validade?: string | null
+          inscricao_estadual?: string | null
+          renda_mensal?: number | null
+          faturamento_anual?: number | null
+          cliente_desde?: string | null
+          email?: string | null
+          telefone?: string | null
+          whatsapp?: string | null
+          cep?: string | null
+          logradouro?: string | null
+          numero?: string | null
+          complemento?: string | null
+          bairro?: string | null
+          cidade?: string | null
+          uf?: string | null
+          origem?: string | null
+          indicado_por?: string | null
+          corretor_responsavel_id?: string | null
+          status?: string
+          observacoes?: string | null
+          consentimento_lgpd_em?: string | null
+          consentimento_lgpd_canal?: string | null
+          criado_por?: string | null
+          criado_em?: string
+          atualizado_em?: string
+        }
+        Relationships: [
+          { foreignKeyName: 'clientes_corretor_responsavel_id_fkey'; columns: ['corretor_responsavel_id']; isOneToOne: false; referencedRelation: 'perfis'; referencedColumns: ['id'] },
+        ]
+      }
+      contatos_cliente: {
+        Row: {
+          id: string
+          cliente_id: string
+          nome: string
+          cargo: string | null
+          email: string | null
+          telefone: string | null
+          whatsapp: string | null
+          principal: boolean
+          observacoes: string | null
+          criado_em: string
+          atualizado_em: string
+        }
+        Insert: {
+          id?: string
+          cliente_id: string
+          nome: string
+          cargo?: string | null
+          email?: string | null
+          telefone?: string | null
+          whatsapp?: string | null
+          principal?: boolean
+          observacoes?: string | null
+          criado_em?: string
+          atualizado_em?: string
+        }
+        Update: {
+          id?: string
+          cliente_id?: string
+          nome?: string
+          cargo?: string | null
+          email?: string | null
+          telefone?: string | null
+          whatsapp?: string | null
+          principal?: boolean
+          observacoes?: string | null
+          criado_em?: string
+          atualizado_em?: string
+        }
+        Relationships: [
+          { foreignKeyName: 'contatos_cliente_cliente_id_fkey'; columns: ['cliente_id']; isOneToOne: false; referencedRelation: 'clientes'; referencedColumns: ['id'] },
+        ]
+      }
+      bens: {
+        Row: {
+          id: string
+          cliente_id: string
+          tipo: string
+          descricao: string
+          placa: string | null
+          dados: Json
+          ativo: boolean
+          criado_em: string
+          atualizado_em: string
+        }
+        Insert: {
+          id?: string
+          cliente_id: string
+          tipo: string
+          descricao: string
+          placa?: string | null
+          dados?: Json
+          ativo?: boolean
+          criado_em?: string
+          atualizado_em?: string
+        }
+        Update: {
+          id?: string
+          cliente_id?: string
+          tipo?: string
+          descricao?: string
+          placa?: string | null
+          dados?: Json
+          ativo?: boolean
+          criado_em?: string
+          atualizado_em?: string
+        }
+        Relationships: [
+          { foreignKeyName: 'bens_cliente_id_fkey'; columns: ['cliente_id']; isOneToOne: false; referencedRelation: 'clientes'; referencedColumns: ['id'] },
+        ]
+      }
+      vinculos_cliente: {
+        Row: {
+          id: string
+          cliente_origem_id: string
+          cliente_destino_id: string
+          tipo: string
+          participacao: number | null
+          descricao: string | null
+          criado_em: string
+          atualizado_em: string
+        }
+        Insert: {
+          id?: string
+          cliente_origem_id: string
+          cliente_destino_id: string
+          tipo: string
+          participacao?: number | null
+          descricao?: string | null
+          criado_em?: string
+          atualizado_em?: string
+        }
+        Update: {
+          id?: string
+          cliente_origem_id?: string
+          cliente_destino_id?: string
+          tipo?: string
+          participacao?: number | null
+          descricao?: string | null
+          criado_em?: string
+          atualizado_em?: string
+        }
+        Relationships: [
+          { foreignKeyName: 'vinculos_cliente_cliente_origem_id_fkey'; columns: ['cliente_origem_id']; isOneToOne: false; referencedRelation: 'clientes'; referencedColumns: ['id'] },
+          { foreignKeyName: 'vinculos_cliente_cliente_destino_id_fkey'; columns: ['cliente_destino_id']; isOneToOne: false; referencedRelation: 'clientes'; referencedColumns: ['id'] },
+        ]
+      }
+      anotacoes: {
+        Row: {
+          id: string
+          cliente_id: string
+          autor_id: string | null
+          texto: string
+          criado_em: string
+          atualizado_em: string
+        }
+        Insert: {
+          id?: string
+          cliente_id: string
+          autor_id?: string | null
+          texto: string
+          criado_em?: string
+          atualizado_em?: string
+        }
+        Update: {
+          id?: string
+          cliente_id?: string
+          autor_id?: string | null
+          texto?: string
+          criado_em?: string
+          atualizado_em?: string
+        }
+        Relationships: [
+          { foreignKeyName: 'anotacoes_cliente_id_fkey'; columns: ['cliente_id']; isOneToOne: false; referencedRelation: 'clientes'; referencedColumns: ['id'] },
+          { foreignKeyName: 'anotacoes_autor_id_fkey'; columns: ['autor_id']; isOneToOne: false; referencedRelation: 'perfis'; referencedColumns: ['id'] },
+        ]
+      }
+      enderecos_cliente: {
+        Row: {
+          id: string
+          cliente_id: string
+          tipo: string
+          cep: string | null
+          logradouro: string | null
+          numero: string | null
+          complemento: string | null
+          bairro: string | null
+          cidade: string | null
+          uf: string | null
+          principal: boolean
+          observacoes: string | null
+          criado_em: string
+          atualizado_em: string
+        }
+        Insert: {
+          id?: string
+          cliente_id: string
+          tipo?: string
+          cep?: string | null
+          logradouro?: string | null
+          numero?: string | null
+          complemento?: string | null
+          bairro?: string | null
+          cidade?: string | null
+          uf?: string | null
+          principal?: boolean
+          observacoes?: string | null
+          criado_em?: string
+          atualizado_em?: string
+        }
+        Update: {
+          id?: string
+          cliente_id?: string
+          tipo?: string
+          cep?: string | null
+          logradouro?: string | null
+          numero?: string | null
+          complemento?: string | null
+          bairro?: string | null
+          cidade?: string | null
+          uf?: string | null
+          principal?: boolean
+          observacoes?: string | null
+          criado_em?: string
+          atualizado_em?: string
+        }
+        Relationships: [
+          { foreignKeyName: 'enderecos_cliente_cliente_id_fkey'; columns: ['cliente_id']; isOneToOne: false; referencedRelation: 'clientes'; referencedColumns: ['id'] },
+        ]
+      }
       contatos_seguradora: {
         Row: {
           area: string
@@ -411,6 +734,64 @@ export type Database = {
     }
     Views: { [_ in never]: never }
     Functions: {
+      buscar_clientes: {
+        Args: {
+          p_termo?: string
+          p_status?: string
+          p_responsavel?: string
+          p_origem?: string
+          p_limite?: number
+          p_deslocamento?: number
+        }
+        Returns: {
+          id: string
+          tipo: string
+          nome: string
+          nome_fantasia: string | null
+          documento: string | null
+          telefone: string | null
+          whatsapp: string | null
+          email: string | null
+          cidade: string | null
+          uf: string | null
+          status: string
+          origem: string | null
+          corretor_responsavel_id: string | null
+          responsavel: string | null
+          total: number
+        }[]
+      }
+      cliente_por_documento: {
+        Args: { p_documento: string }
+        Returns: { cliente_id: string | null; nome: string | null; responsavel: string | null; pode_ver: boolean }[]
+      }
+      rede_vinculos: {
+        Args: { p_cliente_id: string; p_profundidade?: number }
+        Returns: {
+          vinculo_id: string
+          nivel: number
+          de_id: string
+          para_id: string
+          para_nome: string
+          para_tipo: string
+          tipo: string
+          sentido: string
+          participacao: number | null
+          descricao: string | null
+        }[]
+      }
+      historico_cliente: {
+        Args: { p_cliente_id: string }
+        Returns: { criado_em: string; acao: string; tabela: string; autor: string | null; campos: string[] | null }[]
+      }
+      importar_socios_receita: {
+        Args: { p_cliente_id: string; p_socios: Json }
+        Returns: number
+      }
+      transferir_carteira: {
+        Args: { p_para: string; p_de?: string; p_clientes?: string[] }
+        Returns: number
+      }
       salvar_produto: {
         Args: {
           p_id: string | null
@@ -455,3 +836,9 @@ export type Produto = Tabelas['produtos']['Row']
 export type ProdutoRamo = Tabelas['produto_ramos']['Row']
 export type Parceiro = Tabelas['parceiros']['Row']
 export type RegraComissao = Tabelas['regras_comissao']['Row']
+export type Cliente = Tabelas['clientes']['Row']
+export type ContatoCliente = Tabelas['contatos_cliente']['Row']
+export type Bem = Tabelas['bens']['Row']
+export type EnderecoCliente = Tabelas['enderecos_cliente']['Row']
+export type VinculoCliente = Tabelas['vinculos_cliente']['Row']
+export type Anotacao = Tabelas['anotacoes']['Row']
