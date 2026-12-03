@@ -14,6 +14,7 @@ describe('menu', () => {
       'Tarefas e Agenda',
       'Sinistros',
       'Documentos',
+      'Cadastros',
       'Metas',
       'Relatórios',
       'Marketing',
@@ -22,9 +23,9 @@ describe('menu', () => {
     ])
   })
 
-  it('só Início e Configurações estão disponíveis no Módulo 2', () => {
+  it('Início, Cadastros e Configurações estão disponíveis no Módulo 3', () => {
     const disponiveis = TODOS_ITENS.filter((i) => !i.emBreveModulo).map((i) => i.rotulo)
-    expect(disponiveis).toEqual(['Início', 'Configurações'])
+    expect(disponiveis).toEqual(['Início', 'Cadastros', 'Configurações'])
   })
 
   it('os atalhos do celular existem no menu', () => {

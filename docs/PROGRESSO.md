@@ -6,12 +6,12 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
 
 ## Fase 1 — Fundação
 
-| Módulo | Nome                                  | Status | Observações                    |
-| ------ | ------------------------------------- | ------ | ------------------------------ |
-| 0      | Fundação do projeto                   | ✅     | Aprovado em 02/12/2026         |
-| 1      | Banco, login e permissões             | ✅     | Aprovado em 02/12/2026         |
-| 2      | Layout, navegação e identidade visual | ✅     | Aprovado em 02/12/2026         |
-| 3      | Cadastros base                        | ⏳     | Precisa das regras de comissão |
+| Módulo | Nome                                  | Status | Observações            |
+| ------ | ------------------------------------- | ------ | ---------------------- |
+| 0      | Fundação do projeto                   | ✅     | Aprovado em 02/12/2026 |
+| 1      | Banco, login e permissões             | ✅     | Aprovado em 02/12/2026 |
+| 2      | Layout, navegação e identidade visual | ✅     | Aprovado em 02/12/2026 |
+| 3      | Cadastros base                        | 🔍     | Em homologação         |
 
 ## Fase 2 — Versão enxuta em uso real
 
@@ -73,3 +73,11 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
   preparado, /offline, /instalar) e vitrine /design. 44 testes de unidade e 33 de tela.
 - **02/12/2026 — Módulo 2 aprovado:** migration `tema_perfil` aplicada na produção; texto branco no
   botão laranja mantido (D32).
+- **02/12/2026 — Módulo 3:** cadastros de seguradoras (com contatos), ramos, produtos, parceiros e
+  regras de comissão; carga das 76 seguradoras, 23 ramos e Uniforte; função
+  `regra_comissao_aplicavel` (regra mais específica por percentual); simulador com vários corretores
+  por venda; produtos com vários ramos e regra por produto (D38); edição só para o admin; item
+  "Cadastros" no menu. 25 testes pgTAP, 53 de unidade e 36 de tela. Migrations `cadastros_base`,
+  `comissao_sem_corretor_na_regra` e `produtos_varios_ramos` só na homologação.
+- **02/12/2026 — Módulo 3 aprovado:** migrations `cadastros_base`, `comissao_sem_corretor_na_regra`
+  e `produtos_varios_ramos` aplicadas na produção.
