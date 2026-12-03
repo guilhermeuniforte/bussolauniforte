@@ -21,6 +21,7 @@ import {
   FORMAS_PAGAMENTO,
   fimSugerido,
   premioTotal,
+  valorIof,
   TIPOS_APOLICE,
 } from '../esquemas'
 
@@ -46,9 +47,9 @@ export type ValoresIniciaisApolice = Partial<{
   fim_vigencia: string
   emitida_em: string | null
   premio_liquido: number
+  percentual_iof: number | null
   iof: number
-  adicional_fracionamento: number
-  custo_apolice: number
+  outros_adicionais: number
   forma_pagamento: string | null
   qtd_parcelas: number
   percentual_comissao: number | null
@@ -203,9 +204,15 @@ export function FormularioApolice({
   const [fim, setFim] = useState(isoParaBr(inicial.fim_vigencia))
   const [valores, setValores] = useState({
     premio_liquido: moedaTexto(inicial.premio_liquido),
-    iof: moedaTexto(inicial.iof),
-    adicional_fracionamento: moedaTexto(inicial.adicional_fracionamento),
-    custo_apolice: moedaTexto(inicial.custo_apolice),
+    outros_adicionais: moedaTexto(inicial.outros_adicionais),
+  })
+  // IOF em %: apólice nova começa com 7,38%; apólice antiga sem % guardado deriva do valor.
+  const [percIof, setPercIof] = useState(() => {
+    if (inicial.percentual_iof !== null && inicial.percentual_iof !== undefined)
+      return pct(inicial.percentual_iof)
+    if (inicial.premio_liquido && inicial.iof)
+      return pct(Math.round((inicial.iof / inicial.premio_liquido) * 10000) / 100)
+    return apoliceId ? '' : '7,38'
   })
   const [percComissao, setPercComissao] = useState(pct(inicial.percentual_comissao))
   const [percParceiro, setPercParceiro] = useState(pct(inicial.percentual_parceiro ?? 40))
@@ -249,11 +256,11 @@ export function FormularioApolice({
     })
   }
 
+  const liquido = moedaParaNumero(valores.premio_liquido) ?? 0
   const valoresNum = {
-    premio_liquido: moedaParaNumero(valores.premio_liquido) ?? 0,
-    iof: moedaParaNumero(valores.iof) ?? 0,
-    adicional_fracionamento: moedaParaNumero(valores.adicional_fracionamento) ?? 0,
-    custo_apolice: moedaParaNumero(valores.custo_apolice) ?? 0,
+    premio_liquido: liquido,
+    iof: valorIof(liquido, num(percIof)),
+    outros_adicionais: moedaParaNumero(valores.outros_adicionais) ?? 0,
   }
   const listaCorretores = corretores.map((c) => ({
     corretor_id: c.corretor_id,
@@ -492,23 +499,28 @@ export function FormularioApolice({
               erro={erro('premio_liquido')}
             />
             <Campo
-              nome="iof"
-              rotulo="IOF"
-              inputMode="numeric"
-              {...textoMoeda('iof')}
-              erro={erro('iof')}
+              nome="percentual_iof"
+              rotulo="IOF (%)"
+              inputMode="decimal"
+              value={percIof}
+              onChange={(e) => setPercIof(e.target.value)}
+              erro={erro('percentual_iof')}
             />
+            <div className="space-y-1.5">
+              <p className="text-sm font-medium">Valor do IOF</p>
+              <p
+                className="bg-muted rounded-campo flex min-h-11 items-center px-4 text-base tabular-nums"
+                aria-label="Valor do IOF calculado"
+              >
+                {formatarMoeda(valoresNum.iof)}
+              </p>
+            </div>
             <Campo
-              nome="adicional_fracionamento"
-              rotulo="Adicional de fracionamento"
+              nome="outros_adicionais"
+              rotulo="Outros adicionais"
               inputMode="numeric"
-              {...textoMoeda('adicional_fracionamento')}
-            />
-            <Campo
-              nome="custo_apolice"
-              rotulo="Custo de apólice"
-              inputMode="numeric"
-              {...textoMoeda('custo_apolice')}
+              {...textoMoeda('outros_adicionais')}
+              erro={erro('outros_adicionais')}
             />
           </div>
           <div className="grid gap-4 sm:grid-cols-3">

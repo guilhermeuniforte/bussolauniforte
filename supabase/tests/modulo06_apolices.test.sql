@@ -37,7 +37,7 @@ select lives_ok(
        'ramo_id', (select id from public.ramos where nome = 'Auto'),
        'numero_apolice', 'AP-123', 'tipo', 'individual',
        'inicio_vigencia', current_date - 10, 'fim_vigencia', current_date + 355,
-       'premio_liquido', 1000, 'iof', 73.8, 'adicional_fracionamento', 20, 'custo_apolice', 6.2,
+       'premio_liquido', 1000, 'percentual_iof', 7.38, 'iof', 73.8, 'outros_adicionais', 26.2,
        'percentual_comissao', 20, 'percentual_parceiro', 40),
      '[{"corretor_id":"00000000-0000-0000-0000-0000000000b6","percentual":60}]') $$,
   'Corretor cadastra apólice com 60% para ele e 40% para a Uniforte');

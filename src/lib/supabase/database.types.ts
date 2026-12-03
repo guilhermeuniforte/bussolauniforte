@@ -561,8 +561,9 @@ export type Database = {
           fim_vigencia: string
           premio_liquido: number
           iof: number
-          adicional_fracionamento: number
+          outros_adicionais: number
           custo_apolice: number
+          percentual_iof: number | null
           premio_total: number
           forma_pagamento: string | null
           qtd_parcelas: number
@@ -591,8 +592,9 @@ export type Database = {
           fim_vigencia: string
           premio_liquido?: number
           iof?: number
-          adicional_fracionamento?: number
+          outros_adicionais?: number
           custo_apolice?: number
+          percentual_iof?: number | null
           premio_total?: never
           forma_pagamento?: string | null
           qtd_parcelas?: number
@@ -621,8 +623,9 @@ export type Database = {
           fim_vigencia?: string
           premio_liquido?: number
           iof?: number
-          adicional_fracionamento?: number
+          outros_adicionais?: number
           custo_apolice?: number
+          percentual_iof?: number | null
           premio_total?: never
           forma_pagamento?: string | null
           qtd_parcelas?: number

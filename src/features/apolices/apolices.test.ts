@@ -8,6 +8,7 @@ import {
   endossoSchema,
   fimSugerido,
   premioTotal,
+  valorIof,
 } from './esquemas'
 
 const id = (n: number) => `${n}0000000-0000-4000-8000-000000000001`
@@ -19,7 +20,7 @@ const base = {
   inicio_vigencia: '10/01/2026',
   fim_vigencia: '10/01/2027',
   premio_liquido: 'R$ 1.000,00',
-  iof: 'R$ 73,80',
+  percentual_iof: '7,38',
   percentual_comissao: '20',
   percentual_parceiro: '40',
   corretores: JSON.stringify([{ corretor_id: id(4), percentual: 60 }]),
@@ -31,6 +32,7 @@ describe('apólice', () => {
     expect(a).toMatchObject({
       inicio_vigencia: '2026-01-10',
       premio_liquido: 1000,
+      percentual_iof: 7.38,
       iof: 73.8,
       percentual_parceiro: 40,
     })
@@ -61,9 +63,8 @@ describe('apólice', () => {
     expect(
       premioTotal({
         premio_liquido: 1000,
-        iof: 73.8,
-        adicional_fracionamento: 20,
-        custo_apolice: 6.2,
+        iof: valorIof(1000, 7.38),
+        outros_adicionais: 26.2,
       }),
     ).toBe(1100)
     const d = dividirComissao(1000, 20, 40, [

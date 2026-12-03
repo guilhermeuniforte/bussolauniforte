@@ -154,9 +154,8 @@ export const apoliceSchema = z
     fim_vigencia: dataObrigatoria,
     emitida_em: dataOpcional,
     premio_liquido: moeda(),
-    iof: moeda(),
-    adicional_fracionamento: moeda(),
-    custo_apolice: moeda(),
+    percentual_iof: percentual,
+    outros_adicionais: moeda(),
     forma_pagamento: z.preprocess(vazioParaNull, z.enum(chaves(FORMAS_PAGAMENTO)).nullable()),
     qtd_parcelas: z.preprocess(
       (v) => Number(vazioParaNull(v) ?? 1),
@@ -205,6 +204,7 @@ export const apoliceSchema = z
       })
     }
   })
+  .transform((a) => ({ ...a, iof: valorIof(a.premio_liquido, a.percentual_iof) }))
 export type DadosApolice = z.infer<typeof apoliceSchema>
 
 // ------------------------------------------------------------------------------------
@@ -339,13 +339,13 @@ export const endossoSchema = z
 // ------------------------------------------------------------------------------------
 const r2 = (v: number) => Math.round(v * 100) / 100
 
-export function premioTotal(v: {
-  premio_liquido: number
-  iof: number
-  adicional_fracionamento: number
-  custo_apolice: number
-}) {
-  return r2(v.premio_liquido + v.iof + v.adicional_fracionamento + v.custo_apolice)
+/** Valor do IOF = prêmio líquido × % do IOF (arredondado em centavos). */
+export function valorIof(premioLiquido: number, percentualIof: number | null) {
+  return r2((premioLiquido * (percentualIof ?? 0)) / 100)
+}
+
+export function premioTotal(v: { premio_liquido: number; iof: number; outros_adicionais: number }) {
+  return r2(v.premio_liquido + v.iof + v.outros_adicionais)
 }
 
 /** Comissão total (sobre o líquido, nunca o IOF) e a parte de cada um, em % da comissão total. */

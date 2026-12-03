@@ -16,8 +16,8 @@ type Props = {
     cancelada_em: string | null
     premio_liquido: number
     iof: number
-    adicional_fracionamento: number
-    custo_apolice: number
+    percentual_iof: number | null
+    outros_adicionais: number
     premio_total: number
     forma_pagamento: string | null
     qtd_parcelas: number
@@ -110,9 +110,13 @@ export function ResumoApolice({
           <dl className="space-y-1.5 text-sm">
             {[
               ['Prêmio líquido', a.premio_liquido],
-              ['IOF', a.iof],
-              ['Adicional de fracionamento', a.adicional_fracionamento],
-              ['Custo de apólice', a.custo_apolice],
+              [
+                a.percentual_iof !== null
+                  ? `IOF (${String(a.percentual_iof).replace('.', ',')}%)`
+                  : 'IOF',
+                a.iof,
+              ],
+              ['Outros adicionais', a.outros_adicionais],
             ].map(([r, v]) => (
               <div key={r as string} className="flex justify-between gap-4">
                 <dt className="text-muted-foreground">{r}</dt>
