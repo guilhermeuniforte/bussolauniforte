@@ -1,10 +1,12 @@
 import { criarClienteServico } from '@/lib/supabase/cliente-servico'
+import { esvaziarLixeiraVencida } from '@/features/documentos/rotinas'
 
 /**
  * Verificação de saúde, usada pelo monitor de disponibilidade e pela rotina diária
  * que mantém o Supabase grátis ativo (ele pausa depois de 7 dias sem uso).
  * GET /api/saude          → só a aplicação
- * GET /api/saude?banco=1  → também consulta o banco
+ * GET /api/saude?banco=1  → também consulta o banco e faz a manutenção diária
+ *                           (esvazia a lixeira de documentos com mais de 30 dias)
  */
 export async function GET(request: Request) {
   const checarBanco = new URL(request.url).searchParams.get('banco') === '1'
@@ -25,6 +27,13 @@ export async function GET(request: Request) {
       resposta.banco = 'erro'
     }
     resposta.ok = resposta.banco === 'ok'
+    if (resposta.ok) {
+      try {
+        await esvaziarLixeiraVencida()
+      } catch {
+        // manutenção não derruba a verificação de saúde
+      }
+    }
   }
 
   return Response.json(resposta, {

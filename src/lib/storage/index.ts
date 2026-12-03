@@ -1,21 +1,72 @@
 /**
  * Camada de armazenamento de arquivos.
  *
- * Todo acesso a arquivos passa por aqui, nunca direto pelo SDK do Supabase.
- * Hoje: Supabase Storage (bucket privado, 1 GB grátis).
- * Amanhã: Cloudflare R2 (10 GB grátis), trocando só a implementação.
- * A implementação real entra no Módulo 5 (Central de documentos).
+ * Todo acesso a arquivos passa por aqui (e por ./navegador e ./servidor), nunca direto pelo SDK.
+ * Hoje: Supabase Storage (bucket privado "documentos", 1 GB grátis).
+ * Amanhã: Cloudflare R2 (10 GB grátis), trocando só as implementações destes arquivos.
  */
+
+export const BUCKET_DOCUMENTOS = 'documentos'
+export const LIMITE_ARQUIVO = 20 * 1024 * 1024 // 20 MB
+export const LIMITE_GRATIS = 1024 * 1024 * 1024 // 1 GB do Supabase Free
+
+/** Validade das URLs: abrir no sistema (10 min) e links para o cliente. */
+export const VALIDADE_VER = 10 * 60
+export const VALIDADES_LINK = { '1h': 3600, '24h': 86400, '7d': 604800 } as const
+export type ValidadeLink = keyof typeof VALIDADES_LINK
 
 export type UrlAssinada = { url: string; expiraEm: Date }
 
-export interface ProvedorArmazenamento {
-  /** Envia um arquivo para o caminho informado (ex.: clientes/<id>/<doc>/<versao>.pdf). */
-  enviar(caminho: string, conteudo: Blob | ArrayBuffer, tipoMime: string): Promise<void>
-  /** Gera uma URL temporária. Só chame depois de checar a permissão do usuário. */
-  urlAssinada(caminho: string, validadeSegundos: number): Promise<UrlAssinada>
-  /** Move para a lixeira lógica; a exclusão definitiva é só do admin. */
-  remover(caminho: string): Promise<void>
-  /** Espaço ocupado em bytes, para o painel de limites gratuitos. */
-  espacoUsado(): Promise<number>
+const EXTENSOES: Record<string, string> = {
+  pdf: 'application/pdf',
+  jpg: 'image/jpeg',
+  jpeg: 'image/jpeg',
+  png: 'image/png',
+  webp: 'image/webp',
+  heic: 'image/heic',
+  heif: 'image/heif',
+  docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  doc: 'application/msword',
+  xls: 'application/vnd.ms-excel',
+}
+export const ACEITOS = Object.keys(EXTENSOES)
+  .map((e) => `.${e}`)
+  .join(',')
+
+export function extensao(nomeArquivo: string) {
+  const m = /\.([a-z0-9]+)$/i.exec(nomeArquivo)
+  return m ? m[1].toLowerCase() : ''
+}
+
+/** Tipo do arquivo pelo navegador ou, se vier vazio (ex.: HEIC), pela extensão. */
+export function tipoMime(nomeArquivo: string, mimeNavegador?: string) {
+  const ext = extensao(nomeArquivo)
+  if (mimeNavegador && Object.values(EXTENSOES).includes(mimeNavegador)) return mimeNavegador
+  return EXTENSOES[ext] ?? ''
+}
+
+export function arquivoAceito(nomeArquivo: string, mimeNavegador?: string) {
+  return tipoMime(nomeArquivo, mimeNavegador) !== ''
+}
+
+/** clientes/<cliente_id>/<documento_id>/v<versão>.<ext> */
+export function caminhoDocumento(
+  clienteId: string,
+  documentoId: string,
+  versao: number,
+  nomeArquivo: string,
+) {
+  const ext = extensao(nomeArquivo) || 'bin'
+  return `clientes/${clienteId}/${documentoId}/v${versao}.${ext}`
+}
+
+export const podeVisualizar = (mime: string | null | undefined) =>
+  !!mime && (mime === 'application/pdf' || ['image/jpeg', 'image/png', 'image/webp'].includes(mime))
+
+export function tamanhoLegivel(bytes: number) {
+  if (bytes < 1024) return `${bytes} B`
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`
+  if (bytes < 1024 * 1024 * 1024) return `${(bytes / 1024 / 1024).toFixed(1).replace('.', ',')} MB`
+  return `${(bytes / 1024 / 1024 / 1024).toFixed(2).replace('.', ',')} GB`
 }

@@ -72,7 +72,12 @@ export const SECOES_MENU: SecaoMenu[] = [
       },
       { rotulo: 'Tarefas e Agenda', href: '/agenda', icone: CalendarCheck, emBreveModulo: 10 },
       { rotulo: 'Sinistros', href: '/sinistros', icone: ShieldAlert, emBreveModulo: 11 },
-      { rotulo: 'Documentos', href: '/documentos', icone: FileStack, emBreveModulo: 5 },
+      {
+        rotulo: 'Documentos',
+        href: '/documentos',
+        icone: FileStack,
+        palavras: ['arquivos', 'cnh', 'crlv', 'apólice pdf', 'lixeira'],
+      },
       {
         rotulo: 'Cadastros',
         href: '/cadastros',

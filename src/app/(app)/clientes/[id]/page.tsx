@@ -13,6 +13,8 @@ import { AvisoSalvo } from '@/features/clientes/componentes/aviso-salvo'
 import { BensCliente } from '@/features/clientes/componentes/bens-cliente'
 import { ContatosCliente } from '@/features/clientes/componentes/contatos-cliente'
 import { DadosCliente } from '@/features/clientes/componentes/dados-cliente'
+import { DocumentosCliente } from '@/features/documentos/componentes/documentos-cliente'
+import { buscarDocumentos, listarTipos } from '@/features/documentos/dados'
 import { EnderecosCliente } from '@/features/clientes/componentes/enderecos-cliente'
 import { ExcluirCliente } from '@/features/clientes/componentes/excluir-cliente'
 import { HistoricoCliente } from '@/features/clientes/componentes/historico-cliente'
@@ -32,7 +34,17 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
   const { data: cliente } = await supabase.from('clientes').select('*').eq('id', id).maybeSingle()
   if (!cliente) notFound()
 
-  const [contatos, enderecos, bens, rede, anotacoes, historico, responsavel] = await Promise.all([
+  const [
+    contatos,
+    enderecos,
+    bens,
+    rede,
+    anotacoes,
+    historico,
+    responsavel,
+    documentos,
+    tiposDocumento,
+  ] = await Promise.all([
     supabase
       .from('contatos_cliente')
       .select('*')
@@ -60,6 +72,8 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
           .eq('id', cliente.corretor_responsavel_id)
           .maybeSingle()
       : Promise.resolve({ data: null }),
+    buscarDocumentos(supabase, { cliente: id, limite: 200 }),
+    listarTipos(supabase),
     // LGPD: abrir a ficha fica registrado na auditoria.
     supabase.rpc('registrar_acesso', {
       acao: 'visualizacao_sensivel',
@@ -142,7 +156,19 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
           },
           { valor: 'apolices', rotulo: 'Apólices', emBreveModulo: 6 },
           { valor: 'credito', rotulo: 'Crédito e consórcio', emBreveModulo: 20 },
-          { valor: 'documentos', rotulo: 'Documentos', emBreveModulo: 5 },
+          {
+            valor: 'documentos',
+            rotulo: 'Documentos',
+            contador: documentos.total,
+            conteudo: (
+              <DocumentosCliente
+                clienteId={id}
+                documentos={documentos.linhas}
+                tipos={tiposDocumento}
+                ehAdmin={ehAdmin}
+              />
+            ),
+          },
           { valor: 'financeiro', rotulo: 'Financeiro', emBreveModulo: 8 },
           { valor: 'sinistros', rotulo: 'Sinistros', emBreveModulo: 11 },
           {

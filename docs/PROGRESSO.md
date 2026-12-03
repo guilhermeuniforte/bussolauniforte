@@ -18,7 +18,7 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
 | Módulo | Nome                                      | Status | Observações                                                  |
 | ------ | ----------------------------------------- | ------ | ------------------------------------------------------------ |
 | 4      | Clientes                                  | ✅     | Aprovado em 03/12/2026                                       |
-| 5      | Central de documentos                     | ⏳     |                                                              |
+| 5      | Central de documentos                     | ✅     | Aprovado em 03/12/2026                                       |
 | 6      | Apólices e endossos                       | ⏳     |                                                              |
 | 7      | Renovações e alertas                      | ⏳     |                                                              |
 | 8      | Financeiro: parcelas, faturas e comissões | ⏳     | **Portão: uso real.** Ativar a máquina de backup local antes |
@@ -88,3 +88,11 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
   busca Ctrl+K; abas Contatos e Endereços (vários por cliente); sócios da Receita viram vínculos. 25
   testes pgTAP, 72 de unidade e 39 de tela. Migrations `clientes` e `enderecos_socios` só na homologação.
 - **03/12/2026 — Módulo 4 aprovado:** migrations `clientes` e `enderecos_socios` aplicadas na produção.
+- **03/12/2026 — Módulo 5:** central de documentos com envio por arrastar e soltar (direto para o
+  bucket privado), visualizador de PDF e imagem, versões, aviso de arquivo repetido, links
+  temporários para o cliente, lixeira de 30 dias com limpeza diária, aviso de vencimentos na tela
+  inicial, tela Documentos com busca e filtros (sem prazo de guarda, a pedido), aba Documentos na ficha e tipos editáveis em
+  Cadastros. 18 testes pgTAP, 81 de unidade e 45 de tela. Migrations `documentos` e
+  `buscar_documentos` só na homologação.
+- **03/12/2026 — Módulo 5 aprovado:** migrations `documentos` e `buscar_documentos` aplicadas na produção
+  (bucket privado `documentos` criado).
