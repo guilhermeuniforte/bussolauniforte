@@ -79,3 +79,5 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
   por venda; produtos com vários ramos e regra por produto (D38); edição só para o admin; item
   "Cadastros" no menu. 25 testes pgTAP, 53 de unidade e 36 de tela. Migrations `cadastros_base`,
   `comissao_sem_corretor_na_regra` e `produtos_varios_ramos` só na homologação.
+- **02/12/2026 — Módulo 3 aprovado:** migrations `cadastros_base`, `comissao_sem_corretor_na_regra`
+  e `produtos_varios_ramos` aplicadas na produção.
