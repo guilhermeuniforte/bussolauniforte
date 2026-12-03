@@ -23,10 +23,6 @@ const VAZIO: Record<string, { titulo: string; descricao?: string }> = {
   vencendo: { titulo: 'Nada vencendo nos próximos 30 dias' },
   vencidos: { titulo: 'Nenhum documento vencido' },
   lixeira: { titulo: 'Lixeira vazia', descricao: 'Documentos excluídos ficam aqui por 30 dias.' },
-  guarda: {
-    titulo: 'Nada passou do prazo de guarda',
-    descricao: 'Clientes inativos com documentos de mais de 7 anos aparecem aqui.',
-  },
 }
 
 async function Conteudo({ searchParams }: { searchParams: Params }) {
@@ -54,19 +50,7 @@ async function Conteudo({ searchParams }: { searchParams: Params }) {
           esvaziar a lixeira ou planejar a troca para o Cloudflare R2.
         </Alert>
       )}
-      {situacao === 'guarda' && (
-        <Alert tom="info">
-          Política de guarda (LGPD): 7 anos. A exclusão é manual: mova para a lixeira o que não
-          precisa mais ser guardado.
-        </Alert>
-      )}
-      <FiltrosDocumentos
-        tipos={tipos}
-        ehAdmin={ehAdmin}
-        total={total}
-        pagina={pagina}
-        porPagina={POR_PAGINA_DOCS}
-      />
+      <FiltrosDocumentos tipos={tipos} total={total} pagina={pagina} porPagina={POR_PAGINA_DOCS} />
       <ListaDocumentos
         documentos={linhas}
         tipos={tipos}

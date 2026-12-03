@@ -1,8 +1,7 @@
 -- Módulo 5 — busca da Central de documentos e uso do espaço.
 
 -- Busca por nome do documento, nome do arquivo ou cliente, com filtros por tipo e situação:
---   ativos | vencendo (próximos 30 dias) | vencidos | lixeira | guarda (cliente inativo e
---   documento com mais de 7 anos: candidato a exclusão pela política de retenção — só admin vê).
+--   ativos | vencendo (próximos 30 dias) | vencidos | lixeira.
 -- SECURITY INVOKER: o RLS decide.
 create or replace function public.buscar_documentos(
   p_termo text default null,
@@ -32,8 +31,6 @@ as $$
             when 'lixeira' then d.excluido_em is not null
             when 'vencendo' then d.excluido_em is null and d.validade between current_date and current_date + 30
             when 'vencidos' then d.excluido_em is null and d.validade < current_date
-            when 'guarda' then d.excluido_em is null and c.status = 'inativo'
-                               and d.criado_em < now() - interval '7 years' and (select seguranca.eh_admin())
             else d.excluido_em is null
           end
       and (

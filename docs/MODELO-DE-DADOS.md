@@ -121,4 +121,4 @@ níveis), `historico_cliente()` (auditoria sem valores), `transferir_carteira()`
 
 Storage: bucket privado `documentos` (20 MB por arquivo; PDF, imagens, Word, Excel).
 Funções: `registrar_documento()` (documento novo ou nova versão), `documento_por_hash()` (repetido),
-`buscar_documentos()` (busca + situação: ativos, vencendo, vencidos, lixeira, guarda), `espaco_documentos()`.
+`buscar_documentos()` (busca + situação: ativos, vencendo, vencidos, lixeira), `espaco_documentos()`.

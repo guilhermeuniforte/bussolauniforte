@@ -13,13 +13,11 @@ const classeSelect =
 
 export function FiltrosDocumentos({
   tipos,
-  ehAdmin,
   total,
   pagina,
   porPagina,
 }: {
   tipos: OpcaoTipo[]
-  ehAdmin: boolean
   total: number
   pagina: number
   porPagina: number
@@ -93,13 +91,11 @@ export function FiltrosDocumentos({
               aplicar({ situacao: e.target.value === 'ativos' ? null : e.target.value })
             }
           >
-            {Object.entries(SITUACOES_DOCUMENTO)
-              .filter(([k]) => k !== 'guarda' || ehAdmin)
-              .map(([k, r]) => (
-                <option key={k} value={k}>
-                  {r}
-                </option>
-              ))}
+            {Object.entries(SITUACOES_DOCUMENTO).map(([k, r]) => (
+              <option key={k} value={k}>
+                {r}
+              </option>
+            ))}
           </select>
         </div>
       </div>

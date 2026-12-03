@@ -8,7 +8,6 @@ export const SITUACOES_DOCUMENTO = {
   vencendo: 'Vencendo (30 dias)',
   vencidos: 'Vencidos',
   lixeira: 'Lixeira',
-  guarda: 'Passaram do prazo de guarda (7 anos)',
 } as const
 export type SituacaoDocumento = keyof typeof SITUACOES_DOCUMENTO
 

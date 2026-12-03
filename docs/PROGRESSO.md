@@ -91,6 +91,6 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
 - **03/12/2026 — Módulo 5:** central de documentos com envio por arrastar e soltar (direto para o
   bucket privado), visualizador de PDF e imagem, versões, aviso de arquivo repetido, links
   temporários para o cliente, lixeira de 30 dias com limpeza diária, aviso de vencimentos na tela
-  inicial, tela Documentos com busca e filtros, aba Documentos na ficha e tipos editáveis em
+  inicial, tela Documentos com busca e filtros (sem prazo de guarda, a pedido), aba Documentos na ficha e tipos editáveis em
   Cadastros. 18 testes pgTAP, 81 de unidade e 45 de tela. Migrations `documentos` e
   `buscar_documentos` só na homologação.
