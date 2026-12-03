@@ -18,7 +18,7 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
 | Módulo | Nome                                      | Status | Observações                                                  |
 | ------ | ----------------------------------------- | ------ | ------------------------------------------------------------ |
 | 4      | Clientes                                  | ✅     | Aprovado em 03/12/2026                                       |
-| 5      | Central de documentos                     | 🔨     | Em homologação                                               |
+| 5      | Central de documentos                     | ✅     | Aprovado em 03/12/2026                                       |
 | 6      | Apólices e endossos                       | ⏳     |                                                              |
 | 7      | Renovações e alertas                      | ⏳     |                                                              |
 | 8      | Financeiro: parcelas, faturas e comissões | ⏳     | **Portão: uso real.** Ativar a máquina de backup local antes |
@@ -94,3 +94,5 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
   inicial, tela Documentos com busca e filtros (sem prazo de guarda, a pedido), aba Documentos na ficha e tipos editáveis em
   Cadastros. 18 testes pgTAP, 81 de unidade e 45 de tela. Migrations `documentos` e
   `buscar_documentos` só na homologação.
+- **03/12/2026 — Módulo 5 aprovado:** migrations `documentos` e `buscar_documentos` aplicadas na produção
+  (bucket privado `documentos` criado).
