@@ -1,5 +1,5 @@
 import 'server-only'
-import type { DadosCnpj } from './brasilapi'
+import type { DadosCnpj, SocioReceita } from './brasilapi'
 
 // Consulta de CNPJ feita no servidor: BrasilAPI e, se ela recusar (limite de uso, fora do ar),
 // a CNPJ.ws pública. As duas são gratuitas e sem chave. O CNPJ alfanumérico ainda não é
@@ -28,6 +28,22 @@ export const titulo = (v: string) =>
     .replace(/(^|\s)\S/g, (l) => l.toUpperCase())
     .replace(/\b(De|Da|Do|Das|Dos|E)\b/g, (p) => p.toLowerCase())
 
+function socio(
+  nome: string,
+  qualificacao: string,
+  empresa: boolean,
+  documento: string,
+): SocioReceita {
+  const doc = documento.toUpperCase().replace(/[^0-9A-Z]/g, '')
+  return {
+    // Empresa mantém a razão social como está; pessoa vai para "Nome Sobrenome".
+    nome: empresa ? nome : titulo(nome),
+    qualificacao,
+    tipo: empresa ? 'pj' : 'pf',
+    documento: empresa && doc.length === 14 ? doc : null,
+  }
+}
+
 export function deBrasilApi(b: Record<string, unknown>): DadosCnpj | null {
   if (!texto(b.razao_social)) return null
   const ddd = texto(b.ddd_telefone_1).replace(/\D/g, '')
@@ -50,10 +66,14 @@ export function deBrasilApi(b: Record<string, unknown>): DadosCnpj | null {
     uf: texto(b.uf).toUpperCase(),
     inscricaoEstadual: '',
     socios: Array.isArray(b.qsa)
-      ? (b.qsa as Record<string, unknown>[]).map((s) => ({
-          nome: titulo(texto(s.nome_socio)),
-          qualificacao: texto(s.qualificacao_socio),
-        }))
+      ? (b.qsa as Record<string, unknown>[]).map((s) =>
+          socio(
+            texto(s.nome_socio),
+            texto(s.qualificacao_socio),
+            Number(s.identificador_de_socio) === 1,
+            texto(s.cnpj_cpf_do_socio),
+          ),
+        )
       : [],
   }
 }
@@ -88,10 +108,14 @@ export function deCnpjWs(w: Record<string, unknown>): DadosCnpj | null {
     uf,
     inscricaoEstadual: ie ? texto(ie.inscricao_estadual) : '',
     socios: Array.isArray(w.socios)
-      ? (w.socios as Record<string, unknown>[]).map((s) => ({
-          nome: titulo(texto(s.nome)),
-          qualificacao: texto(obj(s.qualificacao_socio).descricao),
-        }))
+      ? (w.socios as Record<string, unknown>[]).map((s) =>
+          socio(
+            texto(s.nome),
+            texto(obj(s.qualificacao_socio).descricao),
+            /jur[ií]dica/i.test(texto(s.tipo)),
+            texto(s.cpf_cnpj_socio),
+          ),
+        )
       : [],
   }
 }

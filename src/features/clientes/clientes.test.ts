@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { bemSchema, clienteRapidoSchema, clienteSchema, vinculoSchema } from './esquemas'
+import {
+  bemSchema,
+  clienteRapidoSchema,
+  clienteSchema,
+  enderecoSchema,
+  extrasReceitaSchema,
+  vinculoSchema,
+} from './esquemas'
 
 const base = { status: 'ativo' }
 const uuidA = '10000000-0000-4000-8000-000000000001'
@@ -79,7 +86,13 @@ describe('cliente', () => {
     expect(r.success).toBe(false)
     const campos = r.error?.issues.map((i) => i.path[0])
     expect(campos).toContain('data_nascimento')
-    expect(campos).toContain('cep')
+    const e = enderecoSchema.safeParse({
+      cliente_id: uuidA,
+      tipo: 'principal',
+      cep: '00000-000',
+      cidade: 'São Paulo',
+    })
+    expect(e.success).toBe(false)
   })
 
   it('cadastro rápido valida o documento quando informado', () => {
@@ -157,5 +170,33 @@ describe('bem', () => {
       bemSchema.safeParse({ cliente_id: uuidA, tipo: 'veiculo', descricao: 'Carro', placa: 'AB12' })
         .success,
     ).toBe(false)
+  })
+})
+
+describe('endereço e dados da Receita', () => {
+  it('endereço precisa de CEP, logradouro ou cidade e formata o CEP', () => {
+    expect(enderecoSchema.safeParse({ cliente_id: uuidA, tipo: 'cobranca' }).success).toBe(false)
+    const e = enderecoSchema.parse({
+      cliente_id: uuidA,
+      tipo: 'entrega',
+      cep: '01310100',
+      principal: 'on',
+    })
+    expect(e).toMatchObject({ cep: '01310-100', principal: true })
+  })
+
+  it('aceita os sócios da Receita com tipo e CNPJ da empresa sócia', () => {
+    const r = extrasReceitaSchema.safeParse({
+      socios: [
+        {
+          nome: 'Ciclano Holding Ltda',
+          qualificacao: 'Sócio',
+          tipo: 'pj',
+          documento: '11222333000181',
+        },
+        { nome: 'João Antônio', qualificacao: 'Sócio-Administrador', tipo: 'pf', documento: null },
+      ],
+    })
+    expect(r.success).toBe(true)
   })
 })

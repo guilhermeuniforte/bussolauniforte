@@ -22,7 +22,6 @@ function Bloco({ titulo, children }: { titulo: string; children: React.ReactNode
   )
 }
 
-const soDigitos = (v: string) => v.replace(/\D/g, '')
 const data = (v: string | null) => (v ? formatarData(v) : null)
 
 export function DadosCliente({
@@ -33,15 +32,6 @@ export function DadosCliente({
   responsavel: string | null
 }) {
   const pj = c.tipo === 'pj'
-  const endereco = [
-    [c.logradouro, c.numero].filter(Boolean).join(', '),
-    c.complemento,
-    c.bairro,
-    [c.cidade, c.uf].filter(Boolean).join('/'),
-    c.cep,
-  ]
-    .filter(Boolean)
-    .join(' · ')
   return (
     <div className="space-y-4">
       <Bloco titulo="Identificação">
@@ -83,37 +73,6 @@ export function DadosCliente({
             )}
           </>
         )}
-      </Bloco>
-      <Bloco titulo="Contato e endereço">
-        <Dado rotulo="E-mail">
-          {c.email && (
-            <a href={`mailto:${c.email}`} className="hover:underline">
-              {c.email}
-            </a>
-          )}
-        </Dado>
-        <Dado rotulo="Telefone">
-          {c.telefone && (
-            <a href={`tel:+55${soDigitos(c.telefone)}`} className="hover:underline">
-              {c.telefone}
-            </a>
-          )}
-        </Dado>
-        <Dado rotulo="WhatsApp">
-          {c.whatsapp && (
-            <a
-              href={`https://wa.me/55${soDigitos(c.whatsapp)}`}
-              target="_blank"
-              rel="noreferrer"
-              className="hover:underline"
-            >
-              {c.whatsapp}
-            </a>
-          )}
-        </Dado>
-        <div className="sm:col-span-2 lg:col-span-3">
-          <Dado rotulo="Endereço">{endereco}</Dado>
-        </div>
       </Bloco>
       <Bloco titulo="Relacionamento">
         <Dado rotulo="Corretor responsável">{responsavel}</Dado>

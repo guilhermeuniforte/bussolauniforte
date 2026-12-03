@@ -12,8 +12,11 @@ import {
   clienteRapidoSchema,
   clienteSchema,
   contatoClienteSchema,
+  enderecoSchema,
+  extrasReceitaSchema,
   vinculoSchema,
 } from './esquemas'
+import { mascaraCep, mascaraTelefone } from '@/lib/br/mascaras'
 
 export type EstadoForm = {
   ok?: boolean
@@ -61,6 +64,7 @@ export async function salvarCliente(
   const perfil = await obterUsuarioAtual()
   const dados = clienteSchema.safeParse(Object.fromEntries(formData))
   if (!dados.success) return { campos: errosPorCampo(dados.error) }
+  const extras = lerExtrasReceita(formData)
 
   const registro: Record<string, unknown> = { ...dados.data }
   if (registro.documento) {
@@ -82,8 +86,9 @@ export async function salvarCliente(
       .update(registro as never)
       .eq('id', id)
     if (error) return { erro: mensagem(error.code) }
+    const socios = await gravarExtrasReceita(supabase, id, extras)
     atualizarFicha(id)
-    redirect(`/clientes/${id}?salvo=1`)
+    redirect(`/clientes/${id}?salvo=1${socios ? `&socios=${socios}` : ''}`)
   }
 
   if (!registro.corretor_responsavel_id) registro.corretor_responsavel_id = perfil.id
@@ -93,10 +98,93 @@ export async function salvarCliente(
     .select('id')
     .single()
   if (error) return { erro: mensagem(error.code) }
+  const socios = await gravarExtrasReceita(supabase, data.id, extras)
   atualizarFicha(data.id)
   // Redireciona pelo servidor: o formulário de "novo cliente" não guarda o resultado anterior
   // (com cacheComponents o Next mantém o estado das telas visitadas).
-  redirect(`/clientes/${data.id}?salvo=novo`)
+  redirect(`/clientes/${data.id}?salvo=novo${socios ? `&socios=${socios}` : ''}`)
+}
+
+function lerExtrasReceita(formData: FormData) {
+  try {
+    const bruto = formData.get('receita')
+    if (typeof bruto !== 'string' || !bruto) return null
+    const r = extrasReceitaSchema.safeParse(JSON.parse(bruto))
+    if (!r.success) return null
+    // Sócios só entram se a caixa "cadastrar os sócios como vínculos" estiver marcada.
+    if (formData.get('importar_socios') !== 'on') r.data.socios = []
+    return r.data
+  } catch {
+    return null
+  }
+}
+
+type Supa = Awaited<ReturnType<typeof criarClienteServidor>>
+
+/**
+ * Grava o que veio da Receita: endereço (se o cliente ainda não tiver um igual), e-mail/telefone
+ * como contato "Geral" e os sócios como vínculos. Devolve quantos vínculos novos foram criados.
+ * Falhas aqui não impedem o cadastro do cliente.
+ */
+async function gravarExtrasReceita(
+  supabase: Supa,
+  clienteId: string,
+  extras: ReturnType<typeof lerExtrasReceita>,
+) {
+  if (!extras) return 0
+  const e = extras.endereco
+  if (e && (e.logradouro || e.cidade || e.cep)) {
+    const cep = e.cep ? mascaraCep(e.cep) : null
+    const { data: existentes } = await supabase
+      .from('enderecos_cliente')
+      .select('cep, numero, principal')
+      .eq('cliente_id', clienteId)
+    const repetido = existentes?.some((x) => x.cep === cep && (x.numero ?? '') === (e.numero ?? ''))
+    if (!repetido) {
+      await supabase.from('enderecos_cliente').insert({
+        cliente_id: clienteId,
+        tipo: 'principal',
+        cep,
+        logradouro: e.logradouro || null,
+        numero: e.numero || null,
+        complemento: e.complemento || null,
+        bairro: e.bairro || null,
+        cidade: e.cidade || null,
+        uf: e.uf ? e.uf.toUpperCase().slice(0, 2) : null,
+        principal: !existentes?.some((x) => x.principal),
+        observacoes: 'Endereço da Receita Federal.',
+      })
+    }
+  }
+  const k = extras.contato
+  if (k && (k.email || k.telefone)) {
+    const telefone = k.telefone ? mascaraTelefone(k.telefone) : null
+    const { data: existentes } = await supabase
+      .from('contatos_cliente')
+      .select('email, telefone, principal')
+      .eq('cliente_id', clienteId)
+    const repetido = existentes?.some(
+      (x) => (k.email && x.email === k.email) || (telefone && x.telefone === telefone),
+    )
+    if (!repetido) {
+      await supabase.from('contatos_cliente').insert({
+        cliente_id: clienteId,
+        nome: 'Geral',
+        email: k.email || null,
+        telefone,
+        principal: !existentes?.some((x) => x.principal),
+        observacoes: 'Contato da Receita Federal.',
+      })
+    }
+  }
+  if (extras.socios?.length) {
+    const { data } = await supabase.rpc('importar_socios_receita', {
+      p_cliente_id: clienteId,
+      p_socios: extras.socios,
+    })
+    return data ?? 0
+  }
+  return 0
 }
 
 export async function excluirCliente(id: string): Promise<EstadoForm> {
@@ -134,6 +222,7 @@ export async function transferirCarteira(
 // ------------------------------------------------------------------------------------
 const ITENS = {
   contatos_cliente: contatoClienteSchema,
+  enderecos_cliente: enderecoSchema,
   bens: bemSchema,
   vinculos_cliente: vinculoSchema,
   anotacoes: anotacaoSchema,

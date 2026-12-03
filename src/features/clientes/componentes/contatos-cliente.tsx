@@ -1,6 +1,6 @@
 'use client'
 
-import { Mail, Pencil, Phone, Plus, Star } from 'lucide-react'
+import { Mail, MessageCircle, Pencil, Phone, Plus, Star } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Label } from '@/components/ui/label'
@@ -24,7 +24,7 @@ function FormularioContato({
     <DialogoFormulario
       acao={salvarItem.bind(null, 'contatos_cliente', clienteId, contato?.id ?? null)}
       titulo={contato ? `Editar ${contato.nome}` : 'Novo contato'}
-      descricao="Pessoas da empresa: financeiro, sócio, gestor de frota…"
+      descricao="Telefones, e-mails e pessoas de contato: financeiro, sócio, gestor de frota…"
       mensagemOk={contato ? 'Contato atualizado.' : 'Contato cadastrado.'}
       gatilho={
         contato ? (
@@ -61,6 +61,13 @@ function FormularioContato({
               mascara="telefone"
               valorInicial={contato?.telefone ?? ''}
               erro={e.campos?.telefone}
+            />
+            <CampoMascara
+              nome="whatsapp"
+              rotulo="WhatsApp"
+              mascara="telefone"
+              valorInicial={contato?.whatsapp ?? ''}
+              erro={e.campos?.whatsapp}
             />
           </div>
           <div className="space-y-1.5">
@@ -103,7 +110,7 @@ export function ContatosCliente({
       {contatos.length === 0 ? (
         <EstadoVazio
           titulo="Nenhum contato"
-          descricao="Cadastre quem fala pela empresa: financeiro, sócio, gestor de frota."
+          descricao="Cadastre telefones, WhatsApp e e-mails do cliente e das pessoas de contato."
         />
       ) : (
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -148,6 +155,17 @@ export function ContatosCliente({
                       className="flex items-center gap-2 hover:underline"
                     >
                       <Phone className="text-muted-foreground size-4" aria-hidden /> {c.telefone}
+                    </a>
+                  )}
+                  {c.whatsapp && (
+                    <a
+                      href={`https://wa.me/55${soDigitos(c.whatsapp)}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="flex items-center gap-2 hover:underline"
+                    >
+                      <MessageCircle className="text-muted-foreground size-4" aria-hidden />{' '}
+                      {c.whatsapp}
                     </a>
                   )}
                   {c.observacoes && <p className="text-muted-foreground pt-1">{c.observacoes}</p>}

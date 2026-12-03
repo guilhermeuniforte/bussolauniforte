@@ -108,4 +108,5 @@ Auditoria e `atualizado_em` por trigger.
 
 Funções: `buscar_clientes()` (nome, documento, telefone, e-mail, placa; com filtros e páginas),
 `cliente_por_documento()` (aviso de duplicidade sem vazar dados), `rede_vinculos()` (cadeia até 4
-níveis), `historico_cliente()` (auditoria sem valores), `transferir_carteira()` (só admin).
+níveis), `historico_cliente()` (auditoria sem valores), `transferir_carteira()` (só admin),
+`importar_socios_receita()` (sócios da Receita → vínculos, D47).

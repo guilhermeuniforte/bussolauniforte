@@ -217,6 +217,7 @@ export type Database = {
           cargo: string | null
           email: string | null
           telefone: string | null
+          whatsapp: string | null
           principal: boolean
           observacoes: string | null
           criado_em: string
@@ -229,6 +230,7 @@ export type Database = {
           cargo?: string | null
           email?: string | null
           telefone?: string | null
+          whatsapp?: string | null
           principal?: boolean
           observacoes?: string | null
           criado_em?: string
@@ -241,6 +243,7 @@ export type Database = {
           cargo?: string | null
           email?: string | null
           telefone?: string | null
+          whatsapp?: string | null
           principal?: boolean
           observacoes?: string | null
           criado_em?: string
@@ -352,6 +355,59 @@ export type Database = {
         Relationships: [
           { foreignKeyName: 'anotacoes_cliente_id_fkey'; columns: ['cliente_id']; isOneToOne: false; referencedRelation: 'clientes'; referencedColumns: ['id'] },
           { foreignKeyName: 'anotacoes_autor_id_fkey'; columns: ['autor_id']; isOneToOne: false; referencedRelation: 'perfis'; referencedColumns: ['id'] },
+        ]
+      }
+      enderecos_cliente: {
+        Row: {
+          id: string
+          cliente_id: string
+          tipo: string
+          cep: string | null
+          logradouro: string | null
+          numero: string | null
+          complemento: string | null
+          bairro: string | null
+          cidade: string | null
+          uf: string | null
+          principal: boolean
+          observacoes: string | null
+          criado_em: string
+          atualizado_em: string
+        }
+        Insert: {
+          id?: string
+          cliente_id: string
+          tipo?: string
+          cep?: string | null
+          logradouro?: string | null
+          numero?: string | null
+          complemento?: string | null
+          bairro?: string | null
+          cidade?: string | null
+          uf?: string | null
+          principal?: boolean
+          observacoes?: string | null
+          criado_em?: string
+          atualizado_em?: string
+        }
+        Update: {
+          id?: string
+          cliente_id?: string
+          tipo?: string
+          cep?: string | null
+          logradouro?: string | null
+          numero?: string | null
+          complemento?: string | null
+          bairro?: string | null
+          cidade?: string | null
+          uf?: string | null
+          principal?: boolean
+          observacoes?: string | null
+          criado_em?: string
+          atualizado_em?: string
+        }
+        Relationships: [
+          { foreignKeyName: 'enderecos_cliente_cliente_id_fkey'; columns: ['cliente_id']; isOneToOne: false; referencedRelation: 'clientes'; referencedColumns: ['id'] },
         ]
       }
       contatos_seguradora: {
@@ -728,6 +784,10 @@ export type Database = {
         Args: { p_cliente_id: string }
         Returns: { criado_em: string; acao: string; tabela: string; autor: string | null; campos: string[] | null }[]
       }
+      importar_socios_receita: {
+        Args: { p_cliente_id: string; p_socios: Json }
+        Returns: number
+      }
       transferir_carteira: {
         Args: { p_para: string; p_de?: string; p_clientes?: string[] }
         Returns: number
@@ -779,5 +839,6 @@ export type RegraComissao = Tabelas['regras_comissao']['Row']
 export type Cliente = Tabelas['clientes']['Row']
 export type ContatoCliente = Tabelas['contatos_cliente']['Row']
 export type Bem = Tabelas['bens']['Row']
+export type EnderecoCliente = Tabelas['enderecos_cliente']['Row']
 export type VinculoCliente = Tabelas['vinculos_cliente']['Row']
 export type Anotacao = Tabelas['anotacoes']['Row']

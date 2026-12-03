@@ -4,7 +4,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(20);
+select plan(25);
 
 insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-0000-0000-0000000000a1', 'teste.admin4@exemplo.com', '{"nome":"Admin Teste"}'),
@@ -77,6 +77,38 @@ select results_eq(
   'O aviso de duplicidade diz quem atende');
 
 -- ---------------------------------------------------------------------------
+-- Endereços, contatos e sócios da Receita
+-- ---------------------------------------------------------------------------
+select lives_ok($$
+  insert into public.enderecos_cliente (cliente_id, tipo, cep, logradouro, cidade, uf, principal) values
+    ('10000000-0000-0000-0000-000000000001', 'principal', '01310-100', 'Avenida Paulista', 'São Paulo', 'SP', true),
+    ('10000000-0000-0000-0000-000000000001', 'filial', '80000-000', 'Rua XV', 'Curitiba', 'PR', false);
+$$, 'Cliente com dois endereços');
+
+insert into public.contatos_cliente (cliente_id, nome, whatsapp, principal)
+values ('10000000-0000-0000-0000-000000000001', 'Gestor de frota', '(11) 97777-6666', true);
+
+select results_eq(
+  $$ select nome, cidade, whatsapp from public.buscar_clientes('97777-6666') $$,
+  $$ values ('Fulano Transportes'::text, 'São Paulo'::text, '(11) 97777-6666'::text) $$,
+  'A busca acha pelo WhatsApp do contato e mostra a cidade do endereço principal');
+
+select is(
+  public.importar_socios_receita('10000000-0000-0000-0000-000000000001',
+    '[{"nome":"Ciclano Holding","tipo":"pj","documento":null,"qualificacao":"Sócio"},
+      {"nome":"Maria Souza","tipo":"pf","documento":null,"qualificacao":"Sócio-Administrador"},
+      {"nome":"Beltrano Participações","tipo":"pj","documento":"11444777000161","qualificacao":"Sócio"}]'::jsonb),
+  2, 'Importa os sócios da Receita: reaproveita a holding (vínculo já existia) e cria os dois que faltavam');
+
+select is((select count(*)::int from public.clientes where nome in ('Maria Souza', 'Beltrano Participações') and status = 'prospect'), 2,
+  'Sócios novos entram como prospect');
+
+select is(
+  public.importar_socios_receita('10000000-0000-0000-0000-000000000001',
+    '[{"nome":"Maria Souza","tipo":"pf","documento":null,"qualificacao":"Sócio-Administrador"}]'::jsonb),
+  0, 'Importar de novo não duplica');
+
+-- ---------------------------------------------------------------------------
 -- Carteira, exclusão e histórico
 -- ---------------------------------------------------------------------------
 select throws_ok(
@@ -116,7 +148,7 @@ select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000
 
 select is(
   public.transferir_carteira('00000000-0000-0000-0000-0000000000c1', '00000000-0000-0000-0000-0000000000b1'),
-  4, 'Admin transfere a carteira inteira de um corretor');
+  6, 'Admin transfere a carteira inteira de um corretor (inclui os sócios importados)');
 
 select lives_ok(
   $$ delete from public.clientes where id = '10000000-0000-0000-0000-000000000004' $$,

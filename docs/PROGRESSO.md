@@ -85,4 +85,5 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
   faturamento, cliente desde), contatos, bens (busca por placa), rede de vínculos societários e
   familiares até 4 níveis, anotações e histórico sem valores; CNPJ/CEP pela BrasilAPI com quadro
   societário; aviso de duplicidade; transferência de carteira e exclusão só do admin; clientes na
-  busca Ctrl+K. 20 testes pgTAP, 66 de unidade e 39 de tela. Migration `clientes` só na homologação.
+  busca Ctrl+K; abas Contatos e Endereços (vários por cliente); sócios da Receita viram vínculos. 25
+  testes pgTAP, 72 de unidade e 39 de tela. Migrations `clientes` e `enderecos_socios` só na homologação.

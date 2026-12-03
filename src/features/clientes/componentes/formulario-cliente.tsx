@@ -12,10 +12,10 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { CampoSelecao } from '@/features/cadastros/componentes/dialogo-cadastro'
-import { MASCARAS, type TipoMascara } from '@/lib/br/mascaras'
+import { MASCARAS, mascaraCep, mascaraTelefone, type TipoMascara } from '@/lib/br/mascaras'
 import { formatarData } from '@/lib/formatadores'
 import type { Cliente } from '@/lib/supabase/database.types'
-import { consultarCep, consultarCnpj } from '@/integrations/dados-publicos/brasilapi'
+import { consultarCnpj, type SocioReceita } from '@/integrations/dados-publicos/brasilapi'
 import { salvarCliente, verificarDocumento, type EstadoForm } from '../acoes'
 import { ESTADOS_CIVIS, ORIGENS_CLIENTE, STATUS_CLIENTE } from '../esquemas'
 
@@ -90,16 +90,6 @@ const CAMPOS_TEXTO = [
   'renda_mensal',
   'faturamento_anual',
   'cliente_desde',
-  'email',
-  'telefone',
-  'whatsapp',
-  'cep',
-  'logradouro',
-  'numero',
-  'complemento',
-  'bairro',
-  'cidade',
-  'uf',
   'indicado_por',
 ] as const
 type CampoTextoNome = (typeof CAMPOS_TEXTO)[number]
@@ -139,7 +129,11 @@ export function FormularioCliente({
   const [tipo, setTipo] = useState<'pf' | 'pj'>((cliente?.tipo as 'pf' | 'pj') ?? 'pj')
   const [v, setV] = useState(() => valoresIniciais(cliente))
   const [aviso, setAviso] = useState<EstadoForm['duplicado'] | null>(null)
-  const [socios, setSocios] = useState<{ nome: string; qualificacao: string }[]>([])
+  const [receita, setReceita] = useState<{
+    endereco: Record<string, string | undefined>
+    contato: { email: string; telefone: string } | null
+    socios: SocioReceita[]
+  } | null>(null)
   const [situacao, setSituacao] = useState('')
   const [consultando, iniciar] = useTransition()
   const campo = (k: CampoTextoNome) => ({
@@ -170,35 +164,23 @@ export function FormularioCliente({
         nome_fantasia: d.nomeFantasia || a.nome_fantasia,
         cnae: d.cnae || a.cnae,
         inscricao_estadual: a.inscricao_estadual || d.inscricaoEstadual,
-        email: a.email || d.email,
-        telefone: a.telefone || (d.telefone ? MASCARAS.telefone(d.telefone) : ''),
         data_nascimento: d.dataAbertura ? formatarData(d.dataAbertura) : a.data_nascimento,
-        cep: d.cep ? MASCARAS.cep(d.cep) : a.cep,
-        logradouro: d.logradouro || a.logradouro,
-        numero: d.numero || a.numero,
-        complemento: d.complemento || a.complemento,
-        bairro: d.bairro || a.bairro,
-        cidade: d.cidade || a.cidade,
-        uf: d.uf || a.uf,
       }))
-      setSocios(d.socios)
+      setReceita({
+        endereco: {
+          cep: d.cep,
+          logradouro: d.logradouro,
+          numero: d.numero,
+          complemento: d.complemento,
+          bairro: d.bairro,
+          cidade: d.cidade,
+          uf: d.uf,
+        },
+        contato: d.email || d.telefone ? { email: d.email, telefone: d.telefone } : null,
+        socios: d.socios,
+      })
       setSituacao(d.situacao)
       toast.success('Dados da Receita preenchidos. Confira antes de salvar.')
-    })
-  }
-
-  function preencherPeloCep() {
-    if (v.cep.replace(/\D/g, '').length !== 8) return
-    iniciar(async () => {
-      const e = await consultarCep(v.cep)
-      if (!e) return
-      setV((a) => ({
-        ...a,
-        logradouro: e.logradouro || a.logradouro,
-        bairro: e.bairro || a.bairro,
-        cidade: e.cidade || a.cidade,
-        uf: e.uf || a.uf,
-      }))
     })
   }
 
@@ -284,19 +266,66 @@ export function FormularioCliente({
         {situacao && situacao.toUpperCase() !== 'ATIVA' && (
           <Alert tom="atencao">Situação na Receita: {situacao}.</Alert>
         )}
-        {socios.length > 0 && (
+        {receita && (
           <Alert tom="info">
-            <p className="font-medium">Quadro societário na Receita</p>
-            <ul className="mt-1 list-disc pl-5">
-              {socios.map((s) => (
-                <li key={s.nome}>
-                  {s.nome} <span className="text-muted-foreground">— {s.qualificacao}</span>
+            <input type="hidden" name="receita" value={JSON.stringify(receita)} />
+            <p className="font-medium">Ao salvar, também serão cadastrados:</p>
+            <ul className="mt-1 list-disc space-y-0.5 pl-5">
+              {(receita.endereco.logradouro || receita.endereco.cidade) && (
+                <li>
+                  Endereço:{' '}
+                  {[
+                    [receita.endereco.logradouro, receita.endereco.numero]
+                      .filter(Boolean)
+                      .join(', '),
+                    receita.endereco.bairro,
+                    [receita.endereco.cidade, receita.endereco.uf].filter(Boolean).join('/'),
+                    receita.endereco.cep ? mascaraCep(receita.endereco.cep) : null,
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
                 </li>
-              ))}
+              )}
+              {receita.contato && (
+                <li>
+                  Contato geral:{' '}
+                  {[
+                    receita.contato.email,
+                    receita.contato.telefone ? mascaraTelefone(receita.contato.telefone) : null,
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
+                </li>
+              )}
             </ul>
-            <p className="text-muted-foreground mt-1">
-              Depois de salvar, cadastre os sócios na aba Vínculos.
-            </p>
+            {receita.socios.length > 0 && (
+              <div className="mt-3">
+                <label className="flex min-h-10 cursor-pointer items-center gap-3 font-medium">
+                  <input
+                    type="checkbox"
+                    name="importar_socios"
+                    defaultChecked
+                    className="size-5 accent-[var(--menu-ativo)]"
+                  />
+                  Cadastrar os {receita.socios.length} sócio(s) do quadro societário como vínculos
+                </label>
+                <ul className="mt-1 list-disc pl-5">
+                  {receita.socios.map((s) => (
+                    <li key={s.nome}>
+                      {s.nome}{' '}
+                      <span className="text-muted-foreground">
+                        — {s.qualificacao || 'Sócio'}
+                        {s.tipo === 'pj' ? ' (empresa)' : ''}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+                <p className="text-muted-foreground mt-1 text-xs">
+                  Quem ainda não estiver cadastrado entra como prospect. A Receita não informa o CPF
+                  completo nem a % de participação: complete depois na ficha de cada um.
+                </p>
+              </div>
+            )}
           </Alert>
         )}
 
@@ -421,68 +450,6 @@ export function FormularioCliente({
             />
           </div>
         )}
-      </Secao>
-
-      <Secao titulo="Contato">
-        <div className="grid gap-4 sm:grid-cols-3">
-          <CampoTexto
-            nome="email"
-            rotulo="E-mail"
-            type="email"
-            erro={erro('email')}
-            {...campo('email')}
-          />
-          <CampoTexto
-            nome="telefone"
-            rotulo="Telefone"
-            mascara="telefone"
-            inputMode="tel"
-            erro={erro('telefone')}
-            {...campo('telefone')}
-          />
-          <CampoTexto
-            nome="whatsapp"
-            rotulo="WhatsApp"
-            mascara="telefone"
-            inputMode="tel"
-            erro={erro('whatsapp')}
-            {...campo('whatsapp')}
-          />
-        </div>
-      </Secao>
-
-      <Secao titulo="Endereço">
-        <div className="grid gap-4 sm:grid-cols-4">
-          <CampoTexto
-            nome="cep"
-            rotulo="CEP"
-            mascara="cep"
-            inputMode="numeric"
-            onBlur={preencherPeloCep}
-            erro={erro('cep')}
-            {...campo('cep')}
-          />
-          <div className="sm:col-span-3">
-            <CampoTexto
-              nome="logradouro"
-              rotulo="Logradouro"
-              erro={erro('logradouro')}
-              {...campo('logradouro')}
-            />
-          </div>
-          <CampoTexto nome="numero" rotulo="Número" erro={erro('numero')} {...campo('numero')} />
-          <CampoTexto
-            nome="complemento"
-            rotulo="Complemento"
-            erro={erro('complemento')}
-            {...campo('complemento')}
-          />
-          <CampoTexto nome="bairro" rotulo="Bairro" erro={erro('bairro')} {...campo('bairro')} />
-          <div className="grid grid-cols-[1fr_5rem] gap-4">
-            <CampoTexto nome="cidade" rotulo="Cidade" erro={erro('cidade')} {...campo('cidade')} />
-            <CampoTexto nome="uf" rotulo="UF" maxLength={2} erro={erro('uf')} {...campo('uf')} />
-          </div>
-        </div>
       </Secao>
 
       <Secao titulo="Relacionamento">

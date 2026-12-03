@@ -13,6 +13,7 @@ import { AvisoSalvo } from '@/features/clientes/componentes/aviso-salvo'
 import { BensCliente } from '@/features/clientes/componentes/bens-cliente'
 import { ContatosCliente } from '@/features/clientes/componentes/contatos-cliente'
 import { DadosCliente } from '@/features/clientes/componentes/dados-cliente'
+import { EnderecosCliente } from '@/features/clientes/componentes/enderecos-cliente'
 import { ExcluirCliente } from '@/features/clientes/componentes/excluir-cliente'
 import { HistoricoCliente } from '@/features/clientes/componentes/historico-cliente'
 import { TOM_STATUS } from '@/features/clientes/componentes/lista-clientes'
@@ -31,13 +32,19 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
   const { data: cliente } = await supabase.from('clientes').select('*').eq('id', id).maybeSingle()
   if (!cliente) notFound()
 
-  const [contatos, bens, rede, anotacoes, historico, responsavel] = await Promise.all([
+  const [contatos, enderecos, bens, rede, anotacoes, historico, responsavel] = await Promise.all([
     supabase
       .from('contatos_cliente')
       .select('*')
       .eq('cliente_id', id)
       .order('principal', { ascending: false })
       .order('nome'),
+    supabase
+      .from('enderecos_cliente')
+      .select('*')
+      .eq('cliente_id', id)
+      .order('principal', { ascending: false })
+      .order('criado_em'),
     supabase.from('bens').select('*').eq('cliente_id', id).order('tipo').order('descricao'),
     supabase.rpc('rede_vinculos', { p_cliente_id: id }),
     supabase
@@ -112,6 +119,12 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
             rotulo: 'Contatos',
             contador: contatos.data?.length,
             conteudo: <ContatosCliente clienteId={id} contatos={contatos.data ?? []} />,
+          },
+          {
+            valor: 'enderecos',
+            rotulo: 'Endereços',
+            contador: enderecos.data?.length,
+            conteudo: <EnderecosCliente clienteId={id} enderecos={enderecos.data ?? []} />,
           },
           {
             valor: 'bens',

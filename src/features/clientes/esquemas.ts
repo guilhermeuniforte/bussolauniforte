@@ -192,24 +192,6 @@ export const clienteSchema = z
     renda_mensal: moedaOpcional,
     faturamento_anual: moedaOpcional,
     cliente_desde: dataOpcional,
-    email: emailOpcional,
-    telefone: telefoneOpcional,
-    whatsapp: telefoneOpcional,
-    cep: cepOpcional,
-    logradouro: textoOpcional(200),
-    numero: textoOpcional(20),
-    complemento: textoOpcional(100),
-    bairro: textoOpcional(100),
-    cidade: textoOpcional(100),
-    uf: z.preprocess(
-      vazioParaNull,
-      z
-        .string()
-        .trim()
-        .toUpperCase()
-        .regex(/^[A-Z]{2}$/, 'UF inválida.')
-        .nullable(),
-    ),
     origem: enumOpcional(ORIGENS_CLIENTE),
     indicado_por: textoOpcional(200),
     corretor_responsavel_id: z.preprocess(vazioParaNull, z.uuid().nullable()),
@@ -263,8 +245,78 @@ export const contatoClienteSchema = z.object({
   cargo: textoOpcional(80),
   email: emailOpcional,
   telefone: telefoneOpcional,
+  whatsapp: telefoneOpcional,
   principal: z.preprocess((v) => v === 'on' || v === true, z.boolean()),
   observacoes: textoOpcional(1000),
+})
+
+export const TIPOS_ENDERECO = {
+  principal: 'Principal',
+  comercial: 'Comercial',
+  residencial: 'Residencial',
+  cobranca: 'Cobrança',
+  entrega: 'Entrega',
+  filial: 'Filial',
+  outro: 'Outro',
+} as const
+
+const ufOpcional = z.preprocess(
+  vazioParaNull,
+  z
+    .string()
+    .trim()
+    .toUpperCase()
+    .regex(/^[A-Z]{2}$/, 'UF inválida.')
+    .nullable(),
+)
+
+export const enderecoSchema = z
+  .object({
+    cliente_id: z.uuid(),
+    tipo: z.enum(chaves(TIPOS_ENDERECO), { error: 'Escolha o tipo.' }),
+    cep: cepOpcional,
+    logradouro: textoOpcional(200),
+    numero: textoOpcional(20),
+    complemento: textoOpcional(100),
+    bairro: textoOpcional(100),
+    cidade: textoOpcional(100),
+    uf: ufOpcional,
+    principal: z.preprocess((v) => v === 'on' || v === true, z.boolean()),
+    observacoes: textoOpcional(1000),
+  })
+  .refine((e) => e.logradouro || e.cidade || e.cep, {
+    path: ['logradouro'],
+    message: 'Informe ao menos o CEP, o logradouro ou a cidade.',
+  })
+
+/** Dados que vieram da consulta à Receita, gravados junto com o cliente novo. */
+export const extrasReceitaSchema = z.object({
+  endereco: z
+    .object({
+      cep: z.string().optional(),
+      logradouro: z.string().optional(),
+      numero: z.string().optional(),
+      complemento: z.string().optional(),
+      bairro: z.string().optional(),
+      cidade: z.string().optional(),
+      uf: z.string().optional(),
+    })
+    .nullable()
+    .optional(),
+  contato: z
+    .object({ email: z.string().optional(), telefone: z.string().optional() })
+    .nullable()
+    .optional(),
+  socios: z
+    .array(
+      z.object({
+        nome: z.string(),
+        qualificacao: z.string(),
+        tipo: z.enum(['pf', 'pj']),
+        documento: z.string().nullable(),
+      }),
+    )
+    .optional(),
 })
 
 export const bemSchema = z

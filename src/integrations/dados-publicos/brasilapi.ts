@@ -22,7 +22,15 @@ export type DadosCnpj = Endereco & {
   dataAbertura: string | null
   situacao: string
   inscricaoEstadual: string
-  socios: { nome: string; qualificacao: string }[]
+  socios: SocioReceita[]
+}
+
+/** Sócio do quadro societário. Empresa sócia vem com o CNPJ; de pessoa, a Receita esconde parte do CPF. */
+export type SocioReceita = {
+  nome: string
+  qualificacao: string
+  tipo: 'pf' | 'pj'
+  documento: string | null
 }
 
 async function buscarJson(url: string, ms = 8000): Promise<Record<string, unknown> | null> {

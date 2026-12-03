@@ -30,6 +30,7 @@ export type AnotacaoFicha = {
 const OBJETO: Record<string, string> = {
   clientes: 'cadastro',
   contatos_cliente: 'contato',
+  enderecos_cliente: 'endereço',
   bens: 'bem',
   vinculos_cliente: 'vínculo',
   anotacoes: 'anotação',

@@ -13,8 +13,14 @@ export function AvisoSalvo() {
   useEffect(() => {
     if (!salvo) return
     toast.success(salvo === 'novo' ? 'Cliente cadastrado.' : 'Alterações salvas.')
+    const socios = Number(params.get('socios') ?? 0)
+    if (socios > 0)
+      toast.success(
+        `${socios} sócio(s) da Receita cadastrado(s) como vínculo. Veja a aba Vínculos.`,
+      )
     const novo = new URLSearchParams(params.toString())
     novo.delete('salvo')
+    novo.delete('socios')
     router.replace(novo.size ? `${caminho}?${novo}` : caminho, { scroll: false })
   }, [salvo, params, router, caminho])
   return null

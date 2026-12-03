@@ -46,6 +46,29 @@ describe('consulta de CNPJ', () => {
     expect(d?.socios[0]).toEqual({
       nome: 'Tarciana Paula Gomes Medeiros',
       qualificacao: 'Presidente',
+      tipo: 'pf',
+      documento: null,
+    })
+  })
+
+  it('empresa sócia vem com o CNPJ (holding)', () => {
+    const d = deCnpjWs({
+      razao_social: 'FULANO TRANSPORTES LTDA',
+      socios: [
+        {
+          nome: 'CICLANO HOLDING LTDA',
+          tipo: 'Pessoa Jurídica',
+          cpf_cnpj_socio: '11222333000181',
+          qualificacao_socio: { descricao: 'Sócio' },
+        },
+      ],
+      estabelecimento: {},
+    })
+    expect(d?.socios[0]).toEqual({
+      nome: 'CICLANO HOLDING LTDA',
+      qualificacao: 'Sócio',
+      tipo: 'pj',
+      documento: '11222333000181',
     })
   })
 
