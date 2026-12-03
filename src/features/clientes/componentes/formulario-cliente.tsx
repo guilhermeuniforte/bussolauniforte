@@ -1,6 +1,6 @@
 'use client'
 
-import { useActionState, useEffect, useState, useTransition } from 'react'
+import { useActionState, useState, useTransition } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { Loader2, Search } from 'lucide-react'
@@ -101,8 +101,6 @@ const CAMPOS_TEXTO = [
   'cidade',
   'uf',
   'indicado_por',
-  'consentimento_lgpd_em',
-  'consentimento_lgpd_canal',
 ] as const
 type CampoTextoNome = (typeof CAMPOS_TEXTO)[number]
 
@@ -116,13 +114,7 @@ function valoresIniciais(c?: Cliente): Record<CampoTextoNome, string> {
       typeof bruto === 'string' ? bruto : bruto === null || bruto === undefined ? '' : String(bruto)
   }
   v.documento = c.documento ? MASCARAS['cpf-cnpj'](c.documento) : ''
-  for (const k of [
-    'data_nascimento',
-    'cnh_validade',
-    'cliente_desde',
-    'consentimento_lgpd_em',
-  ] as const)
-    v[k] = dataBr(c[k])
+  for (const k of ['data_nascimento', 'cnh_validade', 'cliente_desde'] as const) v[k] = dataBr(c[k])
   v.renda_mensal = moedaBr(c.renda_mensal)
   v.faturamento_anual = moedaBr(c.faturamento_anual)
   return v
@@ -156,13 +148,6 @@ export function FormularioCliente({
   })
   const erro = (k: string) => estado.campos?.[k]
 
-  useEffect(() => {
-    if (estado.ok && estado.id) {
-      toast.success(cliente ? 'Alterações salvas.' : 'Cliente cadastrado.')
-      router.push(`/clientes/${estado.id}`)
-    }
-  }, [estado, cliente, router])
-
   function aoSairDoDocumento() {
     const doc = v.documento.replace(/[^0-9A-Za-z]/g, '')
     if (doc.length !== 11 && doc.length !== 14) return
@@ -184,6 +169,7 @@ export function FormularioCliente({
         nome: d.razaoSocial || a.nome,
         nome_fantasia: d.nomeFantasia || a.nome_fantasia,
         cnae: d.cnae || a.cnae,
+        inscricao_estadual: a.inscricao_estadual || d.inscricaoEstadual,
         email: a.email || d.email,
         telefone: a.telefone || (d.telefone ? MASCARAS.telefone(d.telefone) : ''),
         data_nascimento: d.dataAbertura ? formatarData(d.dataAbertura) : a.data_nascimento,
@@ -241,7 +227,7 @@ export function FormularioCliente({
                   onChange={() => setTipo(t)}
                   className="sr-only"
                 />
-                {t === 'pj' ? 'Empresa' : 'Pessoa física'}
+                {t === 'pj' ? 'Pessoa jurídica' : 'Pessoa física'}
               </label>
             ))}
           </div>
@@ -577,30 +563,6 @@ export function FormularioCliente({
             name="observacoes"
             defaultValue={cliente?.observacoes ?? ''}
             rows={4}
-          />
-        </div>
-      </Secao>
-
-      <Secao titulo="LGPD">
-        <p className="text-muted-foreground text-sm">
-          Quando e como o cliente autorizou o uso dos dados (ex.: e-mail, WhatsApp, proposta
-          assinada).
-        </p>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <CampoTexto
-            nome="consentimento_lgpd_em"
-            rotulo="Data do consentimento"
-            mascara="data"
-            inputMode="numeric"
-            placeholder="dd/mm/aaaa"
-            erro={erro('consentimento_lgpd_em')}
-            {...campo('consentimento_lgpd_em')}
-          />
-          <CampoTexto
-            nome="consentimento_lgpd_canal"
-            rotulo="Canal"
-            erro={erro('consentimento_lgpd_canal')}
-            {...campo('consentimento_lgpd_canal')}
           />
         </div>
       </Secao>

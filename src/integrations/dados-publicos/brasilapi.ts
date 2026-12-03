@@ -1,4 +1,5 @@
-// Consulta de dados públicos gratuitos (BrasilAPI, com ViaCEP de reserva), feita pelo navegador.
+// Consulta de dados públicos gratuitos. CEP: BrasilAPI com ViaCEP de reserva, pelo navegador.
+// CNPJ: pelo servidor do sistema, com BrasilAPI e CNPJ.ws de reserva (ver cnpj-servidor.ts).
 // Se o serviço estiver fora ou não tiver o dado (ex.: CNPJ alfanumérico novo), devolve null e o
 // usuário digita à mão.
 
@@ -20,6 +21,7 @@ export type DadosCnpj = Endereco & {
   telefone: string
   dataAbertura: string | null
   situacao: string
+  inscricaoEstadual: string
   socios: { nome: string; qualificacao: string }[]
 }
 
@@ -38,12 +40,6 @@ async function buscarJson(url: string, ms = 8000): Promise<Record<string, unknow
 }
 
 const texto = (v: unknown) => (typeof v === 'string' ? v.trim() : '')
-const titulo = (v: string) =>
-  v
-    .toLowerCase()
-    .replace(/(^|\s)\S/g, (l) => l.toUpperCase())
-    .replace(/\b(De|Da|Do|Das|Dos|E)\b/g, (p) => p.toLowerCase())
-
 export async function consultarCep(cep: string): Promise<Endereco | null> {
   const d = cep.replace(/\D/g, '')
   if (d.length !== 8) return null
@@ -70,37 +66,15 @@ export async function consultarCep(cep: string): Promise<Endereco | null> {
   return null
 }
 
+/** CNPJ: consultado pelo servidor do sistema (/api/consulta/cnpj), que tenta mais de uma fonte. */
 export async function consultarCnpj(cnpj: string): Promise<DadosCnpj | null> {
   const c = cnpj.toUpperCase().replace(/[^0-9A-Z]/g, '')
-  if (c.length !== 14 || !/^\d+$/.test(c)) return null // a BrasilAPI ainda não consulta o CNPJ alfanumérico
-  const b = await buscarJson(`https://brasilapi.com.br/api/cnpj/v1/${c}`)
-  if (!b || !texto(b.razao_social)) return null
-  const tipoLogradouro = texto(b.descricao_tipo_de_logradouro)
-  const logradouro = texto(b.logradouro)
-  const ddd = texto(b.ddd_telefone_1).replace(/\D/g, '')
-  const socios = Array.isArray(b.qsa)
-    ? (b.qsa as Record<string, unknown>[]).map((s) => ({
-        nome: titulo(texto(s.nome_socio)),
-        qualificacao: texto(s.qualificacao_socio),
-      }))
-    : []
-  return {
-    razaoSocial: texto(b.razao_social),
-    nomeFantasia: texto(b.nome_fantasia),
-    cnae: [texto(String(b.cnae_fiscal ?? '')), texto(b.cnae_fiscal_descricao)]
-      .filter(Boolean)
-      .join(' – '),
-    email: texto(b.email).toLowerCase(),
-    telefone: ddd.length >= 10 ? ddd : '',
-    dataAbertura: texto(b.data_inicio_atividade) || null,
-    situacao: texto(b.descricao_situacao_cadastral),
-    cep: texto(String(b.cep ?? '')).replace(/\D/g, ''),
-    logradouro: titulo([tipoLogradouro, logradouro].filter(Boolean).join(' ')),
-    numero: texto(b.numero),
-    complemento: titulo(texto(b.complemento)),
-    bairro: titulo(texto(b.bairro)),
-    cidade: titulo(texto(b.municipio)),
-    uf: texto(b.uf).toUpperCase(),
-    socios,
+  if (c.length !== 14) return null
+  try {
+    const r = await fetch(`/api/consulta/cnpj/${c}`)
+    if (!r.ok) return null
+    return (await r.json()) as DadosCnpj
+  } catch {
+    return null
   }
 }

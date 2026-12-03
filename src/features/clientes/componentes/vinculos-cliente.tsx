@@ -164,7 +164,7 @@ function EscolherCliente({ clienteId, erro }: { clienteId: string; erro?: string
   if (novo) {
     return (
       <Card className="space-y-3 p-4">
-        <p className="text-sm font-medium">Cadastrar pessoa ou empresa</p>
+        <p className="text-sm font-medium">Cadastrar pessoa física ou jurídica</p>
         {erroNovo && <Alert tom="erro">{erroNovo}</Alert>}
         <div className="flex gap-2">
           {(['pf', 'pj'] as const).map((t) => (
@@ -175,7 +175,7 @@ function EscolherCliente({ clienteId, erro }: { clienteId: string; erro?: string
               variant={novoTipo === t ? 'default' : 'contorno'}
               onClick={() => setNovoTipo(t)}
             >
-              {t === 'pf' ? 'Pessoa física' : 'Empresa'}
+              {t === 'pf' ? 'Pessoa física' : 'Pessoa jurídica'}
             </Button>
           ))}
         </div>

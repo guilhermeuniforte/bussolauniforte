@@ -19,7 +19,7 @@ import {
 // ------------------------------------------------------------------------------------
 // Rótulos
 // ------------------------------------------------------------------------------------
-export const TIPOS_CLIENTE = { pf: 'Pessoa física', pj: 'Empresa' } as const
+export const TIPOS_CLIENTE = { pf: 'Pessoa física', pj: 'Pessoa jurídica' } as const
 export const STATUS_CLIENTE = { prospect: 'Prospect', ativo: 'Ativo', inativo: 'Inativo' } as const
 export const ORIGENS_CLIENTE = {
   indicacao: 'Indicação',
@@ -161,7 +161,7 @@ const cepOpcional = z.preprocess(
 // ------------------------------------------------------------------------------------
 export const clienteSchema = z
   .object({
-    tipo: z.enum(chaves(TIPOS_CLIENTE), { error: 'Escolha pessoa física ou empresa.' }),
+    tipo: z.enum(chaves(TIPOS_CLIENTE), { error: 'Escolha pessoa física ou jurídica.' }),
     nome: z.string().trim().min(2, 'Informe o nome.').max(200),
     nome_fantasia: textoOpcional(200),
     documento: documentoOpcional,
@@ -215,8 +215,6 @@ export const clienteSchema = z
     corretor_responsavel_id: z.preprocess(vazioParaNull, z.uuid().nullable()),
     status: z.enum(chaves(STATUS_CLIENTE)),
     observacoes: textoOpcional(5000),
-    consentimento_lgpd_em: dataOpcional,
-    consentimento_lgpd_canal: textoOpcional(100),
   })
   .superRefine((c, ctx) => {
     if (c.documento) {

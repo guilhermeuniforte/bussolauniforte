@@ -1,6 +1,7 @@
 'use server'
 
 import { revalidatePath } from 'next/cache'
+import { redirect } from 'next/navigation'
 import { z } from 'zod'
 import { obterUsuarioAtual } from '@/features/auth/sessao'
 import { errosPorCampo } from '@/features/auth/esquemas'
@@ -82,7 +83,7 @@ export async function salvarCliente(
       .eq('id', id)
     if (error) return { erro: mensagem(error.code) }
     atualizarFicha(id)
-    return { ok: true, id }
+    redirect(`/clientes/${id}?salvo=1`)
   }
 
   if (!registro.corretor_responsavel_id) registro.corretor_responsavel_id = perfil.id
@@ -93,7 +94,9 @@ export async function salvarCliente(
     .single()
   if (error) return { erro: mensagem(error.code) }
   atualizarFicha(data.id)
-  return { ok: true, id: data.id }
+  // Redireciona pelo servidor: o formulário de "novo cliente" não guarda o resultado anterior
+  // (com cacheComponents o Next mantém o estado das telas visitadas).
+  redirect(`/clientes/${data.id}?salvo=novo`)
 }
 
 export async function excluirCliente(id: string): Promise<EstadoForm> {

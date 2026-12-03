@@ -1,0 +1,107 @@
+import 'server-only'
+import type { DadosCnpj } from './brasilapi'
+
+// Consulta de CNPJ feita no servidor: BrasilAPI e, se ela recusar (limite de uso, fora do ar),
+// a CNPJ.ws pública. As duas são gratuitas e sem chave. O CNPJ alfanumérico ainda não é
+// atendido por elas: devolve null e o usuário preenche à mão.
+
+async function buscarJson(url: string, ms = 8000): Promise<Record<string, unknown> | null> {
+  try {
+    const r = await fetch(url, {
+      signal: AbortSignal.timeout(ms),
+      headers: { accept: 'application/json', 'user-agent': 'Bussola-Uniforte/1.0' },
+      cache: 'no-store',
+    })
+    if (!r.ok) return null
+    return (await r.json()) as Record<string, unknown>
+  } catch {
+    return null
+  }
+}
+
+const texto = (v: unknown) =>
+  typeof v === 'string' ? v.trim() : typeof v === 'number' ? String(v) : ''
+const obj = (v: unknown) => (v && typeof v === 'object' ? (v as Record<string, unknown>) : {})
+export const titulo = (v: string) =>
+  v
+    .toLowerCase()
+    .replace(/(^|\s)\S/g, (l) => l.toUpperCase())
+    .replace(/\b(De|Da|Do|Das|Dos|E)\b/g, (p) => p.toLowerCase())
+
+export function deBrasilApi(b: Record<string, unknown>): DadosCnpj | null {
+  if (!texto(b.razao_social)) return null
+  const ddd = texto(b.ddd_telefone_1).replace(/\D/g, '')
+  return {
+    razaoSocial: texto(b.razao_social),
+    nomeFantasia: texto(b.nome_fantasia),
+    cnae: [texto(b.cnae_fiscal), texto(b.cnae_fiscal_descricao)].filter(Boolean).join(' – '),
+    email: texto(b.email).toLowerCase(),
+    telefone: ddd.length >= 10 ? ddd : '',
+    dataAbertura: texto(b.data_inicio_atividade) || null,
+    situacao: texto(b.descricao_situacao_cadastral),
+    cep: texto(b.cep).replace(/\D/g, ''),
+    logradouro: titulo(
+      [texto(b.descricao_tipo_de_logradouro), texto(b.logradouro)].filter(Boolean).join(' '),
+    ),
+    numero: texto(b.numero),
+    complemento: titulo(texto(b.complemento)),
+    bairro: titulo(texto(b.bairro)),
+    cidade: titulo(texto(b.municipio)),
+    uf: texto(b.uf).toUpperCase(),
+    inscricaoEstadual: '',
+    socios: Array.isArray(b.qsa)
+      ? (b.qsa as Record<string, unknown>[]).map((s) => ({
+          nome: titulo(texto(s.nome_socio)),
+          qualificacao: texto(s.qualificacao_socio),
+        }))
+      : [],
+  }
+}
+
+export function deCnpjWs(w: Record<string, unknown>): DadosCnpj | null {
+  if (!texto(w.razao_social)) return null
+  const e = obj(w.estabelecimento)
+  const atividade = obj(e.atividade_principal)
+  const ddd = texto(e.ddd1).replace(/\D/g, '')
+  const tel = texto(e.telefone1).replace(/\D/g, '')
+  const ies = Array.isArray(e.inscricoes_estaduais)
+    ? (e.inscricoes_estaduais as Record<string, unknown>[])
+    : []
+  const uf = texto(obj(e.estado).sigla).toUpperCase()
+  const ie =
+    ies.find((i) => i.ativo && texto(obj(i.estado).sigla).toUpperCase() === uf) ??
+    ies.find((i) => i.ativo)
+  return {
+    razaoSocial: texto(w.razao_social),
+    nomeFantasia: texto(e.nome_fantasia),
+    cnae: [texto(atividade.subclasse), texto(atividade.descricao)].filter(Boolean).join(' – '),
+    email: texto(e.email).toLowerCase(),
+    telefone: ddd && tel ? `${ddd}${tel}` : '',
+    dataAbertura: texto(e.data_inicio_atividade) || null,
+    situacao: texto(e.situacao_cadastral),
+    cep: texto(e.cep).replace(/\D/g, ''),
+    logradouro: titulo([texto(e.tipo_logradouro), texto(e.logradouro)].filter(Boolean).join(' ')),
+    numero: texto(e.numero),
+    complemento: titulo(texto(e.complemento)),
+    bairro: titulo(texto(e.bairro)),
+    cidade: titulo(texto(obj(e.cidade).nome)),
+    uf,
+    inscricaoEstadual: ie ? texto(ie.inscricao_estadual) : '',
+    socios: Array.isArray(w.socios)
+      ? (w.socios as Record<string, unknown>[]).map((s) => ({
+          nome: titulo(texto(s.nome)),
+          qualificacao: texto(obj(s.qualificacao_socio).descricao),
+        }))
+      : [],
+  }
+}
+
+export async function consultarCnpjServidor(cnpj: string): Promise<DadosCnpj | null> {
+  const c = cnpj.toUpperCase().replace(/[^0-9A-Z]/g, '')
+  if (c.length !== 14 || !/^\d+$/.test(c)) return null
+  const b = await buscarJson(`https://brasilapi.com.br/api/cnpj/v1/${c}`)
+  const deB = b ? deBrasilApi(b) : null
+  if (deB) return deB
+  const w = await buscarJson(`https://publica.cnpj.ws/cnpj/${c}`)
+  return w ? deCnpjWs(w) : null
+}

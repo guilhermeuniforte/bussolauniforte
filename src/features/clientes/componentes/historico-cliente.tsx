@@ -100,8 +100,11 @@ export function HistoricoCliente({
     salvarItem.bind(null, 'anotacoes', clienteId, null),
     {},
   )
+  // Cada resultado é tratado uma vez só (a tela pode ficar guardada e voltar a aparecer).
+  const tratado = useRef<EstadoForm | null>(null)
   useEffect(() => {
-    if (estado.ok) {
+    if (estado.ok && tratado.current !== estado) {
+      tratado.current = estado
       toast.success('Anotação registrada.')
       formulario.current?.reset()
     }

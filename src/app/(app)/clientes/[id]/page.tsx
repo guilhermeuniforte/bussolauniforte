@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button'
 import { CabecalhoPagina } from '@/components/padroes/cabecalho-pagina'
 import { CarregandoLista } from '@/components/padroes/estados'
 import { AbasFicha } from '@/features/clientes/componentes/abas-ficha'
+import { AvisoSalvo } from '@/features/clientes/componentes/aviso-salvo'
 import { BensCliente } from '@/features/clientes/componentes/bens-cliente'
 import { ContatosCliente } from '@/features/clientes/componentes/contatos-cliente'
 import { DadosCliente } from '@/features/clientes/componentes/dados-cliente'
@@ -64,6 +65,7 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
   const Icone = pj ? Building2 : UserRound
   return (
     <div className="space-y-6">
+      <AvisoSalvo />
       <CabecalhoPagina
         titulo={cliente.nome}
         descricao={[

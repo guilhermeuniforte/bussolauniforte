@@ -126,9 +126,6 @@ export function DadosCliente({
             .filter(Boolean)
             .join(' · ')}
         </Dado>
-        <Dado rotulo="Consentimento LGPD">
-          {[data(c.consentimento_lgpd_em), c.consentimento_lgpd_canal].filter(Boolean).join(' · ')}
-        </Dado>
         <div className="sm:col-span-2 lg:col-span-3">
           <Dado rotulo="Observações">
             {c.observacoes && <span className="whitespace-pre-line">{c.observacoes}</span>}
