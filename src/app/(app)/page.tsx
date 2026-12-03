@@ -1,6 +1,6 @@
 import { Suspense } from 'react'
 import Link from 'next/link'
-import { ArrowUpRight, CalendarCheck, FileText, RefreshCw, Users, Wallet } from 'lucide-react'
+import { ArrowUpRight, CalendarCheck, RefreshCw, Users, Wallet } from 'lucide-react'
 import { Alert } from '@/components/ui/alert'
 import { obterUsuarioAtual } from '@/features/auth/sessao'
 import { PendenciasDocumentos } from '@/features/documentos/componentes/pendencias-documentos'
@@ -8,7 +8,6 @@ import { PendenciasDocumentos } from '@/features/documentos/componentes/pendenci
 type Parametros = Promise<{ aviso?: string }>
 
 const PROXIMOS = [
-  { titulo: 'Apólices', texto: 'Apólices, endossos e averbações', modulo: 6, icone: FileText },
   { titulo: 'Renovações', texto: 'O que vence e alertas no celular', modulo: 7, icone: RefreshCw },
   { titulo: 'Financeiro', texto: 'Parcelas e comissões', modulo: 8, icone: Wallet },
   { titulo: 'Meu dia', texto: 'Tarefas e agenda', modulo: 10, icone: CalendarCheck },

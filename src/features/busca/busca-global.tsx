@@ -3,12 +3,13 @@
 import { useEffect, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { Command } from 'cmdk'
-import { Building2, Download, Loader2, Moon, Search, Sun, UserRound } from 'lucide-react'
+import { Building2, Download, FileText, Loader2, Moon, Search, Sun, UserRound } from 'lucide-react'
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
 import { TODOS_ITENS } from '@/features/navegacao/itens'
 import { aplicarTema, gravarCookieTema } from '@/features/tema/tema'
 import { salvarTema } from '@/features/perfil/acoes'
 import { buscarClientesRapido } from '@/features/clientes/acoes'
+import { buscarApolicesRapido } from '@/features/apolices/acoes'
 import { mascaraCpfCnpj } from '@/lib/br/mascaras'
 
 /*
@@ -24,14 +25,23 @@ export function BotaoBusca() {
   const [aberto, setAberto] = useState(false)
   const [termo, setTermo] = useState('')
   const [clientes, setClientes] = useState<Awaited<ReturnType<typeof buscarClientesRapido>>>([])
+  const [apolices, setApolices] = useState<Awaited<ReturnType<typeof buscarApolicesRapido>>>([])
   const [buscando, iniciar] = useTransition()
   const router = useRouter()
 
-  // Clientes por nome, CPF/CNPJ, telefone, e-mail ou placa (no servidor, com a sessão do usuário).
+  // Clientes (nome, CPF/CNPJ, telefone, e-mail, placa) e apólices (nº, proposta, placa), no servidor.
   useEffect(() => {
     if (termo.trim().length < 2) return
     const t = setTimeout(
-      () => iniciar(async () => setClientes(await buscarClientesRapido(termo))),
+      () =>
+        iniciar(async () => {
+          const [c, a] = await Promise.all([
+            buscarClientesRapido(termo),
+            buscarApolicesRapido(termo),
+          ])
+          setClientes(c)
+          setApolices(a)
+        }),
       250,
     )
     return () => clearTimeout(t)
@@ -119,6 +129,27 @@ export function BotaoBusca() {
                       <span className="text-muted-foreground text-xs">
                         {c.documento ? mascaraCpfCnpj(c.documento) : (c.cidade ?? '')}
                       </span>
+                    </Command.Item>
+                  ))}
+                </Command.Group>
+              )}
+              {termo.trim().length >= 2 && apolices.length > 0 && (
+                <Command.Group
+                  heading="Apólices"
+                  className="[&_[cmdk-group-heading]]:text-muted-foreground [&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:py-2 [&_[cmdk-group-heading]]:text-xs"
+                >
+                  {apolices.map((a) => (
+                    <Command.Item
+                      key={a.id}
+                      value={`apolice ${a.id} ${termo}`}
+                      onSelect={() => ir(`/apolices/${a.id}`)}
+                      className={classeItem}
+                    >
+                      <FileText aria-hidden />
+                      <span className="flex-1 truncate">
+                        {a.numero} · {a.cliente}
+                      </span>
+                      <span className="text-muted-foreground text-xs">{a.ramo}</span>
                     </Command.Item>
                   ))}
                 </Command.Group>

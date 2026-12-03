@@ -546,6 +546,343 @@ export type Database = {
           { foreignKeyName: 'documento_versoes_enviado_por_fkey'; columns: ['enviado_por']; isOneToOne: false; referencedRelation: 'perfis'; referencedColumns: ['id'] },
         ]
       }
+      apolices: {
+        Row: {
+          id: string
+          cliente_id: string
+          seguradora_id: string
+          ramo_id: string
+          produto_id: string | null
+          parceiro_id: string | null
+          numero_apolice: string | null
+          numero_proposta: string | null
+          tipo: string
+          inicio_vigencia: string
+          fim_vigencia: string
+          premio_liquido: number
+          iof: number
+          adicional_fracionamento: number
+          custo_apolice: number
+          premio_total: number
+          forma_pagamento: string | null
+          qtd_parcelas: number
+          percentual_comissao: number | null
+          percentual_parceiro: number
+          comissao_total: number
+          emitida_em: string | null
+          cancelada_em: string | null
+          apolice_anterior_id: string | null
+          observacoes: string | null
+          criado_por: string | null
+          criado_em: string
+          atualizado_em: string
+        }
+        Insert: {
+          id?: string
+          cliente_id: string
+          seguradora_id: string
+          ramo_id: string
+          produto_id?: string | null
+          parceiro_id?: string | null
+          numero_apolice?: string | null
+          numero_proposta?: string | null
+          tipo?: string
+          inicio_vigencia: string
+          fim_vigencia: string
+          premio_liquido?: number
+          iof?: number
+          adicional_fracionamento?: number
+          custo_apolice?: number
+          premio_total?: never
+          forma_pagamento?: string | null
+          qtd_parcelas?: number
+          percentual_comissao?: number | null
+          percentual_parceiro?: number
+          comissao_total?: never
+          emitida_em?: string | null
+          cancelada_em?: string | null
+          apolice_anterior_id?: string | null
+          observacoes?: string | null
+          criado_por?: string | null
+          criado_em?: string
+          atualizado_em?: string
+        }
+        Update: {
+          id?: string
+          cliente_id?: string
+          seguradora_id?: string
+          ramo_id?: string
+          produto_id?: string | null
+          parceiro_id?: string | null
+          numero_apolice?: string | null
+          numero_proposta?: string | null
+          tipo?: string
+          inicio_vigencia?: string
+          fim_vigencia?: string
+          premio_liquido?: number
+          iof?: number
+          adicional_fracionamento?: number
+          custo_apolice?: number
+          premio_total?: never
+          forma_pagamento?: string | null
+          qtd_parcelas?: number
+          percentual_comissao?: number | null
+          percentual_parceiro?: number
+          comissao_total?: never
+          emitida_em?: string | null
+          cancelada_em?: string | null
+          apolice_anterior_id?: string | null
+          observacoes?: string | null
+          criado_por?: string | null
+          criado_em?: string
+          atualizado_em?: string
+        }
+        Relationships: [
+          { foreignKeyName: 'apolices_cliente_id_fkey'; columns: ['cliente_id']; isOneToOne: false; referencedRelation: 'clientes'; referencedColumns: ['id'] },
+          { foreignKeyName: 'apolices_seguradora_id_fkey'; columns: ['seguradora_id']; isOneToOne: false; referencedRelation: 'seguradoras'; referencedColumns: ['id'] },
+          { foreignKeyName: 'apolices_ramo_id_fkey'; columns: ['ramo_id']; isOneToOne: false; referencedRelation: 'ramos'; referencedColumns: ['id'] },
+          { foreignKeyName: 'apolices_produto_id_fkey'; columns: ['produto_id']; isOneToOne: false; referencedRelation: 'produtos'; referencedColumns: ['id'] },
+          { foreignKeyName: 'apolices_parceiro_id_fkey'; columns: ['parceiro_id']; isOneToOne: false; referencedRelation: 'parceiros'; referencedColumns: ['id'] },
+        ]
+      }
+      apolice_corretores: {
+        Row: {
+          id: string
+          apolice_id: string
+          corretor_id: string
+          percentual: number
+        }
+        Insert: {
+          id?: string
+          apolice_id: string
+          corretor_id: string
+          percentual: number
+        }
+        Update: {
+          id?: string
+          apolice_id?: string
+          corretor_id?: string
+          percentual?: number
+        }
+        Relationships: [
+          { foreignKeyName: 'apolice_corretores_apolice_id_fkey'; columns: ['apolice_id']; isOneToOne: false; referencedRelation: 'apolices'; referencedColumns: ['id'] },
+          { foreignKeyName: 'apolice_corretores_corretor_id_fkey'; columns: ['corretor_id']; isOneToOne: false; referencedRelation: 'perfis'; referencedColumns: ['id'] },
+        ]
+      }
+      endossos: {
+        Row: {
+          id: string
+          apolice_id: string
+          numero_endosso: string | null
+          tipo: string
+          data_emissao: string | null
+          inicio_efeito: string | null
+          descricao: string | null
+          premio_endosso: number
+          iof: number
+          percentual_comissao: number | null
+          comissao_endosso: number
+          status: string
+          mudancas: Json
+          aplicado_em: string | null
+          criado_por: string | null
+          criado_em: string
+          atualizado_em: string
+        }
+        Insert: {
+          id?: string
+          apolice_id: string
+          numero_endosso?: string | null
+          tipo: string
+          data_emissao?: string | null
+          inicio_efeito?: string | null
+          descricao?: string | null
+          premio_endosso?: number
+          iof?: number
+          percentual_comissao?: number | null
+          comissao_endosso?: never
+          status?: string
+          mudancas?: Json
+          aplicado_em?: string | null
+          criado_por?: string | null
+          criado_em?: string
+          atualizado_em?: string
+        }
+        Update: {
+          id?: string
+          apolice_id?: string
+          numero_endosso?: string | null
+          tipo?: string
+          data_emissao?: string | null
+          inicio_efeito?: string | null
+          descricao?: string | null
+          premio_endosso?: number
+          iof?: number
+          percentual_comissao?: number | null
+          comissao_endosso?: never
+          status?: string
+          mudancas?: Json
+          aplicado_em?: string | null
+          criado_por?: string | null
+          criado_em?: string
+          atualizado_em?: string
+        }
+        Relationships: [
+          { foreignKeyName: 'endossos_apolice_id_fkey'; columns: ['apolice_id']; isOneToOne: false; referencedRelation: 'apolices'; referencedColumns: ['id'] },
+        ]
+      }
+      itens_apolice: {
+        Row: {
+          id: string
+          apolice_id: string
+          bem_id: string | null
+          descricao: string
+          dados: Json
+          ativo: boolean
+          incluido_endosso_id: string | null
+          excluido_endosso_id: string | null
+          substitui_item_id: string | null
+          criado_em: string
+          atualizado_em: string
+        }
+        Insert: {
+          id?: string
+          apolice_id: string
+          bem_id?: string | null
+          descricao: string
+          dados?: Json
+          ativo?: boolean
+          incluido_endosso_id?: string | null
+          excluido_endosso_id?: string | null
+          substitui_item_id?: string | null
+          criado_em?: string
+          atualizado_em?: string
+        }
+        Update: {
+          id?: string
+          apolice_id?: string
+          bem_id?: string | null
+          descricao?: string
+          dados?: Json
+          ativo?: boolean
+          incluido_endosso_id?: string | null
+          excluido_endosso_id?: string | null
+          substitui_item_id?: string | null
+          criado_em?: string
+          atualizado_em?: string
+        }
+        Relationships: [
+          { foreignKeyName: 'itens_apolice_apolice_id_fkey'; columns: ['apolice_id']; isOneToOne: false; referencedRelation: 'apolices'; referencedColumns: ['id'] },
+          { foreignKeyName: 'itens_apolice_bem_id_fkey'; columns: ['bem_id']; isOneToOne: false; referencedRelation: 'bens'; referencedColumns: ['id'] },
+        ]
+      }
+      coberturas: {
+        Row: {
+          id: string
+          apolice_id: string
+          item_id: string | null
+          nome: string
+          lmi: number | null
+          franquia: string | null
+          premio: number | null
+          ativa: boolean
+          incluida_endosso_id: string | null
+          excluida_endosso_id: string | null
+          substitui_cobertura_id: string | null
+          criado_em: string
+          atualizado_em: string
+        }
+        Insert: {
+          id?: string
+          apolice_id: string
+          item_id?: string | null
+          nome: string
+          lmi?: number | null
+          franquia?: string | null
+          premio?: number | null
+          ativa?: boolean
+          incluida_endosso_id?: string | null
+          excluida_endosso_id?: string | null
+          substitui_cobertura_id?: string | null
+          criado_em?: string
+          atualizado_em?: string
+        }
+        Update: {
+          id?: string
+          apolice_id?: string
+          item_id?: string | null
+          nome?: string
+          lmi?: number | null
+          franquia?: string | null
+          premio?: number | null
+          ativa?: boolean
+          incluida_endosso_id?: string | null
+          excluida_endosso_id?: string | null
+          substitui_cobertura_id?: string | null
+          criado_em?: string
+          atualizado_em?: string
+        }
+        Relationships: [
+          { foreignKeyName: 'coberturas_apolice_id_fkey'; columns: ['apolice_id']; isOneToOne: false; referencedRelation: 'apolices'; referencedColumns: ['id'] },
+          { foreignKeyName: 'coberturas_item_id_fkey'; columns: ['item_id']; isOneToOne: false; referencedRelation: 'itens_apolice'; referencedColumns: ['id'] },
+        ]
+      }
+      averbacoes: {
+        Row: {
+          id: string
+          apolice_id: string
+          competencia: string
+          qtd_embarques: number | null
+          importancia_segurada: number | null
+          premio_liquido: number
+          iof: number
+          premio_total: number
+          vencimento: string | null
+          percentual_comissao: number | null
+          comissao: number
+          status: string
+          observacoes: string | null
+          criado_em: string
+          atualizado_em: string
+        }
+        Insert: {
+          id?: string
+          apolice_id: string
+          competencia: string
+          qtd_embarques?: number | null
+          importancia_segurada?: number | null
+          premio_liquido?: number
+          iof?: number
+          premio_total?: never
+          vencimento?: string | null
+          percentual_comissao?: number | null
+          comissao?: never
+          status?: string
+          observacoes?: string | null
+          criado_em?: string
+          atualizado_em?: string
+        }
+        Update: {
+          id?: string
+          apolice_id?: string
+          competencia?: string
+          qtd_embarques?: number | null
+          importancia_segurada?: number | null
+          premio_liquido?: number
+          iof?: number
+          premio_total?: never
+          vencimento?: string | null
+          percentual_comissao?: number | null
+          comissao?: never
+          status?: string
+          observacoes?: string | null
+          criado_em?: string
+          atualizado_em?: string
+        }
+        Relationships: [
+          { foreignKeyName: 'averbacoes_apolice_id_fkey'; columns: ['apolice_id']; isOneToOne: false; referencedRelation: 'apolices'; referencedColumns: ['id'] },
+        ]
+      }
       contatos_seguradora: {
         Row: {
           area: string
@@ -983,6 +1320,49 @@ export type Database = {
         Args: Record<string, never>
         Returns: number
       }
+      salvar_apolice: {
+        Args: { p_id: string | null; p_dados: Json; p_corretores: Json }
+        Returns: string
+      }
+      aplicar_endosso: {
+        Args: { p_endosso_id: string }
+        Returns: undefined
+      }
+      historico_apolice: {
+        Args: { p_apolice_id: string }
+        Returns: { criado_em: string; acao: string; tabela: string; autor: string | null; campos: string[] | null }[]
+      }
+      buscar_apolices: {
+        Args: {
+          p_termo?: string
+          p_situacao?: string
+          p_seguradora?: string
+          p_ramo?: string
+          p_corretor?: string
+          p_vencimento?: string
+          p_cliente?: string
+          p_limite?: number
+          p_deslocamento?: number
+        }
+        Returns: {
+          id: string
+          cliente_id: string
+          cliente_nome: string
+          seguradora: string
+          ramo: string
+          produto: string | null
+          numero_apolice: string | null
+          numero_proposta: string | null
+          tipo: string
+          inicio_vigencia: string
+          fim_vigencia: string
+          premio_total: number
+          comissao_total: number
+          situacao: string
+          corretores: string | null
+          total: number
+        }[]
+      }
       transferir_carteira: {
         Args: { p_para: string; p_de?: string; p_clientes?: string[] }
         Returns: number
@@ -1040,3 +1420,9 @@ export type Anotacao = Tabelas['anotacoes']['Row']
 export type TipoDocumento = Tabelas['tipos_documento']['Row']
 export type Documento = Tabelas['documentos']['Row']
 export type DocumentoVersao = Tabelas['documento_versoes']['Row']
+export type Apolice = Tabelas['apolices']['Row']
+export type ApoliceCorretor = Tabelas['apolice_corretores']['Row']
+export type Endosso = Tabelas['endossos']['Row']
+export type ItemApolice = Tabelas['itens_apolice']['Row']
+export type Cobertura = Tabelas['coberturas']['Row']
+export type Averbacao = Tabelas['averbacoes']['Row']

@@ -90,6 +90,10 @@ export async function registrarEnvio(
           : 'Não foi possível registrar o documento.',
     }
   }
+  if (d.apoliceId && !d.novaVersao) {
+    await supabase.from('documentos').update({ apolice_id: d.apoliceId }).eq('id', d.documentoId)
+    revalidatePath(`/apolices/${d.apoliceId}`)
+  }
   atualizar(d.clienteId)
   return { ok: true, versao: data }
 }

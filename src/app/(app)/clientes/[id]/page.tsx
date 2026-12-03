@@ -13,6 +13,8 @@ import { AvisoSalvo } from '@/features/clientes/componentes/aviso-salvo'
 import { BensCliente } from '@/features/clientes/componentes/bens-cliente'
 import { ContatosCliente } from '@/features/clientes/componentes/contatos-cliente'
 import { DadosCliente } from '@/features/clientes/componentes/dados-cliente'
+import { ApolicesCliente } from '@/features/apolices/componentes/apolices-cliente'
+import { buscarApolices } from '@/features/apolices/dados'
 import { DocumentosCliente } from '@/features/documentos/componentes/documentos-cliente'
 import { buscarDocumentos, listarTipos } from '@/features/documentos/dados'
 import { EnderecosCliente } from '@/features/clientes/componentes/enderecos-cliente'
@@ -44,6 +46,7 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
     responsavel,
     documentos,
     tiposDocumento,
+    apolices,
   ] = await Promise.all([
     supabase
       .from('contatos_cliente')
@@ -74,6 +77,7 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
       : Promise.resolve({ data: null }),
     buscarDocumentos(supabase, { cliente: id, limite: 200 }),
     listarTipos(supabase),
+    buscarApolices(supabase, { cliente: id, limite: 200 }),
     // LGPD: abrir a ficha fica registrado na auditoria.
     supabase.rpc('registrar_acesso', {
       acao: 'visualizacao_sensivel',
@@ -154,7 +158,12 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
               <VinculosCliente clienteId={id} nomeCliente={cliente.nome} rede={rede.data ?? []} />
             ),
           },
-          { valor: 'apolices', rotulo: 'Apólices', emBreveModulo: 6 },
+          {
+            valor: 'apolices',
+            rotulo: 'Apólices',
+            contador: apolices.total,
+            conteudo: <ApolicesCliente clienteId={id} apolices={apolices.linhas} />,
+          },
           { valor: 'credito', rotulo: 'Crédito e consórcio', emBreveModulo: 20 },
           {
             valor: 'documentos',

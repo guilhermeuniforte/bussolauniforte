@@ -19,7 +19,7 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
 | ------ | ----------------------------------------- | ------ | ------------------------------------------------------------ |
 | 4      | Clientes                                  | ✅     | Aprovado em 03/12/2026                                       |
 | 5      | Central de documentos                     | ✅     | Aprovado em 03/12/2026                                       |
-| 6      | Apólices e endossos                       | ⏳     |                                                              |
+| 6      | Apólices e endossos                       | 🔨     | Em homologação                                               |
 | 7      | Renovações e alertas                      | ⏳     |                                                              |
 | 8      | Financeiro: parcelas, faturas e comissões | ⏳     | **Portão: uso real.** Ativar a máquina de backup local antes |
 | 16     | Migração de dados                         | ⛔     | Desativado: o sistema começa vazio (D03)                     |
@@ -96,3 +96,9 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
   `buscar_documentos` só na homologação.
 - **03/12/2026 — Módulo 5 aprovado:** migrations `documentos` e `buscar_documentos` aplicadas na produção
   (bucket privado `documentos` criado).
+- **03/12/2026 — Módulo 6:** apólices com cadastro em etapas (cliente → seguro → valores e comissão),
+  divisão da comissão entre Uniforte e corretores (60/40 por padrão), prêmio e comissão separados e
+  calculados pelo banco, situação automática, itens e coberturas, endossos que aplicam as mudanças
+  guardando o histórico, averbações mensais das apólices abertas, renovação com cópia dos itens,
+  documentos da apólice, aba Apólices na ficha do cliente e busca no Ctrl+K. 18 testes pgTAP, 92 de
+  unidade e 48 de tela. Migration `apolices` só na homologação.
