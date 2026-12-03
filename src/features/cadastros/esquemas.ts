@@ -27,7 +27,7 @@ export type AreaContato = keyof typeof AREAS_CONTATO
 // ------------------------------------------------------------------------------------
 // Campos reutilizáveis (formulário → banco). Vazio vira null.
 // ------------------------------------------------------------------------------------
-const vazioParaNull = (v: unknown) =>
+export const vazioParaNull = (v: unknown) =>
   v === undefined || (typeof v === 'string' && v.trim() === '') ? null : v
 
 export const textoOpcional = (max = 500) =>

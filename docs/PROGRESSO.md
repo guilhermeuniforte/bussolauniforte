@@ -17,7 +17,7 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
 
 | Módulo | Nome                                      | Status | Observações                                                  |
 | ------ | ----------------------------------------- | ------ | ------------------------------------------------------------ |
-| 4      | Clientes                                  | ⏳     |                                                              |
+| 4      | Clientes                                  | 🔨     | Em homologação                                               |
 | 5      | Central de documentos                     | ⏳     |                                                              |
 | 6      | Apólices e endossos                       | ⏳     |                                                              |
 | 7      | Renovações e alertas                      | ⏳     |                                                              |
@@ -81,3 +81,8 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
   `comissao_sem_corretor_na_regra` e `produtos_varios_ramos` só na homologação.
 - **02/12/2026 — Módulo 3 aprovado:** migrations `cadastros_base`, `comissao_sem_corretor_na_regra`
   e `produtos_varios_ramos` aplicadas na produção.
+- **03/12/2026 — Módulo 4:** clientes PF/PJ com campos extras (estado civil, CNH, IE, renda,
+  faturamento, cliente desde), contatos, bens (busca por placa), rede de vínculos societários e
+  familiares até 4 níveis, anotações e histórico sem valores; CNPJ/CEP pela BrasilAPI com quadro
+  societário; aviso de duplicidade; transferência de carteira e exclusão só do admin; clientes na
+  busca Ctrl+K. 20 testes pgTAP, 66 de unidade e 39 de tela. Migration `clientes` só na homologação.

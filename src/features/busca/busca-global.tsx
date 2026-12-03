@@ -1,13 +1,15 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { Command } from 'cmdk'
-import { Download, Moon, Search, Sun, UserRound } from 'lucide-react'
+import { Building2, Download, Loader2, Moon, Search, Sun, UserRound } from 'lucide-react'
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
 import { TODOS_ITENS } from '@/features/navegacao/itens'
 import { aplicarTema, gravarCookieTema } from '@/features/tema/tema'
 import { salvarTema } from '@/features/perfil/acoes'
+import { buscarClientesRapido } from '@/features/clientes/acoes'
+import { mascaraCpfCnpj } from '@/lib/br/mascaras'
 
 /*
  * Busca global (Ctrl+K / ⌘K). Por enquanto navega pelas telas e faz ações rápidas.
@@ -20,7 +22,20 @@ const classeItem =
 
 export function BotaoBusca() {
   const [aberto, setAberto] = useState(false)
+  const [termo, setTermo] = useState('')
+  const [clientes, setClientes] = useState<Awaited<ReturnType<typeof buscarClientesRapido>>>([])
+  const [buscando, iniciar] = useTransition()
   const router = useRouter()
+
+  // Clientes por nome, CPF/CNPJ, telefone, e-mail ou placa (no servidor, com a sessão do usuário).
+  useEffect(() => {
+    if (termo.trim().length < 2) return
+    const t = setTimeout(
+      () => iniciar(async () => setClientes(await buscarClientesRapido(termo))),
+      250,
+    )
+    return () => clearTimeout(t)
+  }, [termo])
 
   useEffect(() => {
     const atalho = (e: KeyboardEvent) => {
@@ -70,7 +85,9 @@ export function BotaoBusca() {
               <Search className="text-muted-foreground size-4" aria-hidden />
               <Command.Input
                 autoFocus
-                placeholder="Buscar telas e ações… (clientes e apólices chegam nos próximos módulos)"
+                value={termo}
+                onValueChange={setTermo}
+                placeholder="Buscar clientes (nome, CPF/CNPJ, placa…), telas e ações"
                 className="placeholder:text-muted-foreground min-h-14 flex-1 bg-transparent text-base outline-none md:text-sm"
               />
             </div>
@@ -78,6 +95,34 @@ export function BotaoBusca() {
               <Command.Empty className="text-muted-foreground px-3 py-8 text-center text-sm">
                 Nada encontrado.
               </Command.Empty>
+              {termo.trim().length >= 2 && (clientes.length > 0 || buscando) && (
+                <Command.Group
+                  heading="Clientes"
+                  className="[&_[cmdk-group-heading]]:text-muted-foreground [&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:py-2 [&_[cmdk-group-heading]]:text-xs"
+                >
+                  {buscando && clientes.length === 0 && (
+                    <Command.Loading>
+                      <div className="text-muted-foreground flex items-center gap-2 px-3 py-2 text-sm">
+                        <Loader2 className="size-4 animate-spin" aria-hidden /> Buscando…
+                      </div>
+                    </Command.Loading>
+                  )}
+                  {clientes.map((c) => (
+                    <Command.Item
+                      key={c.id}
+                      value={`cliente ${c.id} ${termo}`}
+                      onSelect={() => ir(`/clientes/${c.id}`)}
+                      className={classeItem}
+                    >
+                      {c.tipo === 'pj' ? <Building2 aria-hidden /> : <UserRound aria-hidden />}
+                      <span className="flex-1 truncate">{c.nome}</span>
+                      <span className="text-muted-foreground text-xs">
+                        {c.documento ? mascaraCpfCnpj(c.documento) : (c.cidade ?? '')}
+                      </span>
+                    </Command.Item>
+                  ))}
+                </Command.Group>
+              )}
               <Command.Group
                 heading="Ir para"
                 className="[&_[cmdk-group-heading]]:text-muted-foreground [&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:py-2 [&_[cmdk-group-heading]]:text-xs"

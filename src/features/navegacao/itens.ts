@@ -36,7 +36,12 @@ export const SECOES_MENU: SecaoMenu[] = [
     titulo: 'Principal',
     itens: [
       { rotulo: 'Início', href: '/', icone: LayoutDashboard, palavras: ['meu dia', 'resumo'] },
-      { rotulo: 'Clientes', href: '/clientes', icone: Users, emBreveModulo: 4 },
+      {
+        rotulo: 'Clientes',
+        href: '/clientes',
+        icone: Users,
+        palavras: ['carteira', 'empresas', 'pessoas', 'vínculos'],
+      },
       {
         rotulo: 'Apólices',
         href: '/apolices',
