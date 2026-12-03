@@ -17,7 +17,7 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
 
 | Módulo | Nome                                      | Status | Observações                                                  |
 | ------ | ----------------------------------------- | ------ | ------------------------------------------------------------ |
-| 4      | Clientes                                  | 🔨     | Em homologação                                               |
+| 4      | Clientes                                  | ✅     | Aprovado em 03/12/2026                                       |
 | 5      | Central de documentos                     | ⏳     |                                                              |
 | 6      | Apólices e endossos                       | ⏳     |                                                              |
 | 7      | Renovações e alertas                      | ⏳     |                                                              |
@@ -87,3 +87,4 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
   societário; aviso de duplicidade; transferência de carteira e exclusão só do admin; clientes na
   busca Ctrl+K; abas Contatos e Endereços (vários por cliente); sócios da Receita viram vínculos. 25
   testes pgTAP, 72 de unidade e 39 de tela. Migrations `clientes` e `enderecos_socios` só na homologação.
+- **03/12/2026 — Módulo 4 aprovado:** migrations `clientes` e `enderecos_socios` aplicadas na produção.
