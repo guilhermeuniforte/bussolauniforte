@@ -58,7 +58,15 @@ function palpiteTipo(nome: string, tipos: OpcaoTipo[]) {
   return undefined
 }
 
-export function EnvioDocumentos({ clienteId, tipos }: { clienteId: string; tipos: OpcaoTipo[] }) {
+export function EnvioDocumentos({
+  clienteId,
+  tipos,
+  apoliceId,
+}: {
+  clienteId: string
+  tipos: OpcaoTipo[]
+  apoliceId?: string
+}) {
   const router = useRouter()
   const entrada = useRef<HTMLInputElement>(null)
   const [itens, setItens] = useState<Item[]>([])
@@ -153,6 +161,7 @@ export function EnvioDocumentos({ clienteId, tipos }: { clienteId: string; tipos
         mime,
         hash: item.hash,
         novaVersao: false,
+        apoliceId: apoliceId ?? null,
       })
       if (r.erro) mudar(item.chave, { estado: 'erro', erro: r.erro })
       else {

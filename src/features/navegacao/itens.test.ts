@@ -23,9 +23,16 @@ describe('menu', () => {
     ])
   })
 
-  it('Início, Clientes, Documentos, Cadastros e Configurações estão disponíveis no Módulo 5', () => {
+  it('Início, Clientes, Apólices, Documentos, Cadastros e Configurações estão disponíveis no Módulo 6', () => {
     const disponiveis = TODOS_ITENS.filter((i) => !i.emBreveModulo).map((i) => i.rotulo)
-    expect(disponiveis).toEqual(['Início', 'Clientes', 'Documentos', 'Cadastros', 'Configurações'])
+    expect(disponiveis).toEqual([
+      'Início',
+      'Clientes',
+      'Apólices',
+      'Documentos',
+      'Cadastros',
+      'Configurações',
+    ])
   })
 
   it('os atalhos do celular existem no menu', () => {
