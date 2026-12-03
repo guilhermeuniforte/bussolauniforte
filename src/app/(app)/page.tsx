@@ -3,11 +3,11 @@ import Link from 'next/link'
 import { ArrowUpRight, CalendarCheck, FileText, RefreshCw, Users, Wallet } from 'lucide-react'
 import { Alert } from '@/components/ui/alert'
 import { obterUsuarioAtual } from '@/features/auth/sessao'
+import { PendenciasDocumentos } from '@/features/documentos/componentes/pendencias-documentos'
 
 type Parametros = Promise<{ aviso?: string }>
 
 const PROXIMOS = [
-  { titulo: 'Clientes', texto: 'Cadastro PF e PJ, bens e histórico', modulo: 4, icone: Users },
   { titulo: 'Apólices', texto: 'Apólices, endossos e averbações', modulo: 6, icone: FileText },
   { titulo: 'Renovações', texto: 'O que vence e alertas no celular', modulo: 7, icone: RefreshCw },
   { titulo: 'Financeiro', texto: 'Parcelas e comissões', modulo: 8, icone: Wallet },
@@ -50,6 +50,10 @@ async function Inicio({ searchParams }: { searchParams: Parametros }) {
           está sendo construída módulo a módulo.
         </p>
       </section>
+
+      <Suspense fallback={null}>
+        <PendenciasDocumentos />
+      </Suspense>
 
       <section>
         <h2 className="text-estrutura mb-3 text-lg font-semibold">Próximas telas</h2>

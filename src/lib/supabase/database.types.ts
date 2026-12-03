@@ -410,6 +410,142 @@ export type Database = {
           { foreignKeyName: 'enderecos_cliente_cliente_id_fkey'; columns: ['cliente_id']; isOneToOne: false; referencedRelation: 'clientes'; referencedColumns: ['id'] },
         ]
       }
+      tipos_documento: {
+        Row: {
+          id: string
+          nome: string
+          tem_validade: boolean
+          ordem: number
+          ativo: boolean
+          criado_em: string
+          atualizado_em: string
+        }
+        Insert: {
+          id?: string
+          nome: string
+          tem_validade?: boolean
+          ordem?: number
+          ativo?: boolean
+          criado_em?: string
+          atualizado_em?: string
+        }
+        Update: {
+          id?: string
+          nome?: string
+          tem_validade?: boolean
+          ordem?: number
+          ativo?: boolean
+          criado_em?: string
+          atualizado_em?: string
+        }
+        Relationships: [
+
+        ]
+      }
+      documentos: {
+        Row: {
+          id: string
+          cliente_id: string
+          apolice_id: string | null
+          endosso_id: string | null
+          sinistro_id: string | null
+          cotacao_id: string | null
+          tipo_id: string
+          nome: string
+          descricao: string | null
+          validade: string | null
+          versao_atual: number
+          enviado_por: string | null
+          excluido_em: string | null
+          excluido_por: string | null
+          criado_em: string
+          atualizado_em: string
+        }
+        Insert: {
+          id?: string
+          cliente_id: string
+          apolice_id?: string | null
+          endosso_id?: string | null
+          sinistro_id?: string | null
+          cotacao_id?: string | null
+          tipo_id: string
+          nome: string
+          descricao?: string | null
+          validade?: string | null
+          versao_atual?: number
+          enviado_por?: string | null
+          excluido_em?: string | null
+          excluido_por?: string | null
+          criado_em?: string
+          atualizado_em?: string
+        }
+        Update: {
+          id?: string
+          cliente_id?: string
+          apolice_id?: string | null
+          endosso_id?: string | null
+          sinistro_id?: string | null
+          cotacao_id?: string | null
+          tipo_id?: string
+          nome?: string
+          descricao?: string | null
+          validade?: string | null
+          versao_atual?: number
+          enviado_por?: string | null
+          excluido_em?: string | null
+          excluido_por?: string | null
+          criado_em?: string
+          atualizado_em?: string
+        }
+        Relationships: [
+          { foreignKeyName: 'documentos_cliente_id_fkey'; columns: ['cliente_id']; isOneToOne: false; referencedRelation: 'clientes'; referencedColumns: ['id'] },
+          { foreignKeyName: 'documentos_tipo_id_fkey'; columns: ['tipo_id']; isOneToOne: false; referencedRelation: 'tipos_documento'; referencedColumns: ['id'] },
+          { foreignKeyName: 'documentos_enviado_por_fkey'; columns: ['enviado_por']; isOneToOne: false; referencedRelation: 'perfis'; referencedColumns: ['id'] },
+          { foreignKeyName: 'documentos_excluido_por_fkey'; columns: ['excluido_por']; isOneToOne: false; referencedRelation: 'perfis'; referencedColumns: ['id'] },
+        ]
+      }
+      documento_versoes: {
+        Row: {
+          id: string
+          documento_id: string
+          versao: number
+          caminho: string
+          nome_arquivo: string
+          tamanho: number
+          mime: string
+          hash_sha256: string
+          enviado_por: string | null
+          criado_em: string
+        }
+        Insert: {
+          id?: string
+          documento_id: string
+          versao: number
+          caminho: string
+          nome_arquivo: string
+          tamanho: number
+          mime: string
+          hash_sha256: string
+          enviado_por?: string | null
+          criado_em?: string
+        }
+        Update: {
+          id?: string
+          documento_id?: string
+          versao?: number
+          caminho?: string
+          nome_arquivo?: string
+          tamanho?: number
+          mime?: string
+          hash_sha256?: string
+          enviado_por?: string | null
+          criado_em?: string
+        }
+        Relationships: [
+          { foreignKeyName: 'documento_versoes_documento_id_fkey'; columns: ['documento_id']; isOneToOne: false; referencedRelation: 'documentos'; referencedColumns: ['id'] },
+          { foreignKeyName: 'documento_versoes_enviado_por_fkey'; columns: ['enviado_por']; isOneToOne: false; referencedRelation: 'perfis'; referencedColumns: ['id'] },
+        ]
+      }
       contatos_seguradora: {
         Row: {
           area: string
@@ -788,6 +924,65 @@ export type Database = {
         Args: { p_cliente_id: string; p_socios: Json }
         Returns: number
       }
+      registrar_documento: {
+        Args: {
+          p_documento_id: string
+          p_cliente_id: string
+          p_tipo_id: string
+          p_nome: string
+          p_validade: string | null
+          p_caminho: string
+          p_nome_arquivo: string
+          p_tamanho: number
+          p_mime: string
+          p_hash: string
+          p_nova_versao: boolean
+        }
+        Returns: number
+      }
+      documento_por_hash: {
+        Args: { p_hash: string }
+        Returns: {
+          documento_id: string
+          cliente_id: string
+          cliente_nome: string
+          nome: string
+          versao: number
+          na_lixeira: boolean
+        }[]
+      }
+      buscar_documentos: {
+        Args: {
+          p_termo?: string
+          p_tipo?: string
+          p_situacao?: string
+          p_cliente?: string
+          p_limite?: number
+          p_deslocamento?: number
+        }
+        Returns: {
+          id: string
+          cliente_id: string
+          cliente_nome: string
+          tipo_id: string
+          tipo_nome: string
+          nome: string
+          validade: string | null
+          versao_atual: number
+          excluido_em: string | null
+          criado_em: string
+          enviado_por: string | null
+          versao_id: string | null
+          mime: string | null
+          tamanho: number | null
+          nome_arquivo: string | null
+          total: number
+        }[]
+      }
+      espaco_documentos: {
+        Args: Record<string, never>
+        Returns: number
+      }
       transferir_carteira: {
         Args: { p_para: string; p_de?: string; p_clientes?: string[] }
         Returns: number
@@ -842,3 +1037,6 @@ export type Bem = Tabelas['bens']['Row']
 export type EnderecoCliente = Tabelas['enderecos_cliente']['Row']
 export type VinculoCliente = Tabelas['vinculos_cliente']['Row']
 export type Anotacao = Tabelas['anotacoes']['Row']
+export type TipoDocumento = Tabelas['tipos_documento']['Row']
+export type Documento = Tabelas['documentos']['Row']
+export type DocumentoVersao = Tabelas['documento_versoes']['Row']

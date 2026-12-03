@@ -138,8 +138,24 @@ export const regraSchema = z.object({
   observacoes: textoOpcional(1000),
 })
 
+export const tipoDocumentoSchema = z.object({
+  nome: z.string().trim().min(2, 'Informe o nome.').max(80),
+  tem_validade: z.preprocess((v) => v === 'on' || v === 'true' || v === true, z.boolean()),
+  ordem: z.preprocess(
+    (v) => (vazioParaNull(v) === null ? 100 : Number(v)),
+    z.number({ error: 'Informe um número.' }).int().min(0).max(9999),
+  ),
+  ativo: ativo,
+})
+
 export type EntidadeCadastro =
-  'seguradoras' | 'contatos_seguradora' | 'ramos' | 'produtos' | 'parceiros' | 'regras_comissao'
+  | 'seguradoras'
+  | 'contatos_seguradora'
+  | 'ramos'
+  | 'produtos'
+  | 'parceiros'
+  | 'regras_comissao'
+  | 'tipos_documento'
 
 export const SCHEMAS = {
   seguradoras: seguradoraSchema,
@@ -148,6 +164,7 @@ export const SCHEMAS = {
   produtos: produtoSchema,
   parceiros: parceiroSchema,
   regras_comissao: regraSchema,
+  tipos_documento: tipoDocumentoSchema,
 } as const
 
 /** Mensagem amigável para erros do banco (duplicidade, vínculo, permissão). */

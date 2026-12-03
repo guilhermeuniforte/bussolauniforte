@@ -110,3 +110,15 @@ Funções: `buscar_clientes()` (nome, documento, telefone, e-mail, placa; com fi
 `cliente_por_documento()` (aviso de duplicidade sem vazar dados), `rede_vinculos()` (cadeia até 4
 níveis), `historico_cliente()` (auditoria sem valores), `transferir_carteira()` (só admin),
 `importar_socios_receita()` (sócios da Receita → vínculos, D47).
+
+### Documentos (Módulo 5)
+
+| Tabela              | Campos principais                                                                                                                                                                     | Observações                                    |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| `tipos_documento`   | nome (único), tem_validade, ordem, ativo                                                                                                                                              | 20 na carga inicial; só admin edita            |
+| `documentos`        | cliente_id, apolice_id/endosso_id/sinistro_id/cotacao_id (FKs nos módulos futuros), tipo_id, nome, descricao, validade, versao_atual, enviado_por, excluido_em/excluido_por (lixeira) | RLS pelo cliente; exclusão definitiva só admin |
+| `documento_versoes` | documento_id, versao, caminho (único), nome_arquivo, tamanho (≤ 20 MB), mime, hash_sha256, enviado_por                                                                                | todas as versões guardadas                     |
+
+Storage: bucket privado `documentos` (20 MB por arquivo; PDF, imagens, Word, Excel).
+Funções: `registrar_documento()` (documento novo ou nova versão), `documento_por_hash()` (repetido),
+`buscar_documentos()` (busca + situação: ativos, vencendo, vencidos, lixeira, guarda), `espaco_documentos()`.
