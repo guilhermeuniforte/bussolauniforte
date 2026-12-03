@@ -19,7 +19,7 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
 | ------ | ----------------------------------------- | ------ | ------------------------------------------------------------ |
 | 4      | Clientes                                  | ✅     | Aprovado em 03/12/2026                                       |
 | 5      | Central de documentos                     | ✅     | Aprovado em 03/12/2026                                       |
-| 6      | Apólices e endossos                       | 🔨     | Em homologação                                               |
+| 6      | Apólices e endossos                       | ✅     | Aprovado em 03/12/2026                                       |
 | 7      | Renovações e alertas                      | ⏳     |                                                              |
 | 8      | Financeiro: parcelas, faturas e comissões | ⏳     | **Portão: uso real.** Ativar a máquina de backup local antes |
 | 16     | Migração de dados                         | ⛔     | Desativado: o sistema começa vazio (D03)                     |
@@ -102,3 +102,8 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
   guardando o histórico, averbações mensais das apólices abertas, renovação com cópia dos itens,
   documentos da apólice, aba Apólices na ficha do cliente e busca no Ctrl+K. 18 testes pgTAP, 92 de
   unidade e 48 de tela. Migration `apolices` só na homologação.
+- **03/12/2026 — Módulo 6 (ajuste):** IOF informado em % (padrão 7,38%, valor calculado sobre o prêmio
+  líquido) e campo único "Outros adicionais" no lugar de fracionamento e custo de apólice
+  (migration `apolices_iof_adicionais`).
+- **03/12/2026 — Módulo 6 aprovado:** migrations `apolices` e `apolices_iof_adicionais` aplicadas na
+  produção, com as versões alinhadas ao repositório.
