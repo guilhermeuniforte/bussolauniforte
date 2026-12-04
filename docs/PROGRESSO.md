@@ -20,7 +20,7 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
 | 4      | Clientes                                  | ✅     | Aprovado em 03/12/2026                                       |
 | 5      | Central de documentos                     | ✅     | Aprovado em 03/12/2026                                       |
 | 6      | Apólices e endossos                       | ✅     | Aprovado em 03/12/2026                                       |
-| 7      | Renovações e alertas                      | ⏳     |                                                              |
+| 7      | Renovações e alertas                      | 🔨     | Em homologação                                               |
 | 8      | Financeiro: parcelas, faturas e comissões | ⏳     | **Portão: uso real.** Ativar a máquina de backup local antes |
 | 16     | Migração de dados                         | ⛔     | Desativado: o sistema começa vazio (D03)                     |
 
@@ -107,3 +107,9 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
   (migration `apolices_iof_adicionais`).
 - **03/12/2026 — Módulo 6 aprovado:** migrations `apolices` e `apolices_iof_adicionais` aplicadas na
   produção, com as versões alinhadas ao repositório.
+- **04/12/2026 — Módulo 7:** renovações (prazo por ramo, quadro por etapa com arrastar e lista, filtros
+  por mês/corretor/seguradora/ramo, indicadores do mês, vários responsáveis, motivo de perda, "Renovar"
+  ligando a nova apólice), rotina diária no pg_cron (idempotente, com registro), sino com contador,
+  central de notificações, "Minhas notificações" (liga/desliga, tipos, silêncio, teste, aparelhos) e
+  Web Push pela função de borda `enviar-push`. 24 testes pgTAP, 103 de unidade e 54 de tela.
+  Migration `renovacoes_notificacoes` e função `enviar-push` só na homologação.

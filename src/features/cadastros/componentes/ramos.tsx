@@ -46,6 +46,13 @@ function FormularioRamo({ ramo }: { ramo?: Ramo }) {
               </option>
             ))}
           </CampoSelecao>
+          <Campo
+            nome="dias_renovacao"
+            rotulo="Renovação começa quantos dias antes do vencimento"
+            inputMode="numeric"
+            defaultValue={String(ramo?.dias_renovacao ?? 45)}
+            erro={e.campos?.dias_renovacao}
+          />
           <CampoAtivo marcado={ramo?.ativo ?? true} />
         </>
       )}
@@ -60,6 +67,12 @@ export function ListaRamos({ ramos, podeEditar }: { ramos: Ramo[]; podeEditar: b
       chave: 'grupo',
       titulo: 'Grupo',
       valor: (r) => GRUPOS_RAMO[r.grupo as GrupoRamo] ?? r.grupo,
+      ordenavel: true,
+    },
+    {
+      chave: 'dias_renovacao',
+      titulo: 'Renovação',
+      valor: (r) => `${r.dias_renovacao} dias antes`,
       ordenavel: true,
     },
     {

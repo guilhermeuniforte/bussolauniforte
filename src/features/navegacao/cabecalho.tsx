@@ -3,6 +3,7 @@
 import { useTransition } from 'react'
 import Link from 'next/link'
 import { Bell, Download, LogOut, Settings, UserRound } from 'lucide-react'
+import { Sino } from '@/features/notificacoes/componentes/sino'
 import { Marca } from '@/components/marca'
 import {
   DropdownMenu,
@@ -34,25 +35,6 @@ function iniciais(nome: string) {
 const botaoRedondo =
   'relative flex size-11 shrink-0 items-center justify-center rounded-full border border-border bg-background text-foreground transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-azul-violeta focus-visible:outline-none'
 
-function Notificacoes() {
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger className={botaoRedondo} aria-label="Notificações">
-        <Bell className="size-5" />
-      </DropdownMenuTrigger>
-      <DropdownMenuContent className="w-80">
-        <DropdownMenuLabel className="font-semibold">Notificações</DropdownMenuLabel>
-        <DropdownMenuSeparator />
-        <div className="text-muted-foreground px-3 py-6 text-center text-sm">
-          Nenhuma notificação por enquanto.
-          <br />
-          Alertas de renovação chegam no Módulo 7.
-        </div>
-      </DropdownMenuContent>
-    </DropdownMenu>
-  )
-}
-
 function MenuUsuario({ usuario }: { usuario: UsuarioCabecalho }) {
   const [saindo, iniciar] = useTransition()
   return (
@@ -80,6 +62,11 @@ function MenuUsuario({ usuario }: { usuario: UsuarioCabecalho }) {
         <DropdownMenuItem asChild>
           <Link href="/perfil">
             <UserRound /> Meu perfil
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild>
+          <Link href="/notificacoes/preferencias">
+            <Bell /> Minhas notificações
           </Link>
         </DropdownMenuItem>
         <DropdownMenuItem asChild>
@@ -112,7 +99,7 @@ export function Cabecalho({ usuario }: { usuario: UsuarioCabecalho }) {
         <div className="flex flex-1 justify-start">
           <BotaoBusca />
         </div>
-        <Notificacoes />
+        <Sino classeBotao={botaoRedondo} />
         <MenuUsuario usuario={usuario} />
       </div>
     </header>

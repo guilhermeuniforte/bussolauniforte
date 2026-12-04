@@ -139,3 +139,22 @@ RLS pelo cliente da apólice (`seguranca.cliente_da_apolice()`); excluir apólic
 Funções: `salvar_apolice()` (apólice + divisão, confere 100%), `aplicar_endosso()`, `buscar_apolices()`
 (nº, proposta, cliente, placa; filtros por situação, seguradora, ramo, corretor, vencimento), `historico_apolice()`.
 `documentos.apolice_id` e `documentos.endosso_id` agora são chaves estrangeiras.
+
+### Renovações e notificações (Módulo 7)
+
+| Tabela                     | Campos principais                                                                                                                                                                                  | Observações                                                                           |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `ramos.dias_renovacao`     | dias antes do vencimento em que a renovação começa                                                                                                                                                 | padrão 45; transporte e Frota 60                                                      |
+| `renovacoes`               | apolice_id (única), data_vencimento, etapa (a_iniciar, em_cotacao, proposta_enviada, renovada, perdida, nao_renovar), motivo_perda, nova_apolice_id, observacoes, criada_pela_rotina, concluida_em | perdida exige motivo; nova apólice com `apolice_anterior_id` marca "renovada" sozinha |
+| `renovacao_responsaveis`   | renovacao_id, corretor_id                                                                                                                                                                          | um ou mais responsáveis                                                               |
+| `notificacoes`             | usuario_id, tipo, titulo (mínimo, vai para a tela bloqueada), mensagem, link, lida, canais (app/push/email), chave (evita duplicar), grupo, enviar_push_apos, push_status                          | RLS: só o dono lê e só marca como lida                                                |
+| `preferencias_notificacao` | usuario_id, push_ativo, tipos_desligados, silencio_inicio/fim                                                                                                                                      | só o dono                                                                             |
+| `push_inscricoes`          | usuario_id, endpoint, p256dh, auth, aparelho, ultimo_envio_em                                                                                                                                      | aparelho inválido é removido no envio                                                 |
+| `rotinas_execucoes`        | rotina, iniciado/concluido_em, status, detalhes                                                                                                                                                    | só admin lê                                                                           |
+
+Funções: `rotina_renovacoes(p_hoje)` (pg_cron 07:00), `criar_renovacao()`, `buscar_renovacoes()`,
+`indicadores_renovacoes()`, `marcar_notificacoes_lidas()`, `registrar_push()`, `chave_publica_push()`,
+`notificacao_teste()`, `disparar_envio_push()` (pg_cron a cada 15 min → função de borda `enviar-push`);
+só para o servidor: `push_configuracao()`, `push_salvar_chaves()`, `push_preparar()`, `push_concluir()`.
+Vault: `rotina_segredo` (criado pela migration), `vapid_publica`/`vapid_privada` (criadas pela função na
+primeira execução) e `url_funcoes` (endereço das funções de borda do projeto, configurado por ambiente).

@@ -2,6 +2,7 @@ import { Suspense } from 'react'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
 import { z } from 'zod'
+import { SituacaoRenovacao } from '@/features/renovacoes/componentes/situacao-renovacao'
 import { Badge } from '@/components/ui/badge'
 import { CabecalhoPagina } from '@/components/padroes/cabecalho-pagina'
 import { CarregandoLista, EstadoVazio } from '@/components/padroes/estados'
@@ -66,6 +67,7 @@ async function Detalhe({ params }: { params: Promise<{ id: string }> }) {
     historico,
     renovacao,
     anterior,
+    acompanhamento,
   ] = await Promise.all([
     supabase.from('itens_apolice').select('*').eq('apolice_id', id).order('criado_em'),
     supabase.from('coberturas').select('*').eq('apolice_id', id).order('criado_em'),
@@ -102,6 +104,7 @@ async function Detalhe({ params }: { params: Promise<{ id: string }> }) {
           .eq('id', a.apolice_anterior_id)
           .maybeSingle()
       : Promise.resolve({ data: null }),
+    supabase.from('renovacoes').select('id, etapa').eq('apolice_id', id).maybeSingle(),
   ])
 
   const situacao = calcularSituacao(a, !!renovacao.data)
@@ -159,6 +162,11 @@ async function Detalhe({ params }: { params: Promise<{ id: string }> }) {
       />
       <div className="flex flex-wrap items-center gap-2">
         <Badge tom={TOM_SITUACAO[situacao]}>{SITUACOES_APOLICE[situacao]}</Badge>
+        <SituacaoRenovacao
+          apoliceId={id}
+          renovacao={acompanhamento.data ?? null}
+          podeAcompanhar={!renovacao.data && situacao !== 'cancelada' && situacao !== 'proposta'}
+        />
       </div>
       <AbasFicha
         abas={[

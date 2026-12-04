@@ -1072,6 +1072,7 @@ export type Database = {
           ativo: boolean
           atualizado_em: string
           criado_em: string
+          dias_renovacao: number
           grupo: string
           id: string
           nome: string
@@ -1080,6 +1081,7 @@ export type Database = {
           ativo?: boolean
           atualizado_em?: string
           criado_em?: string
+          dias_renovacao?: number
           grupo: string
           id?: string
           nome: string
@@ -1088,10 +1090,147 @@ export type Database = {
           ativo?: boolean
           atualizado_em?: string
           criado_em?: string
+          dias_renovacao?: number
           grupo?: string
           id?: string
           nome?: string
         }
+        Relationships: []
+      }
+      renovacoes: {
+        Row: {
+          id: string
+          apolice_id: string
+          data_vencimento: string
+          etapa: string
+          motivo_perda: string | null
+          nova_apolice_id: string | null
+          observacoes: string | null
+          criada_pela_rotina: boolean
+          concluida_em: string | null
+          criado_por: string | null
+          criado_em: string
+          atualizado_em: string
+        }
+        Insert: {
+          id?: string
+          apolice_id: string
+          data_vencimento: string
+          etapa?: string
+          motivo_perda?: string | null
+          nova_apolice_id?: string | null
+          observacoes?: string | null
+        }
+        Update: {
+          etapa?: string
+          motivo_perda?: string | null
+          nova_apolice_id?: string | null
+          observacoes?: string | null
+          data_vencimento?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'renovacoes_apolice_id_fkey'
+            columns: ['apolice_id']
+            isOneToOne: true
+            referencedRelation: 'apolices'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      renovacao_responsaveis: {
+        Row: { renovacao_id: string; corretor_id: string; criado_em: string }
+        Insert: { renovacao_id: string; corretor_id: string; criado_em?: string }
+        Update: { renovacao_id?: string; corretor_id?: string }
+        Relationships: [
+          {
+            foreignKeyName: 'renovacao_responsaveis_renovacao_id_fkey'
+            columns: ['renovacao_id']
+            isOneToOne: false
+            referencedRelation: 'renovacoes'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'renovacao_responsaveis_corretor_id_fkey'
+            columns: ['corretor_id']
+            isOneToOne: false
+            referencedRelation: 'perfis'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      notificacoes: {
+        Row: {
+          id: string
+          usuario_id: string
+          tipo: string
+          titulo: string
+          mensagem: string | null
+          link: string | null
+          lida: boolean
+          lida_em: string | null
+          canais: string[]
+          chave: string | null
+          grupo: string | null
+          enviar_push_apos: string
+          push_status: string | null
+          push_enviada_em: string | null
+          criado_em: string
+        }
+        Insert: { usuario_id: string; tipo: string; titulo: string; mensagem?: string | null; link?: string | null }
+        Update: { lida?: boolean }
+        Relationships: []
+      }
+      preferencias_notificacao: {
+        Row: {
+          usuario_id: string
+          push_ativo: boolean
+          tipos_desligados: string[]
+          silencio_inicio: string | null
+          silencio_fim: string | null
+          atualizado_em: string
+        }
+        Insert: {
+          usuario_id: string
+          push_ativo?: boolean
+          tipos_desligados?: string[]
+          silencio_inicio?: string | null
+          silencio_fim?: string | null
+        }
+        Update: {
+          push_ativo?: boolean
+          tipos_desligados?: string[]
+          silencio_inicio?: string | null
+          silencio_fim?: string | null
+        }
+        Relationships: []
+      }
+      push_inscricoes: {
+        Row: {
+          id: string
+          usuario_id: string
+          endpoint: string
+          p256dh: string
+          auth: string
+          aparelho: string | null
+          criado_em: string
+          ultimo_envio_em: string | null
+        }
+        Insert: { usuario_id: string; endpoint: string; p256dh: string; auth: string; aparelho?: string | null }
+        Update: { aparelho?: string | null }
+        Relationships: []
+      }
+      rotinas_execucoes: {
+        Row: {
+          id: number
+          rotina: string
+          iniciado_em: string
+          concluido_em: string | null
+          status: string
+          detalhes: Json
+        }
+        Insert: { rotina: string }
+        Update: { status?: string }
         Relationships: []
       }
       regras_comissao: {
@@ -1210,6 +1349,56 @@ export type Database = {
     }
     Views: { [_ in never]: never }
     Functions: {
+      buscar_renovacoes: {
+        Args: {
+          p_mes?: string
+          p_corretor?: string
+          p_seguradora?: string
+          p_ramo?: string
+          p_etapa?: string
+          p_termo?: string
+        }
+        Returns: {
+          id: string
+          apolice_id: string
+          cliente_id: string
+          cliente_nome: string
+          numero_apolice: string | null
+          seguradora: string
+          ramo: string
+          data_vencimento: string
+          dias: number
+          etapa: string
+          motivo_perda: string | null
+          nova_apolice_id: string | null
+          premio_total: number
+          comissao_total: number
+          responsaveis: { id: string; nome: string }[]
+        }[]
+      }
+      indicadores_renovacoes: {
+        Args: { p_mes?: string; p_corretor?: string; p_seguradora?: string; p_ramo?: string }
+        Returns: {
+          total: number
+          abertas: number
+          renovadas: number
+          perdidas: number
+          nao_renovar: number
+          taxa: number | null
+          premio_aberto: number
+          motivos: { motivo: string; qtd: number }[]
+        }
+      }
+      criar_renovacao: { Args: { p_apolice_id: string }; Returns: string }
+      rotina_renovacoes: { Args: { p_hoje?: string }; Returns: Json }
+      marcar_notificacoes_lidas: { Args: { p_ids?: string[] }; Returns: number }
+      registrar_push: {
+        Args: { p_endpoint: string; p_p256dh: string; p_auth: string; p_aparelho: string }
+        Returns: undefined
+      }
+      chave_publica_push: { Args: never; Returns: string | null }
+      disparar_envio_push: { Args: never; Returns: boolean }
+      notificacao_teste: { Args: never; Returns: boolean }
       buscar_clientes: {
         Args: {
           p_termo?: string
@@ -1429,3 +1618,6 @@ export type Endosso = Tabelas['endossos']['Row']
 export type ItemApolice = Tabelas['itens_apolice']['Row']
 export type Cobertura = Tabelas['coberturas']['Row']
 export type Averbacao = Tabelas['averbacoes']['Row']
+export type Renovacao = Tabelas['renovacoes']['Row']
+export type Notificacao = Tabelas['notificacoes']['Row']
+export type PreferenciasNotificacao = Tabelas['preferencias_notificacao']['Row']
