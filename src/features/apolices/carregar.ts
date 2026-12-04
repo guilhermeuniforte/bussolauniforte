@@ -48,6 +48,8 @@ export async function valoresDaRenovacao(
     inicio_vigencia: v.fim_vigencia,
     fim_vigencia: fimSugerido(v.fim_vigencia),
     forma_pagamento: v.forma_pagamento,
+    comissao_recebimento: v.comissao_recebimento,
+    comissao_pagamento: v.comissao_pagamento,
     qtd_parcelas: v.qtd_parcelas,
     percentual_iof: v.percentual_iof,
     percentual_comissao: v.percentual_comissao,

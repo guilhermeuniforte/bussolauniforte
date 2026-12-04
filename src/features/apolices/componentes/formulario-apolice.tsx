@@ -19,6 +19,8 @@ import { salvarApolice, sugerirComissao, type EstadoApolice } from '../acoes'
 import {
   dividirComissao,
   FORMAS_PAGAMENTO,
+  PAGAMENTO_COMISSAO,
+  RECEBIMENTO_COMISSAO,
   fimSugerido,
   premioTotal,
   valorIof,
@@ -51,6 +53,8 @@ export type ValoresIniciaisApolice = Partial<{
   iof: number
   outros_adicionais: number
   forma_pagamento: string | null
+  comissao_recebimento: string
+  comissao_pagamento: string
   qtd_parcelas: number
   percentual_comissao: number | null
   percentual_parceiro: number
@@ -592,6 +596,30 @@ export function FormularioApolice({
               onChange={(e) => setPercParceiro(e.target.value)}
               erro={erro('percentual_parceiro')}
             />
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <CampoSelecao
+              nome="comissao_recebimento"
+              rotulo="Como a comissão chega"
+              defaultValue={inicial.comissao_recebimento ?? 'via_uniforte'}
+            >
+              {Object.entries(RECEBIMENTO_COMISSAO).map(([k, r]) => (
+                <option key={k} value={k}>
+                  {r}
+                </option>
+              ))}
+            </CampoSelecao>
+            <CampoSelecao
+              nome="comissao_pagamento"
+              rotulo="Quando a seguradora paga"
+              defaultValue={inicial.comissao_pagamento ?? 'a_vista'}
+            >
+              {Object.entries(PAGAMENTO_COMISSAO).map(([k, r]) => (
+                <option key={k} value={k}>
+                  {r}
+                </option>
+              ))}
+            </CampoSelecao>
           </div>
 
           <input type="hidden" name="corretores" value={JSON.stringify(listaCorretores)} />

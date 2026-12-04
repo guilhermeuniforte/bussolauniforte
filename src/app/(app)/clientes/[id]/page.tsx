@@ -15,6 +15,7 @@ import { ContatosCliente } from '@/features/clientes/componentes/contatos-client
 import { DadosCliente } from '@/features/clientes/componentes/dados-cliente'
 import { ApolicesCliente } from '@/features/apolices/componentes/apolices-cliente'
 import { buscarApolices } from '@/features/apolices/dados'
+import { FinanceiroCliente } from '@/features/financeiro/componentes/financeiro-cliente'
 import { DocumentosCliente } from '@/features/documentos/componentes/documentos-cliente'
 import { buscarDocumentos, listarTipos } from '@/features/documentos/dados'
 import { EnderecosCliente } from '@/features/clientes/componentes/enderecos-cliente'
@@ -47,6 +48,8 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
     documentos,
     tiposDocumento,
     apolices,
+    parcelasFin,
+    comissoesFin,
   ] = await Promise.all([
     supabase
       .from('contatos_cliente')
@@ -78,6 +81,8 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
     buscarDocumentos(supabase, { cliente: id, limite: 200 }),
     listarTipos(supabase),
     buscarApolices(supabase, { cliente: id, limite: 200 }),
+    supabase.rpc('buscar_parcelas', { p_cliente: id, p_limite: 500 }),
+    supabase.rpc('buscar_comissoes', { p_cliente: id, p_limite: 500 }),
     // LGPD: abrir a ficha fica registrado na auditoria.
     supabase.rpc('registrar_acesso', {
       acao: 'visualizacao_sensivel',
@@ -178,7 +183,18 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
               />
             ),
           },
-          { valor: 'financeiro', rotulo: 'Financeiro', emBreveModulo: 8 },
+          {
+            valor: 'financeiro',
+            rotulo: 'Financeiro',
+            contador:
+              (parcelasFin.data ?? []).filter((p) => p.status === 'atrasada').length || undefined,
+            conteudo: (
+              <FinanceiroCliente
+                parcelas={parcelasFin.data ?? []}
+                comissoes={comissoesFin.data ?? []}
+              />
+            ),
+          },
           { valor: 'sinistros', rotulo: 'Sinistros', emBreveModulo: 11 },
           {
             valor: 'historico',

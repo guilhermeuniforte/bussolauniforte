@@ -3,6 +3,8 @@ import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
 import { z } from 'zod'
 import { SituacaoRenovacao } from '@/features/renovacoes/componentes/situacao-renovacao'
+import { FinanceiroApolice } from '@/features/financeiro/componentes/financeiro-apolice'
+import { formatarData } from '@/lib/formatadores'
 import { Badge } from '@/components/ui/badge'
 import { CabecalhoPagina } from '@/components/padroes/cabecalho-pagina'
 import { CarregandoLista, EstadoVazio } from '@/components/padroes/estados'
@@ -35,6 +37,8 @@ const OBJETO: Record<string, string> = {
   itens_apolice: 'Item',
   coberturas: 'Cobertura',
   averbacoes: 'Averbação',
+  parcelas: 'Parcela',
+  comissoes: 'Comissão',
 }
 const VERBO: Record<string, string> = {
   insert: 'incluído(a)',
@@ -68,6 +72,8 @@ async function Detalhe({ params }: { params: Promise<{ id: string }> }) {
     renovacao,
     anterior,
     acompanhamento,
+    parcelasFin,
+    comissoesFin,
   ] = await Promise.all([
     supabase.from('itens_apolice').select('*').eq('apolice_id', id).order('criado_em'),
     supabase.from('coberturas').select('*').eq('apolice_id', id).order('criado_em'),
@@ -105,6 +111,8 @@ async function Detalhe({ params }: { params: Promise<{ id: string }> }) {
           .maybeSingle()
       : Promise.resolve({ data: null }),
     supabase.from('renovacoes').select('id, etapa').eq('apolice_id', id).maybeSingle(),
+    supabase.rpc('buscar_parcelas', { p_apolice: id }),
+    supabase.rpc('buscar_comissoes', { p_apolice: id }),
   ])
 
   const situacao = calcularSituacao(a, !!renovacao.data)
@@ -235,7 +243,27 @@ async function Detalhe({ params }: { params: Promise<{ id: string }> }) {
                 },
               ]
             : []),
-          { valor: 'parcelas', rotulo: 'Parcelas', emBreveModulo: 8 },
+          {
+            valor: 'parcelas',
+            rotulo: 'Parcelas e comissões',
+            contador: (parcelasFin.data ?? []).filter(
+              (p) => p.status === 'a_vencer' || p.status === 'atrasada',
+            ).length,
+            conteudo: (
+              <FinanceiroApolice
+                apolice={{
+                  id,
+                  inicio: formatarData(a.inicio_vigencia),
+                  cancelada: !!a.cancelada_em,
+                  hoje: new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo' }).format(
+                    new Date(),
+                  ),
+                }}
+                parcelas={parcelasFin.data ?? []}
+                comissoes={comissoesFin.data ?? []}
+              />
+            ),
+          },
           {
             valor: 'documentos',
             rotulo: 'Documentos',

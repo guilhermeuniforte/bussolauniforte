@@ -64,7 +64,7 @@ export const SECOES_MENU: SecaoMenu[] = [
         rotulo: 'Financeiro',
         href: '/financeiro',
         icone: Wallet,
-        emBreveModulo: 8,
+
         palavras: ['comissões', 'parcelas'],
       },
       {

@@ -1,7 +1,13 @@
 import Link from 'next/link'
 import { Card } from '@/components/ui/card'
 import { formatarData, formatarMoeda } from '@/lib/formatadores'
-import { dividirComissao, FORMAS_PAGAMENTO, TIPOS_APOLICE } from '../esquemas'
+import {
+  dividirComissao,
+  FORMAS_PAGAMENTO,
+  PAGAMENTO_COMISSAO,
+  RECEBIMENTO_COMISSAO,
+  TIPOS_APOLICE,
+} from '../esquemas'
 
 type Props = {
   apolice: {
@@ -20,6 +26,8 @@ type Props = {
     outros_adicionais: number
     premio_total: number
     forma_pagamento: string | null
+    comissao_recebimento: string
+    comissao_pagamento: string
     qtd_parcelas: number
     percentual_comissao: number | null
     percentual_parceiro: number
@@ -161,6 +169,9 @@ export function ResumoApolice({
               </div>
             ))}
             <p className="text-muted-foreground pt-1 text-xs">
+              {RECEBIMENTO_COMISSAO[a.comissao_recebimento as keyof typeof RECEBIMENTO_COMISSAO]} ·{' '}
+              {PAGAMENTO_COMISSAO[a.comissao_pagamento as keyof typeof PAGAMENTO_COMISSAO]}
+              <br />
               Calculada sobre o prêmio líquido (sem IOF). Prêmio e comissão nunca se misturam.
             </p>
           </dl>
