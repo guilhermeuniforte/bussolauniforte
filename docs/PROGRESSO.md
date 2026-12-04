@@ -21,7 +21,7 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
 | 5      | Central de documentos                     | ✅     | Aprovado em 03/12/2026                                       |
 | 6      | Apólices e endossos                       | ✅     | Aprovado em 03/12/2026                                       |
 | 7      | Renovações e alertas                      | ✅     | Aprovado em 04/12/2026                                       |
-| 8      | Financeiro: parcelas, faturas e comissões | 🔨     | **Portão: uso real.** Ativar a máquina de backup local antes |
+| 8      | Financeiro: parcelas, faturas e comissões | ✅     | **Portão: uso real.** Ativar a máquina de backup local antes |
 | 16     | Migração de dados                         | ⛔     | Desativado: o sistema começa vazio (D03)                     |
 
 ## Fase 3 — Comercial, operação e integrações
@@ -124,3 +124,6 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
   e comissões" na apólice e "Financeiro" no cliente. 24 testes pgTAP, 110 de unidade e 57 de tela.
   Migrations `financeiro` e `financeiro_salvar_apolice` só na homologação. Pendente para o uso real:
   testar com extrato e Mapa de Comissão reais e ligar a máquina de backup local.
+- **04/12/2026 — Módulo 8 aprovado:** migrations `financeiro` e `financeiro_salvar_apolice` aplicadas na
+  produção (versões alinhadas); rotina do financeiro agendada às 07:05. Antes de substituir a planilha:
+  conferir com extrato e Mapa reais e ligar a máquina de backup local.
