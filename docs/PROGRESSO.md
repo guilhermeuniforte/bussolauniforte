@@ -28,7 +28,7 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
 
 | Módulo | Nome                                                   | Status | Observações                                        |
 | ------ | ------------------------------------------------------ | ------ | -------------------------------------------------- |
-| 9      | Comercial: cotações, oportunidades e funil             | 🔍     | Em homologação                                     |
+| 9      | Comercial: cotações, oportunidades e funil             | ✅     | Aprovado em 04/12/2026                             |
 | 20     | Linha financeira: consórcios, crédito e financiamentos | ⏳     |                                                    |
 | 10     | Tarefas, agenda e reuniões                             | ⏳     | Agenda pessoal privada (D05, D12)                  |
 | 11     | Sinistros                                              | ⏳     |                                                    |
@@ -133,3 +133,5 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
   venda cruzada por regras editáveis, follow-up com avisos (rotina 07:10), indicadores (conversão por
   etapa, por corretor e ramo, motivos de perda) e aba "Comercial" na ficha do cliente. Cotações também
   na ficha da renovação. Migration `comercial` só na homologação.
+- **04/12/2026 — Módulo 9 aprovado:** migration `comercial` aplicada na produção (versão alinhada);
+  rotina comercial agendada às 07:10.
