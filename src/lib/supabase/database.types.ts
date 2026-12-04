@@ -562,6 +562,8 @@ export type Database = {
           premio_liquido: number
           iof: number
           outros_adicionais: number
+          comissao_recebimento: string
+          comissao_pagamento: string
           custo_apolice: number
           percentual_iof: number | null
           premio_total: number
@@ -594,6 +596,8 @@ export type Database = {
           iof?: number
           outros_adicionais?: number
           custo_apolice?: number
+          comissao_recebimento?: string
+          comissao_pagamento?: string
           percentual_iof?: number | null
           premio_total?: never
           forma_pagamento?: string | null
@@ -625,6 +629,8 @@ export type Database = {
           iof?: number
           outros_adicionais?: number
           custo_apolice?: number
+          comissao_recebimento?: string
+          comissao_pagamento?: string
           percentual_iof?: number | null
           premio_total?: never
           forma_pagamento?: string | null
@@ -1233,6 +1239,214 @@ export type Database = {
         Update: { status?: string }
         Relationships: []
       }
+      parcelas: {
+        Row: {
+          id: string
+          apolice_id: string
+          endosso_id: string | null
+          averbacao_id: string | null
+          numero: number
+          vencimento: string
+          valor: number
+          status: string
+          data_pagamento: string | null
+          editada: boolean
+          observacoes: string | null
+          criado_em: string
+          atualizado_em: string
+        }
+        Insert: {
+          apolice_id: string
+          endosso_id?: string | null
+          numero: number
+          vencimento: string
+          valor: number
+          status?: string
+          data_pagamento?: string | null
+          observacoes?: string | null
+        }
+        Update: {
+          vencimento?: string
+          valor?: number
+          status?: string
+          data_pagamento?: string | null
+          observacoes?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'parcelas_apolice_id_fkey'
+            columns: ['apolice_id']
+            isOneToOne: false
+            referencedRelation: 'apolices'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      comissoes: {
+        Row: {
+          id: string
+          apolice_id: string
+          endosso_id: string | null
+          averbacao_id: string | null
+          parcela_id: string | null
+          origem: string
+          tipo: string
+          numero: number
+          competencia: string
+          valor_base: number
+          percentual: number | null
+          valor_bruto: number
+          percentual_parceiro: number
+          valor_parceiro: number
+          valor_corretora: number
+          recebimento: string
+          status: string
+          valor_recebido: number | null
+          data_recebimento: string | null
+          diferenca: number | null
+          ajuste_manual: boolean
+          metodo_estorno: string | null
+          observacoes: string | null
+          criado_por: string | null
+          criado_em: string
+          atualizado_em: string
+        }
+        Insert: {
+          apolice_id: string
+          origem: string
+          competencia: string
+          valor_bruto: number
+          tipo?: string
+          numero?: number
+        }
+        Update: {
+          valor_bruto?: number
+          percentual_parceiro?: number
+          valor_recebido?: number | null
+          data_recebimento?: string | null
+          observacoes?: string | null
+          competencia?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'comissoes_apolice_id_fkey'
+            columns: ['apolice_id']
+            isOneToOne: false
+            referencedRelation: 'apolices'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      comissao_corretores: {
+        Row: { comissao_id: string; corretor_id: string; percentual: number; valor: number }
+        Insert: { comissao_id: string; corretor_id: string; percentual: number; valor: number }
+        Update: { valor?: number }
+        Relationships: [
+          {
+            foreignKeyName: 'comissao_corretores_comissao_id_fkey'
+            columns: ['comissao_id']
+            isOneToOne: false
+            referencedRelation: 'comissoes'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'comissao_corretores_corretor_id_fkey'
+            columns: ['corretor_id']
+            isOneToOne: false
+            referencedRelation: 'perfis'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      modelos_importacao: {
+        Row: {
+          id: string
+          nome: string
+          origem: string
+          seguradora_id: string | null
+          mapeamento: Json
+          linha_cabecalho: number
+          criado_por: string | null
+          criado_em: string
+          atualizado_em: string
+        }
+        Insert: {
+          id?: string
+          nome: string
+          origem: string
+          seguradora_id?: string | null
+          mapeamento: Json
+          linha_cabecalho?: number
+        }
+        Update: {
+          nome?: string
+          origem?: string
+          seguradora_id?: string | null
+          mapeamento?: Json
+          linha_cabecalho?: number
+        }
+        Relationships: []
+      }
+      importacoes_comissao: {
+        Row: {
+          id: string
+          modelo_id: string | null
+          arquivo_nome: string
+          total_linhas: number
+          casadas: number
+          divergentes: number
+          pendentes: number
+          valor_total: number
+          desfeita_em: string | null
+          criado_por: string | null
+          criado_em: string
+        }
+        Insert: { arquivo_nome: string; modelo_id?: string | null }
+        Update: { desfeita_em?: string | null }
+        Relationships: [
+          {
+            foreignKeyName: 'importacoes_comissao_modelo_id_fkey'
+            columns: ['modelo_id']
+            isOneToOne: false
+            referencedRelation: 'modelos_importacao'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'importacoes_comissao_criado_por_fkey'
+            columns: ['criado_por']
+            isOneToOne: false
+            referencedRelation: 'perfis'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      importacao_linhas: {
+        Row: {
+          id: string
+          importacao_id: string
+          linha: number
+          numero_apolice: string | null
+          numero_endosso: string | null
+          parcela: number | null
+          valor: number
+          data_pagamento: string | null
+          cliente: string | null
+          status: string
+          comissao_id: string | null
+          observacao: string | null
+        }
+        Insert: { importacao_id: string; linha: number; valor: number }
+        Update: { status?: string }
+        Relationships: [
+          {
+            foreignKeyName: 'importacao_linhas_comissao_id_fkey'
+            columns: ['comissao_id']
+            isOneToOne: false
+            referencedRelation: 'comissoes'
+            referencedColumns: ['id']
+          },
+        ]
+      }
       regras_comissao: {
         Row: {
           ativa: boolean
@@ -1349,6 +1563,145 @@ export type Database = {
     }
     Views: { [_ in never]: never }
     Functions: {
+      buscar_parcelas: {
+        Args: {
+          p_status?: string
+          p_mes?: string
+          p_cliente?: string
+          p_apolice?: string
+          p_termo?: string
+          p_limite?: number
+        }
+        Returns: {
+          id: string
+          apolice_id: string
+          cliente_id: string
+          cliente_nome: string
+          numero_apolice: string | null
+          seguradora: string
+          ramo: string
+          origem: string
+          origem_descricao: string
+          numero: number
+          qtd: number
+          vencimento: string
+          valor: number
+          status: string
+          data_pagamento: string | null
+          editada: boolean
+        }[]
+      }
+      buscar_comissoes: {
+        Args: {
+          p_mes?: string
+          p_status?: string
+          p_recebimento?: string
+          p_seguradora?: string
+          p_corretor?: string
+          p_cliente?: string
+          p_apolice?: string
+          p_termo?: string
+          p_limite?: number
+        }
+        Returns: {
+          id: string
+          apolice_id: string
+          cliente_id: string
+          cliente_nome: string
+          numero_apolice: string | null
+          seguradora: string
+          ramo: string
+          origem: string
+          origem_descricao: string
+          tipo: string
+          numero: number
+          competencia: string
+          valor_base: number
+          percentual: number | null
+          valor_bruto: number
+          percentual_parceiro: number
+          valor_parceiro: number
+          valor_corretora: number
+          recebimento: string
+          status: string
+          valor_recebido: number | null
+          data_recebimento: string | null
+          diferenca: number | null
+          ajuste_manual: boolean
+          metodo_estorno: string | null
+          observacoes: string | null
+          corretores: { id: string; nome: string; percentual: number; valor: number }[]
+        }[]
+      }
+      extrato_corretor: {
+        Args: { p_mes?: string; p_corretor?: string }
+        Returns: {
+          comissao_id: string
+          corretor_id: string
+          corretor: string
+          competencia: string
+          cliente_nome: string
+          apolice_id: string
+          numero_apolice: string | null
+          seguradora: string
+          ramo: string
+          tipo: string
+          origem: string
+          valor_bruto: number
+          percentual: number
+          valor: number
+          status: string
+          data_recebimento: string | null
+        }[]
+      }
+      indicadores_financeiro: {
+        Args: { p_mes: string }
+        Returns: {
+          parcelas_atrasadas: number
+          valor_atrasado: number
+          parcelas_mes: number
+          valor_parcelas_mes: number
+          comissao_prevista: number
+          comissao_a_receber: number
+          comissao_recebida: number
+          divergentes: number
+          linhas_pendentes: number
+          atrasadas_anteriores: number
+        }
+      }
+      regerar_parcelas: { Args: { p_apolice_id: string; p_primeiro_vencimento?: string }; Returns: number }
+      calcular_estorno: {
+        Args: { p_apolice_id: string; p_metodo: string; p_data: string; p_valor?: number }
+        Returns: {
+          metodo: string
+          comissao_total: number
+          estorno_bruto: number
+          estorno_corretora: number
+          comissoes_canceladas: number
+          dias_restantes: number
+          dias_vigencia: number
+          parcelas_nao_pagas: number
+          parcelas_total: number
+        }
+      }
+      registrar_estorno: {
+        Args: {
+          p_apolice_id: string
+          p_metodo: string
+          p_data: string
+          p_valor?: number
+          p_cancelar_parcelas?: boolean
+          p_observacoes?: string
+        }
+        Returns: Json
+      }
+      importar_comissoes: {
+        Args: { p_modelo_id: string; p_arquivo: string; p_linhas: Json }
+        Returns: string
+      }
+      resolver_linha: { Args: { p_linha: string; p_acao: string; p_comissao?: string }; Returns: string }
+      desfazer_importacao: { Args: { p_importacao_id: string }; Returns: number }
+      rotina_financeiro: { Args: { p_hoje?: string }; Returns: Json }
       buscar_renovacoes: {
         Args: {
           p_mes?: string
@@ -1620,4 +1973,7 @@ export type Cobertura = Tabelas['coberturas']['Row']
 export type Averbacao = Tabelas['averbacoes']['Row']
 export type Renovacao = Tabelas['renovacoes']['Row']
 export type Notificacao = Tabelas['notificacoes']['Row']
+export type Parcela = Tabelas['parcelas']['Row']
+export type Comissao = Tabelas['comissoes']['Row']
+export type ModeloImportacao = Tabelas['modelos_importacao']['Row']
 export type PreferenciasNotificacao = Tabelas['preferencias_notificacao']['Row']

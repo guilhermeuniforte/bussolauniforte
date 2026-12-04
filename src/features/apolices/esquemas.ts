@@ -20,6 +20,14 @@ export const FORMAS_PAGAMENTO = {
   pix: 'Pix',
   outro: 'Outro',
 } as const
+export const RECEBIMENTO_COMISSAO = {
+  via_uniforte: 'Via Uniforte (Mapa de Comissão)',
+  direto_seguradora: 'Direto da seguradora',
+} as const
+export const PAGAMENTO_COMISSAO = {
+  a_vista: 'À vista (de uma vez)',
+  parcelada: 'Acompanhando as parcelas',
+} as const
 export const SITUACOES_APOLICE = {
   proposta: 'Proposta',
   emitida: 'Emitida',
@@ -157,6 +165,14 @@ export const apoliceSchema = z
     percentual_iof: percentual,
     outros_adicionais: moeda(),
     forma_pagamento: z.preprocess(vazioParaNull, z.enum(chaves(FORMAS_PAGAMENTO)).nullable()),
+    comissao_recebimento: z.preprocess(
+      (v) => vazioParaNull(v) ?? 'via_uniforte',
+      z.enum(chaves(RECEBIMENTO_COMISSAO)),
+    ),
+    comissao_pagamento: z.preprocess(
+      (v) => vazioParaNull(v) ?? 'a_vista',
+      z.enum(chaves(PAGAMENTO_COMISSAO)),
+    ),
     qtd_parcelas: z.preprocess(
       (v) => Number(vazioParaNull(v) ?? 1),
       z.number().int().min(1, 'Mínimo 1.').max(24, 'Máximo 24.'),
