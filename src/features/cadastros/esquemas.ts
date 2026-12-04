@@ -105,6 +105,14 @@ export const ramoSchema = z.object({
   grupo: z.enum(Object.keys(GRUPOS_RAMO) as [GrupoRamo, ...GrupoRamo[]], {
     error: 'Escolha o grupo.',
   }),
+  dias_renovacao: z.preprocess(
+    (v) => (v === '' || v === null || v === undefined ? 45 : Number(v)),
+    z
+      .number({ error: 'Informe os dias.' })
+      .int('Use um número inteiro.')
+      .min(1, 'Mínimo 1 dia.')
+      .max(180, 'Máximo 180 dias.'),
+  ),
   ativo: ativo,
 })
 

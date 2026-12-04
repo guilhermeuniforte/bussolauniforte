@@ -48,7 +48,12 @@ export const SECOES_MENU: SecaoMenu[] = [
         icone: FileText,
         palavras: ['endossos', 'averbações', 'propostas', 'renovar'],
       },
-      { rotulo: 'Renovações', href: '/renovacoes', icone: RefreshCw, emBreveModulo: 7 },
+      {
+        rotulo: 'Renovações',
+        href: '/renovacoes',
+        icone: RefreshCw,
+        palavras: ['vencimentos', 'funil', 'perdidas', 'alertas'],
+      },
       { rotulo: 'Crédito e Consórcio', href: '/credito', icone: HandCoins, emBreveModulo: 20 },
     ],
   },

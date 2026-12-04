@@ -23,12 +23,13 @@ describe('menu', () => {
     ])
   })
 
-  it('Início, Clientes, Apólices, Documentos, Cadastros e Configurações estão disponíveis no Módulo 6', () => {
+  it('Início, Clientes, Apólices, Renovações, Documentos, Cadastros e Configurações estão disponíveis no Módulo 7', () => {
     const disponiveis = TODOS_ITENS.filter((i) => !i.emBreveModulo).map((i) => i.rotulo)
     expect(disponiveis).toEqual([
       'Início',
       'Clientes',
       'Apólices',
+      'Renovações',
       'Documentos',
       'Cadastros',
       'Configurações',

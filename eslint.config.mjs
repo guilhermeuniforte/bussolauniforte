@@ -15,6 +15,7 @@ const eslintConfig = defineConfig([
     'playwright-report/**',
     'test-results/**',
     'src/lib/supabase/database.types.ts',
+    'supabase/functions/**',
   ]),
 ])
 
