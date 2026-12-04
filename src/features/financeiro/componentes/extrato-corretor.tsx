@@ -14,7 +14,8 @@ export type LinhaExtrato = {
   corretor: string
   competencia: string
   cliente_nome: string
-  apolice_id: string
+  apolice_id: string | null
+  operacao_id?: string | null
   numero_apolice: string | null
   seguradora: string
   ramo: string
@@ -55,12 +56,15 @@ export function ExtratoCorretor({ linhas }: { linhas: LinhaExtrato[] }) {
     },
     {
       chave: 'cliente',
-      titulo: 'Cliente / apólice',
+      titulo: 'Cliente / apólice ou contrato',
       valor: (l) => l.cliente_nome,
       texto: (l) => `${l.cliente_nome} · ${l.numero_apolice ?? 's/ nº'} · ${l.seguradora}`,
       ordenavel: true,
       celula: (l) => (
-        <Link href={`/apolices/${l.apolice_id}`} className="hover:underline">
+        <Link
+          href={l.apolice_id ? `/apolices/${l.apolice_id}` : `/credito/${l.operacao_id}`}
+          className="hover:underline"
+        >
           <span className="block">{l.cliente_nome}</span>
           <span className="text-muted-foreground block text-xs">
             {l.ramo} · {l.seguradora} · {l.numero_apolice ?? 's/ nº'}

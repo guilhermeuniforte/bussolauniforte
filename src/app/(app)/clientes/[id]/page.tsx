@@ -11,6 +11,8 @@ import { CarregandoLista } from '@/components/padroes/estados'
 import { AbasFicha } from '@/features/clientes/componentes/abas-ficha'
 import { ComercialCliente } from '@/features/comercial/componentes/comercial-cliente'
 import { buscarFunil } from '@/features/comercial/dados'
+import { CreditoCliente } from '@/features/credito/componentes/credito-cliente'
+import { buscarOperacoes } from '@/features/credito/dados'
 import { AvisoSalvo } from '@/features/clientes/componentes/aviso-salvo'
 import { BensCliente } from '@/features/clientes/componentes/bens-cliente'
 import { ContatosCliente } from '@/features/clientes/componentes/contatos-cliente'
@@ -53,6 +55,7 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
     parcelasFin,
     comissoesFin,
     funil,
+    operacoes,
   ] = await Promise.all([
     supabase
       .from('contatos_cliente')
@@ -87,6 +90,7 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
     supabase.rpc('buscar_parcelas', { p_cliente: id, p_limite: 500 }),
     supabase.rpc('buscar_comissoes', { p_cliente: id, p_limite: 500 }),
     buscarFunil(supabase, { cliente: id, concluidasDesde: '2000-01-01' }),
+    buscarOperacoes(supabase, { cliente: id }),
     // LGPD: abrir a ficha fica registrado na auditoria.
     supabase.rpc('registrar_acesso', {
       acao: 'visualizacao_sensivel',
@@ -180,7 +184,12 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
               funil.filter((l) => !['ganha', 'perdida'].includes(l.etapa)).length || undefined,
             conteudo: <ComercialCliente clienteId={id} linhas={funil} />,
           },
-          { valor: 'credito', rotulo: 'Crédito e consórcio', emBreveModulo: 20 },
+          {
+            valor: 'credito',
+            rotulo: 'Crédito e consórcio',
+            contador: operacoes.length || undefined,
+            conteudo: <CreditoCliente clienteId={id} linhas={operacoes} />,
+          },
           {
             valor: 'documentos',
             rotulo: 'Documentos',

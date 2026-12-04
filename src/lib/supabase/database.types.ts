@@ -444,6 +444,7 @@ export type Database = {
       }
       documentos: {
         Row: {
+          operacao_id: string | null
           id: string
           cliente_id: string
           apolice_id: string | null
@@ -462,6 +463,7 @@ export type Database = {
           atualizado_em: string
         }
         Insert: {
+          operacao_id?: string | null
           id?: string
           cliente_id: string
           apolice_id?: string | null
@@ -480,6 +482,7 @@ export type Database = {
           atualizado_em?: string
         }
         Update: {
+          operacao_id?: string | null
           id?: string
           cliente_id?: string
           apolice_id?: string | null
@@ -498,6 +501,13 @@ export type Database = {
           atualizado_em?: string
         }
         Relationships: [
+          {
+            foreignKeyName: 'documentos_operacao_id_fkey'
+            columns: ['operacao_id']
+            isOneToOne: false
+            referencedRelation: 'operacoes_financeiras'
+            referencedColumns: ['id']
+          },
           {
             foreignKeyName: 'documentos_cotacao_fk'
             columns: ['cotacao_id']
@@ -1427,6 +1437,363 @@ export type Database = {
           },
         ]
       }
+      instituicoes_financeiras: {
+        Row: {
+          id: string
+          nome: string
+          tipo: string
+          cnpj: string | null
+          site: string | null
+          portal: string | null
+          contato_nome: string | null
+          contato_telefone: string | null
+          contato_email: string | null
+          ativa: boolean
+          observacoes: string | null
+          criado_em: string
+          atualizado_em: string
+        }
+        Insert: {
+          id?: string
+          nome: string
+          tipo?: string
+          cnpj?: string | null
+          site?: string | null
+          portal?: string | null
+          contato_nome?: string | null
+          contato_telefone?: string | null
+          contato_email?: string | null
+          ativa?: boolean
+          observacoes?: string | null
+          criado_em?: string
+          atualizado_em?: string
+        }
+        Update: {
+          id?: string
+          nome?: string
+          tipo?: string
+          cnpj?: string | null
+          site?: string | null
+          portal?: string | null
+          contato_nome?: string | null
+          contato_telefone?: string | null
+          contato_email?: string | null
+          ativa?: boolean
+          observacoes?: string | null
+          criado_em?: string
+          atualizado_em?: string
+        }
+        Relationships: []
+      }
+      produtos_financeiros: {
+        Row: {
+          id: string
+          instituicao_id: string
+          nome: string
+          modalidade: string
+          bem: string | null
+          base_comissao: string
+          percentual_comissao: number | null
+          meses_comissao: number
+          recebimento: string
+          ativo: boolean
+          observacoes: string | null
+          criado_em: string
+          atualizado_em: string
+        }
+        Insert: {
+          id?: string
+          instituicao_id: string
+          nome: string
+          modalidade: string
+          bem?: string | null
+          base_comissao: string
+          percentual_comissao?: number | null
+          meses_comissao?: number
+          recebimento?: string
+          ativo?: boolean
+          observacoes?: string | null
+          criado_em?: string
+          atualizado_em?: string
+        }
+        Update: {
+          id?: string
+          instituicao_id?: string
+          nome?: string
+          modalidade?: string
+          bem?: string | null
+          base_comissao?: string
+          percentual_comissao?: number | null
+          meses_comissao?: number
+          recebimento?: string
+          ativo?: boolean
+          observacoes?: string | null
+          criado_em?: string
+          atualizado_em?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'produtos_financeiros_instituicao_id_fkey'
+            columns: ['instituicao_id']
+            isOneToOne: false
+            referencedRelation: 'instituicoes_financeiras'
+            referencedColumns: ['id']
+          },]
+      }
+      operacoes_financeiras: {
+        Row: {
+          id: string
+          cliente_id: string
+          produto_id: string
+          etapa: string
+          valor_carta: number | null
+          valor_solicitado: number | null
+          valor_liberado: number | null
+          prazo_meses: number | null
+          valor_parcela: number | null
+          taxa: number | null
+          grupo: string | null
+          cota: string | null
+          numero_contrato: string | null
+          data_contratacao: string | null
+          data_liberacao: string | null
+          bem_id: string | null
+          garantia: string | null
+          base_comissao: string
+          percentual_comissao: number | null
+          meses_comissao: number
+          recebimento: string
+          percentual_parceiro: number
+          motivo: string | null
+          observacoes: string | null
+          concluida_em: string | null
+          criado_por: string | null
+          criado_em: string
+          atualizado_em: string
+        }
+        Insert: {
+          id?: string
+          cliente_id: string
+          produto_id: string
+          etapa?: string
+          valor_carta?: number | null
+          valor_solicitado?: number | null
+          valor_liberado?: number | null
+          prazo_meses?: number | null
+          valor_parcela?: number | null
+          taxa?: number | null
+          grupo?: string | null
+          cota?: string | null
+          numero_contrato?: string | null
+          data_contratacao?: string | null
+          data_liberacao?: string | null
+          bem_id?: string | null
+          garantia?: string | null
+          base_comissao?: string
+          percentual_comissao?: number | null
+          meses_comissao?: number
+          recebimento?: string
+          percentual_parceiro?: number
+          motivo?: string | null
+          observacoes?: string | null
+          concluida_em?: string | null
+          criado_por?: string | null
+          criado_em?: string
+          atualizado_em?: string
+        }
+        Update: {
+          id?: string
+          cliente_id?: string
+          produto_id?: string
+          etapa?: string
+          valor_carta?: number | null
+          valor_solicitado?: number | null
+          valor_liberado?: number | null
+          prazo_meses?: number | null
+          valor_parcela?: number | null
+          taxa?: number | null
+          grupo?: string | null
+          cota?: string | null
+          numero_contrato?: string | null
+          data_contratacao?: string | null
+          data_liberacao?: string | null
+          bem_id?: string | null
+          garantia?: string | null
+          base_comissao?: string
+          percentual_comissao?: number | null
+          meses_comissao?: number
+          recebimento?: string
+          percentual_parceiro?: number
+          motivo?: string | null
+          observacoes?: string | null
+          concluida_em?: string | null
+          criado_por?: string | null
+          criado_em?: string
+          atualizado_em?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'operacoes_financeiras_cliente_id_fkey'
+            columns: ['cliente_id']
+            isOneToOne: false
+            referencedRelation: 'clientes'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'operacoes_financeiras_produto_id_fkey'
+            columns: ['produto_id']
+            isOneToOne: false
+            referencedRelation: 'produtos_financeiros'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'operacoes_financeiras_bem_id_fkey'
+            columns: ['bem_id']
+            isOneToOne: false
+            referencedRelation: 'bens'
+            referencedColumns: ['id']
+          },]
+      }
+      operacao_corretores: {
+        Row: {
+          operacao_id: string
+          corretor_id: string
+          percentual: number
+        }
+        Insert: {
+          operacao_id: string
+          corretor_id: string
+          percentual: number
+        }
+        Update: {
+          operacao_id?: string
+          corretor_id?: string
+          percentual?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'operacao_corretores_operacao_id_fkey'
+            columns: ['operacao_id']
+            isOneToOne: false
+            referencedRelation: 'operacoes_financeiras'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'operacao_corretores_corretor_id_fkey'
+            columns: ['corretor_id']
+            isOneToOne: false
+            referencedRelation: 'perfis'
+            referencedColumns: ['id']
+          },]
+      }
+      comissoes_credito: {
+        Row: {
+          id: string
+          operacao_id: string
+          numero: number
+          competencia: string
+          valor_base: number
+          percentual: number | null
+          valor_bruto: number
+          percentual_parceiro: number
+          valor_parceiro: number
+          valor_corretora: number
+          recebimento: string
+          status: string
+          valor_recebido: number | null
+          data_recebimento: string | null
+          diferenca: number | null
+          ajuste_manual: boolean
+          observacoes: string | null
+          criado_em: string
+          atualizado_em: string
+        }
+        Insert: {
+          id?: string
+          operacao_id: string
+          numero?: number
+          competencia: string
+          valor_base?: number
+          percentual?: number | null
+          valor_bruto: number
+          percentual_parceiro?: number
+          valor_parceiro?: number
+          valor_corretora?: number
+          recebimento?: string
+          status?: string
+          valor_recebido?: number | null
+          data_recebimento?: string | null
+          diferenca?: number | null
+          ajuste_manual?: boolean
+          observacoes?: string | null
+          criado_em?: string
+          atualizado_em?: string
+        }
+        Update: {
+          id?: string
+          operacao_id?: string
+          numero?: number
+          competencia?: string
+          valor_base?: number
+          percentual?: number | null
+          valor_bruto?: number
+          percentual_parceiro?: number
+          valor_parceiro?: number
+          valor_corretora?: number
+          recebimento?: string
+          status?: string
+          valor_recebido?: number | null
+          data_recebimento?: string | null
+          diferenca?: number | null
+          ajuste_manual?: boolean
+          observacoes?: string | null
+          criado_em?: string
+          atualizado_em?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'comissoes_credito_operacao_id_fkey'
+            columns: ['operacao_id']
+            isOneToOne: false
+            referencedRelation: 'operacoes_financeiras'
+            referencedColumns: ['id']
+          },]
+      }
+      comissao_credito_corretores: {
+        Row: {
+          comissao_id: string
+          corretor_id: string
+          percentual: number
+          valor: number
+        }
+        Insert: {
+          comissao_id: string
+          corretor_id: string
+          percentual: number
+          valor: number
+        }
+        Update: {
+          comissao_id?: string
+          corretor_id?: string
+          percentual?: number
+          valor?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'comissao_credito_corretores_comissao_id_fkey'
+            columns: ['comissao_id']
+            isOneToOne: false
+            referencedRelation: 'comissoes_credito'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'comissao_credito_corretores_corretor_id_fkey'
+            columns: ['corretor_id']
+            isOneToOne: false
+            referencedRelation: 'perfis'
+            referencedColumns: ['id']
+          },]
+      }
       regras_venda_cruzada: {
         Row: {
           id: string
@@ -1920,6 +2287,52 @@ export type Database = {
           corretores: { id: string; nome: string; percentual: number; valor: number }[]
         }[]
       }
+      buscar_operacoes: {
+        Args: {
+          p_etapa?: string
+          p_modalidade?: string
+          p_instituicao?: string
+          p_corretor?: string
+          p_cliente?: string
+          p_termo?: string
+          p_limite?: number
+        }
+        Returns: {
+          id: string
+          cliente_id: string
+          cliente_nome: string
+          produto: string
+          modalidade: string
+          instituicao: string
+          etapa: string
+          valor_carta: number | null
+          valor_liberado: number | null
+          valor_solicitado: number | null
+          base_comissao: string
+          percentual_comissao: number | null
+          comissao_total: number
+          comissao_recebida: number
+          numero_contrato: string | null
+          grupo: string | null
+          cota: string | null
+          data_contratacao: string | null
+          criado_em: string
+          corretores: { id: string; nome: string; percentual: number }[]
+        }[]
+      }
+      indicadores_credito: {
+        Args: { p_mes: string }
+        Returns: {
+          em_andamento: number
+          valor_andamento: number
+          fechadas_mes: number
+          volume_mes: number
+          comissao_prevista: number
+          comissao_recebida: number
+          comissao_atrasada: number
+        }
+      }
+      salvar_operacao: { Args: { p_id: string | null; p_dados: Json; p_corretores: Json }; Returns: string }
       extrato_corretor: {
         Args: { p_mes?: string; p_corretor?: string }
         Returns: {
@@ -1928,7 +2341,7 @@ export type Database = {
           corretor: string
           competencia: string
           cliente_nome: string
-          apolice_id: string
+          apolice_id: string | null
           numero_apolice: string | null
           seguradora: string
           ramo: string
@@ -1939,6 +2352,7 @@ export type Database = {
           valor: number
           status: string
           data_recebimento: string | null
+          operacao_id: string | null
         }[]
       }
       indicadores_financeiro: {
@@ -2265,4 +2679,7 @@ export type Comissao = Tabelas['comissoes']['Row']
 export type ModeloImportacao = Tabelas['modelos_importacao']['Row']
 export type Oportunidade = Tabelas['oportunidades']['Row']
 export type Cotacao = Tabelas['cotacoes']['Row']
+export type OperacaoFinanceira = Tabelas['operacoes_financeiras']['Row']
+export type ProdutoFinanceiro = Tabelas['produtos_financeiros']['Row']
+export type InstituicaoFinanceira = Tabelas['instituicoes_financeiras']['Row']
 export type PreferenciasNotificacao = Tabelas['preferencias_notificacao']['Row']

@@ -29,7 +29,7 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
 | Módulo | Nome                                                   | Status | Observações                                        |
 | ------ | ------------------------------------------------------ | ------ | -------------------------------------------------- |
 | 9      | Comercial: cotações, oportunidades e funil             | ✅     | Aprovado em 04/12/2026                             |
-| 20     | Linha financeira: consórcios, crédito e financiamentos | ⏳     |                                                    |
+| 20     | Linha financeira: consórcios, crédito e financiamentos | ✅     | Aprovado em 04/12/2026                             |
 | 10     | Tarefas, agenda e reuniões                             | ⏳     | Agenda pessoal privada (D05, D12)                  |
 | 11     | Sinistros                                              | ⏳     |                                                    |
 | 12     | Dashboard, metas e relatórios                          | ⏳     | Inclui Modo TV                                     |
@@ -135,3 +135,13 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
   na ficha da renovação. Migration `comercial` só na homologação.
 - **04/12/2026 — Módulo 9 aprovado:** migration `comercial` aplicada na produção (versão alinhada);
   rotina comercial agendada às 07:10.
+- **04/12/2026 — Módulo 20:** linha financeira (Crédito e consórcio): instituições e produtos cadastrados
+  pelos usuários, operações (consórcio, crédito com garantia de imóvel/veículo, financiamentos) com
+  etapas, simulador de parcela, garantia ligada aos bens do cliente, documentos da operação, comissão
+  sobre a carta ou sobre o liberado (em N meses, dividida entre Uniforte e corretores), recebimento e
+  ajuste, inclusão no extrato do corretor e aba na ficha do cliente. Migrations `linha_financeira` e
+  `linha_financeira_divisao` só na homologação.
+- **04/12/2026 — Ajuste:** avisos do comercial (follow-up e validade de cotação) passam para as 06:10,
+  no sino e no celular (migration `avisos_comercial_0610`).
+- **04/12/2026 — Módulo 20 aprovado:** migrations `linha_financeira`, `linha_financeira_divisao` e
+  `avisos_comercial_0610` aplicadas na produção (versões alinhadas); avisos do comercial às 06:10.

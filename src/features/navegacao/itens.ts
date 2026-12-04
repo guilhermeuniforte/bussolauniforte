@@ -8,7 +8,6 @@ import {
   Handshake,
   HandCoins,
   LayoutDashboard,
-  Megaphone,
   RefreshCw,
   Settings,
   ShieldAlert,
@@ -54,7 +53,12 @@ export const SECOES_MENU: SecaoMenu[] = [
         icone: RefreshCw,
         palavras: ['vencimentos', 'funil', 'perdidas', 'alertas'],
       },
-      { rotulo: 'Crédito e Consórcio', href: '/credito', icone: HandCoins, emBreveModulo: 20 },
+      {
+        rotulo: 'Crédito e Consórcio',
+        href: '/credito',
+        icone: HandCoins,
+        palavras: ['consórcio', 'home equity', 'financiamento', 'crédito com garantia', 'carta'],
+      },
     ],
   },
   {
@@ -100,7 +104,6 @@ export const SECOES_MENU: SecaoMenu[] = [
         emBreveModulo: 12,
         palavras: ['painéis'],
       },
-      { rotulo: 'Marketing', href: '/marketing', icone: Megaphone, emBreveModulo: 18 },
       {
         rotulo: 'Assistente',
         href: '/assistente',
