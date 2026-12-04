@@ -38,6 +38,7 @@ export const registroSchema = z.object({
   novaVersao: z.boolean(),
   apoliceId: z.uuid().nullable().optional(),
   cotacaoId: z.uuid().nullable().optional(),
+  operacaoId: z.uuid().nullable().optional(),
 })
 export type DadosRegistro = z.input<typeof registroSchema>
 
