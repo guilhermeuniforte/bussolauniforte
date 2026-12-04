@@ -141,3 +141,5 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
   sobre a carta ou sobre o liberado (em N meses, dividida entre Uniforte e corretores), recebimento e
   ajuste, inclusão no extrato do corretor e aba na ficha do cliente. Migrations `linha_financeira` e
   `linha_financeira_divisao` só na homologação.
+- **04/12/2026 — Ajuste:** avisos do comercial (follow-up e validade de cotação) passam para as 06:10,
+  no sino e no celular (migration `avisos_comercial_0610`).
