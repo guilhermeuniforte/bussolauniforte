@@ -64,6 +64,16 @@ export async function salvarApolice(
     await copiarItens(supabase, dados.apolice_anterior_id, apoliceId)
   }
 
+  // Veio de uma oportunidade do funil (Módulo 9): marca como ganha e liga à apólice.
+  const oportunidade = formData.get('oportunidade_id')
+  if (!id && typeof oportunidade === 'string' && z.uuid().safeParse(oportunidade).success) {
+    await supabase.rpc('ganhar_oportunidade', {
+      p_oportunidade: oportunidade,
+      p_apolice: apoliceId,
+    })
+    revalidatePath('/comercial', 'layout')
+  }
+
   atualizar(apoliceId, dados.cliente_id)
   redirect(`/apolices/${apoliceId}?salvo=${id ? '1' : 'novo'}${id ? '' : '&aba=itens'}`)
 }

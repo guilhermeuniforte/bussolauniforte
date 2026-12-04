@@ -498,6 +498,13 @@ export type Database = {
           atualizado_em?: string
         }
         Relationships: [
+          {
+            foreignKeyName: 'documentos_cotacao_fk'
+            columns: ['cotacao_id']
+            isOneToOne: false
+            referencedRelation: 'cotacoes'
+            referencedColumns: ['id']
+          },
           { foreignKeyName: 'documentos_cliente_id_fkey'; columns: ['cliente_id']; isOneToOne: false; referencedRelation: 'clientes'; referencedColumns: ['id'] },
           { foreignKeyName: 'documentos_tipo_id_fkey'; columns: ['tipo_id']; isOneToOne: false; referencedRelation: 'tipos_documento'; referencedColumns: ['id'] },
           { foreignKeyName: 'documentos_enviado_por_fkey'; columns: ['enviado_por']; isOneToOne: false; referencedRelation: 'perfis'; referencedColumns: ['id'] },
@@ -1239,6 +1246,218 @@ export type Database = {
         Update: { status?: string }
         Relationships: []
       }
+      oportunidades: {
+        Row: {
+          id: string
+          cliente_id: string
+          corretor_id: string
+          ramo_id: string | null
+          tipo: string
+          etapa: string
+          titulo: string | null
+          valor_estimado: number | null
+          probabilidade: number | null
+          data_prevista: string | null
+          proximo_contato: string | null
+          origem: string | null
+          motivo_perda: string | null
+          apolice_id: string | null
+          apolice_origem_id: string | null
+          observacoes: string | null
+          concluida_em: string | null
+          criado_por: string | null
+          criado_em: string
+          atualizado_em: string
+        }
+        Insert: {
+          id?: string
+          cliente_id: string
+          corretor_id: string
+          ramo_id?: string | null
+          tipo?: string
+          etapa?: string
+          titulo?: string | null
+          valor_estimado?: number | null
+          probabilidade?: number | null
+          data_prevista?: string | null
+          proximo_contato?: string | null
+          origem?: string | null
+          motivo_perda?: string | null
+          apolice_id?: string | null
+          apolice_origem_id?: string | null
+          observacoes?: string | null
+        }
+        Update: {
+          cliente_id?: string
+          corretor_id?: string
+          ramo_id?: string | null
+          tipo?: string
+          etapa?: string
+          titulo?: string | null
+          valor_estimado?: number | null
+          probabilidade?: number | null
+          data_prevista?: string | null
+          proximo_contato?: string | null
+          origem?: string | null
+          motivo_perda?: string | null
+          apolice_id?: string | null
+          observacoes?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'oportunidades_cliente_id_fkey'
+            columns: ['cliente_id']
+            isOneToOne: false
+            referencedRelation: 'clientes'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'oportunidades_corretor_id_fkey'
+            columns: ['corretor_id']
+            isOneToOne: false
+            referencedRelation: 'perfis'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'oportunidades_ramo_id_fkey'
+            columns: ['ramo_id']
+            isOneToOne: false
+            referencedRelation: 'ramos'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'oportunidades_apolice_id_fkey'
+            columns: ['apolice_id']
+            isOneToOne: false
+            referencedRelation: 'apolices'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      oportunidade_etapas: {
+        Row: { id: number; oportunidade_id: string; etapa: string; usuario_id: string | null; em: string }
+        Insert: { oportunidade_id: string; etapa: string }
+        Update: { etapa?: string }
+        Relationships: [
+          {
+            foreignKeyName: 'oportunidade_etapas_usuario_id_fkey'
+            columns: ['usuario_id']
+            isOneToOne: false
+            referencedRelation: 'perfis'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      cotacoes: {
+        Row: {
+          id: string
+          oportunidade_id: string | null
+          renovacao_id: string | null
+          seguradora_id: string
+          produto_id: string | null
+          numero_cotacao: string | null
+          premio_liquido: number | null
+          premio_total: number | null
+          forma_pagamento: string | null
+          qtd_parcelas: number | null
+          franquia: string | null
+          coberturas: string | null
+          percentual_comissao: number | null
+          validade: string | null
+          status: string
+          observacoes: string | null
+          criado_por: string | null
+          criado_em: string
+          atualizado_em: string
+        }
+        Insert: {
+          id?: string
+          oportunidade_id?: string | null
+          renovacao_id?: string | null
+          seguradora_id: string
+          produto_id?: string | null
+          numero_cotacao?: string | null
+          premio_liquido?: number | null
+          premio_total?: number | null
+          forma_pagamento?: string | null
+          qtd_parcelas?: number | null
+          franquia?: string | null
+          coberturas?: string | null
+          percentual_comissao?: number | null
+          validade?: string | null
+          status?: string
+          observacoes?: string | null
+        }
+        Update: {
+          seguradora_id?: string
+          produto_id?: string | null
+          numero_cotacao?: string | null
+          premio_liquido?: number | null
+          premio_total?: number | null
+          forma_pagamento?: string | null
+          qtd_parcelas?: number | null
+          franquia?: string | null
+          coberturas?: string | null
+          percentual_comissao?: number | null
+          validade?: string | null
+          status?: string
+          observacoes?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'cotacoes_seguradora_id_fkey'
+            columns: ['seguradora_id']
+            isOneToOne: false
+            referencedRelation: 'seguradoras'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'cotacoes_produto_id_fkey'
+            columns: ['produto_id']
+            isOneToOne: false
+            referencedRelation: 'produtos'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'cotacoes_oportunidade_id_fkey'
+            columns: ['oportunidade_id']
+            isOneToOne: false
+            referencedRelation: 'oportunidades'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      regras_venda_cruzada: {
+        Row: {
+          id: string
+          nome: string
+          tem_ramos: string[]
+          nao_tem_ramos: string[]
+          tipo_cliente: string | null
+          ramo_sugerido_id: string
+          ativo: boolean
+          criado_em: string
+          atualizado_em: string
+        }
+        Insert: {
+          id?: string
+          nome: string
+          tem_ramos?: string[]
+          nao_tem_ramos?: string[]
+          tipo_cliente?: string | null
+          ramo_sugerido_id: string
+          ativo?: boolean
+        }
+        Update: {
+          nome?: string
+          tem_ramos?: string[]
+          nao_tem_ramos?: string[]
+          tipo_cliente?: string | null
+          ramo_sugerido_id?: string
+          ativo?: boolean
+        }
+        Relationships: []
+      }
       parcelas: {
         Row: {
           id: string
@@ -1563,6 +1782,74 @@ export type Database = {
     }
     Views: { [_ in never]: never }
     Functions: {
+      buscar_funil: {
+        Args: {
+          p_corretor?: string
+          p_ramo?: string
+          p_tipo?: string
+          p_incluir_renovacoes?: boolean
+          p_concluidas_desde?: string
+          p_cliente?: string
+        }
+        Returns: {
+          id: string
+          origem: string
+          tipo: string
+          etapa: string
+          cliente_id: string
+          cliente_nome: string
+          cliente_status: string
+          corretores: { id: string; nome: string }[]
+          ramo: string | null
+          ramo_id: string | null
+          titulo: string | null
+          valor: number | null
+          probabilidade: number | null
+          data_prevista: string | null
+          proximo_contato: string | null
+          motivo_perda: string | null
+          cotacoes: number
+          apolice_id: string | null
+          criado_em: string
+          concluida_em: string | null
+        }[]
+      }
+      oportunidades_carteira: {
+        Args: { p_corretor?: string }
+        Returns: {
+          regra_id: string
+          regra: string
+          cliente_id: string
+          cliente_nome: string
+          cliente_tipo: string
+          ramo_sugerido_id: string
+          ramo_sugerido: string
+          corretor_id: string | null
+          corretor: string | null
+          ramos_atuais: string | null
+        }[]
+      }
+      indicadores_comercial: {
+        Args: { p_inicio: string; p_fim: string; p_corretor?: string }
+        Returns: {
+          total: number
+          abertas: number
+          ganhas: number
+          perdidas: number
+          valor_aberto: number
+          valor_ponderado: number
+          valor_ganho: number
+          conversao: number | null
+          dias_fechamento: number | null
+          por_etapa: { etapa: string; qtd: number }[]
+          por_corretor: { nome: string; total: number; ganhas: number; perdidas: number; conversao: number | null }[]
+          por_ramo: { nome: string; total: number; ganhas: number; perdidas: number; conversao: number | null }[]
+          motivos: { motivo: string; qtd: number }[]
+          cotacoes_vencendo: number
+        }
+      }
+      ganhar_oportunidade: { Args: { p_oportunidade: string; p_apolice?: string }; Returns: undefined }
+      rotina_comercial: { Args: { p_hoje?: string }; Returns: Json }
       buscar_parcelas: {
         Args: {
           p_status?: string
@@ -1976,4 +2263,6 @@ export type Notificacao = Tabelas['notificacoes']['Row']
 export type Parcela = Tabelas['parcelas']['Row']
 export type Comissao = Tabelas['comissoes']['Row']
 export type ModeloImportacao = Tabelas['modelos_importacao']['Row']
+export type Oportunidade = Tabelas['oportunidades']['Row']
+export type Cotacao = Tabelas['cotacoes']['Row']
 export type PreferenciasNotificacao = Tabelas['preferencias_notificacao']['Row']

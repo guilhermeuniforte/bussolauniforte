@@ -75,7 +75,7 @@ export const STATUS_AVERBACAO = {
   cancelada: 'Cancelada',
 } as const
 
-const chaves = <T extends Record<string, unknown>>(o: T) =>
+export const chaves = <T extends Record<string, unknown>>(o: T) =>
   Object.keys(o) as [keyof T & string, ...(keyof T & string)[]]
 
 // ------------------------------------------------------------------------------------
@@ -93,8 +93,8 @@ const data = (obrigatoria: boolean, msg = 'Data inválida (dd/mm/aaaa).') =>
       },
     ),
   )
-const dataObrigatoria = data(true) as z.ZodType<string>
-const dataOpcional = data(false) as z.ZodType<string | null>
+export const dataObrigatoria = data(true) as z.ZodType<string>
+export const dataOpcional = data(false) as z.ZodType<string | null>
 
 export const moeda = (msg = 'Valor inválido.') =>
   z.preprocess(
@@ -119,7 +119,7 @@ const moedaComSinal = z.preprocess(
   z.number({ error: 'Valor inválido.' }),
 )
 
-const moedaOpcional = z.preprocess(
+export const moedaOpcional = z.preprocess(
   (v) => {
     const t = vazioParaNull(v)
     return typeof t === 'string' ? (moedaParaNumero(t) ?? Number.NaN) : t
@@ -138,7 +138,7 @@ export const percentual = z.preprocess(
     .max(100, 'Máximo 100%.')
     .nullable(),
 )
-const uuidOpcional = z.preprocess(vazioParaNull, z.uuid().nullable())
+export const uuidOpcional = z.preprocess(vazioParaNull, z.uuid().nullable())
 
 // ------------------------------------------------------------------------------------
 // Apólice

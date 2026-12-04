@@ -37,6 +37,7 @@ export const registroSchema = z.object({
   hash: z.string().regex(/^[0-9a-f]{64}$/),
   novaVersao: z.boolean(),
   apoliceId: z.uuid().nullable().optional(),
+  cotacaoId: z.uuid().nullable().optional(),
 })
 export type DadosRegistro = z.input<typeof registroSchema>
 

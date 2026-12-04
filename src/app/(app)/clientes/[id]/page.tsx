@@ -9,6 +9,8 @@ import { Button } from '@/components/ui/button'
 import { CabecalhoPagina } from '@/components/padroes/cabecalho-pagina'
 import { CarregandoLista } from '@/components/padroes/estados'
 import { AbasFicha } from '@/features/clientes/componentes/abas-ficha'
+import { ComercialCliente } from '@/features/comercial/componentes/comercial-cliente'
+import { buscarFunil } from '@/features/comercial/dados'
 import { AvisoSalvo } from '@/features/clientes/componentes/aviso-salvo'
 import { BensCliente } from '@/features/clientes/componentes/bens-cliente'
 import { ContatosCliente } from '@/features/clientes/componentes/contatos-cliente'
@@ -50,6 +52,7 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
     apolices,
     parcelasFin,
     comissoesFin,
+    funil,
   ] = await Promise.all([
     supabase
       .from('contatos_cliente')
@@ -83,6 +86,7 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
     buscarApolices(supabase, { cliente: id, limite: 200 }),
     supabase.rpc('buscar_parcelas', { p_cliente: id, p_limite: 500 }),
     supabase.rpc('buscar_comissoes', { p_cliente: id, p_limite: 500 }),
+    buscarFunil(supabase, { cliente: id, concluidasDesde: '2000-01-01' }),
     // LGPD: abrir a ficha fica registrado na auditoria.
     supabase.rpc('registrar_acesso', {
       acao: 'visualizacao_sensivel',
@@ -168,6 +172,13 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
             rotulo: 'Apólices',
             contador: apolices.total,
             conteudo: <ApolicesCliente clienteId={id} apolices={apolices.linhas} />,
+          },
+          {
+            valor: 'comercial',
+            rotulo: 'Comercial',
+            contador:
+              funil.filter((l) => !['ganha', 'perdida'].includes(l.etapa)).length || undefined,
+            conteudo: <ComercialCliente clienteId={id} linhas={funil} />,
           },
           { valor: 'credito', rotulo: 'Crédito e consórcio', emBreveModulo: 20 },
           {

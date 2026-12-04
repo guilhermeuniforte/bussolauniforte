@@ -94,6 +94,10 @@ export async function registrarEnvio(
     await supabase.from('documentos').update({ apolice_id: d.apoliceId }).eq('id', d.documentoId)
     revalidatePath(`/apolices/${d.apoliceId}`)
   }
+  if (d.cotacaoId && !d.novaVersao) {
+    await supabase.from('documentos').update({ cotacao_id: d.cotacaoId }).eq('id', d.documentoId)
+    revalidatePath('/comercial', 'layout')
+  }
   atualizar(d.clienteId)
   return { ok: true, versao: data }
 }
