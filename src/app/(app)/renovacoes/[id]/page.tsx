@@ -5,6 +5,9 @@ import { z } from 'zod'
 import { CabecalhoPagina } from '@/components/padroes/cabecalho-pagina'
 import { CarregandoLista } from '@/components/padroes/estados'
 import { contextoClientes, listarCorretores } from '@/features/clientes/dados'
+import { Cotacoes } from '@/features/comercial/componentes/cotacoes'
+import { listarCotacoes, opcoesComercial } from '@/features/comercial/dados'
+import { listarTipos } from '@/features/documentos/dados'
 import { FichaRenovacao } from '@/features/renovacoes/componentes/ficha-renovacao'
 
 export const metadata: Metadata = { title: 'Renovação' }
@@ -22,7 +25,7 @@ async function Conteudo({ params }: Props) {
   const { id } = await params
   if (!z.uuid().safeParse(id).success) notFound()
   const { supabase } = await contextoClientes()
-  const [{ data: r }, corretores] = await Promise.all([
+  const [{ data: r }, corretores, cotacoes, opcoes, tipos] = await Promise.all([
     supabase
       .from('renovacoes')
       .select(
@@ -31,6 +34,9 @@ async function Conteudo({ params }: Props) {
       .eq('id', id)
       .maybeSingle(),
     listarCorretores(supabase),
+    listarCotacoes(supabase, { renovacao: id }),
+    opcoesComercial(supabase),
+    listarTipos(supabase),
   ])
   if (!r || !r.apolices) notFound()
   const a = r.apolices
@@ -44,34 +50,44 @@ async function Conteudo({ params }: Props) {
     if (data) nova = { id: data.id, numero: data.numero_apolice ?? data.numero_proposta }
   }
   return (
-    <FichaRenovacao
-      corretores={corretores}
-      r={{
-        id: r.id,
-        etapa: r.etapa,
-        motivo_perda: r.motivo_perda,
-        observacoes: r.observacoes,
-        data_vencimento: r.data_vencimento,
-        dias: diasAte(r.data_vencimento),
-        concluida_em: r.concluida_em,
-        criada_pela_rotina: r.criada_pela_rotina,
-        apolice: {
-          id: a.id,
-          numero: a.numero_apolice ?? a.numero_proposta,
-          seguradora: a.seguradoras?.nome ?? '',
-          ramo: a.ramos?.nome ?? '',
-          premio_total: a.premio_total,
-          comissao_total: a.comissao_total,
-          cliente_id: a.cliente_id,
-          cliente_nome: a.clientes?.nome ?? '',
-        },
-        nova_apolice: nova,
-        responsaveis: r.renovacao_responsaveis
-          .map((x) => x.perfis)
-          .filter((p): p is { id: string; nome: string } => !!p)
-          .sort((x, y) => x.nome.localeCompare(y.nome)),
-      }}
-    />
+    <div className="space-y-6">
+      <FichaRenovacao
+        corretores={corretores}
+        r={{
+          id: r.id,
+          etapa: r.etapa,
+          motivo_perda: r.motivo_perda,
+          observacoes: r.observacoes,
+          data_vencimento: r.data_vencimento,
+          dias: diasAte(r.data_vencimento),
+          concluida_em: r.concluida_em,
+          criada_pela_rotina: r.criada_pela_rotina,
+          apolice: {
+            id: a.id,
+            numero: a.numero_apolice ?? a.numero_proposta,
+            seguradora: a.seguradoras?.nome ?? '',
+            ramo: a.ramos?.nome ?? '',
+            premio_total: a.premio_total,
+            comissao_total: a.comissao_total,
+            cliente_id: a.cliente_id,
+            cliente_nome: a.clientes?.nome ?? '',
+          },
+          nova_apolice: nova,
+          responsaveis: r.renovacao_responsaveis
+            .map((x) => x.perfis)
+            .filter((p): p is { id: string; nome: string } => !!p)
+            .sort((x, y) => x.nome.localeCompare(y.nome)),
+        }}
+      />
+      <Cotacoes
+        cotacoes={cotacoes}
+        alvo={{ renovacao: id }}
+        clienteId={a.cliente_id}
+        seguradoras={opcoes.seguradoras}
+        produtos={opcoes.produtos}
+        tiposDocumento={tipos}
+      />
+    </div>
   )
 }
 

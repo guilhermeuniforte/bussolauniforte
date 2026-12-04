@@ -11,7 +11,7 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
 | 0      | Fundação do projeto                   | ✅     | Aprovado em 02/12/2026 |
 | 1      | Banco, login e permissões             | ✅     | Aprovado em 02/12/2026 |
 | 2      | Layout, navegação e identidade visual | ✅     | Aprovado em 02/12/2026 |
-| 3      | Cadastros base                        | 🔍     | Em homologação         |
+| 3      | Cadastros base                        | ✅     | Aprovado em 02/12/2026 |
 
 ## Fase 2 — Versão enxuta em uso real
 
@@ -28,7 +28,7 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
 
 | Módulo | Nome                                                   | Status | Observações                                        |
 | ------ | ------------------------------------------------------ | ------ | -------------------------------------------------- |
-| 9      | Comercial: cotações, oportunidades e funil             | ⏳     |                                                    |
+| 9      | Comercial: cotações, oportunidades e funil             | 🔍     | Em homologação                                     |
 | 20     | Linha financeira: consórcios, crédito e financiamentos | ⏳     |                                                    |
 | 10     | Tarefas, agenda e reuniões                             | ⏳     | Agenda pessoal privada (D05, D12)                  |
 | 11     | Sinistros                                              | ⏳     |                                                    |
@@ -41,8 +41,8 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
 | Módulo | Nome                                | Status | Observações                  |
 | ------ | ----------------------------------- | ------ | ---------------------------- |
 | 15     | Assistente (Jarvis)                 | ⏳     | Só comandos no modo gratuito |
-| 18     | Marketing e redes sociais           | ⏳     |                              |
-| 19     | Estúdio de conteúdo                 | ⏳     |                              |
+| 18     | Marketing e redes sociais           | ⛔     | Removido do plano (D83)      |
+| 19     | Estúdio de conteúdo                 | ⛔     | Removido do plano (D83)      |
 | 17     | Segurança, testes finais e produção | ⏳     | Repetir a cada 6 meses       |
 
 ## Histórico
@@ -127,3 +127,9 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
 - **04/12/2026 — Módulo 8 aprovado:** migrations `financeiro` e `financeiro_salvar_apolice` aplicadas na
   produção (versões alinhadas); rotina do financeiro agendada às 07:05. Antes de substituir a planilha:
   conferir com extrato e Mapa reais e ligar a máquina de backup local.
+- **04/12/2026 — Módulo 9:** funil comercial (quadro com arrastar e lista; filtros por corretor, ramo e
+  tipo; renovações do Módulo 7 aparecem no funil), oportunidades com prospect, cotações por seguradora
+  (PDF anexado, escolhida, comparativo para o cliente sem comissão), ganhar → apólice pré-preenchida,
+  venda cruzada por regras editáveis, follow-up com avisos (rotina 07:10), indicadores (conversão por
+  etapa, por corretor e ramo, motivos de perda) e aba "Comercial" na ficha do cliente. Cotações também
+  na ficha da renovação. Migration `comercial` só na homologação.

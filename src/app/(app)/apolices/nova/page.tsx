@@ -8,7 +8,7 @@ import {
   FormularioApolice,
   type ValoresIniciaisApolice,
 } from '@/features/apolices/componentes/formulario-apolice'
-import { idUniforte, valoresDaRenovacao } from '@/features/apolices/carregar'
+import { idUniforte, valoresDaOportunidade, valoresDaRenovacao } from '@/features/apolices/carregar'
 import { carregarOpcoes } from '@/features/apolices/dados'
 import { contextoClientes } from '@/features/clientes/dados'
 
@@ -21,12 +21,14 @@ async function Conteudo({ searchParams }: { searchParams: Params }) {
   const p = await searchParams
   const { supabase, perfil } = await contextoClientes()
   const renovar = uuid(p.renovar)
+  const oportunidade = uuid(p.oportunidade)
   const clienteId = uuid(p.cliente)
   const [opcoes, uniforte] = await Promise.all([carregarOpcoes(supabase), idUniforte(supabase)])
 
   let inicial: ValoresIniciaisApolice = {}
   let responsavel: string | null = null
   if (renovar) inicial = (await valoresDaRenovacao(supabase, renovar)) ?? {}
+  else if (oportunidade) inicial = (await valoresDaOportunidade(supabase, oportunidade)) ?? {}
   else if (clienteId) {
     const { data } = await supabase
       .from('clientes')
@@ -44,6 +46,12 @@ async function Conteudo({ searchParams }: { searchParams: Params }) {
         <Alert tom="info">
           Renovação: os dados da apólice anterior já vêm preenchidos. Confira a seguradora, informe
           os valores novos e salve.
+        </Alert>
+      )}
+      {oportunidade && inicial.oportunidade_id && (
+        <Alert tom="info">
+          Oportunidade ganha: cliente, ramo e a cotação escolhida já vêm preenchidos. Ao salvar, a
+          oportunidade fica ligada a esta apólice.
         </Alert>
       )}
       <FormularioApolice

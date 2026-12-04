@@ -62,10 +62,12 @@ export function EnvioDocumentos({
   clienteId,
   tipos,
   apoliceId,
+  cotacaoId,
 }: {
   clienteId: string
   tipos: OpcaoTipo[]
   apoliceId?: string
+  cotacaoId?: string
 }) {
   const router = useRouter()
   const entrada = useRef<HTMLInputElement>(null)
@@ -162,6 +164,7 @@ export function EnvioDocumentos({
         hash: item.hash,
         novaVersao: false,
         apoliceId: apoliceId ?? null,
+        cotacaoId: cotacaoId ?? null,
       })
       if (r.erro) mudar(item.chave, { estado: 'erro', erro: r.erro })
       else {
