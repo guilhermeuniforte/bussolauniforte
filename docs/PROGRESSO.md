@@ -20,7 +20,7 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
 | 4      | Clientes                                  | ✅     | Aprovado em 03/12/2026                                       |
 | 5      | Central de documentos                     | ✅     | Aprovado em 03/12/2026                                       |
 | 6      | Apólices e endossos                       | ✅     | Aprovado em 03/12/2026                                       |
-| 7      | Renovações e alertas                      | 🔨     | Em homologação                                               |
+| 7      | Renovações e alertas                      | ✅     | Aprovado em 04/12/2026                                       |
 | 8      | Financeiro: parcelas, faturas e comissões | ⏳     | **Portão: uso real.** Ativar a máquina de backup local antes |
 | 16     | Migração de dados                         | ⛔     | Desativado: o sistema começa vazio (D03)                     |
 
@@ -113,3 +113,6 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
   central de notificações, "Minhas notificações" (liga/desliga, tipos, silêncio, teste, aparelhos) e
   Web Push pela função de borda `enviar-push`. 24 testes pgTAP, 103 de unidade e 54 de tela.
   Migration `renovacoes_notificacoes` e função `enviar-push` só na homologação.
+- **04/12/2026 — Módulo 7 aprovado:** migration `renovacoes_notificacoes` aplicada na produção (versão
+  alinhada), função de borda `enviar-push` publicada, `url_funcoes` configurado no Vault e chaves VAPID
+  criadas; agendamentos do pg_cron ativos (07:00 rotina, 15 em 15 min envio).
