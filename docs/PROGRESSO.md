@@ -26,15 +26,15 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
 
 ## Fase 3 — Comercial, operação e integrações
 
-| Módulo | Nome                                                   | Status | Observações                                   |
-| ------ | ------------------------------------------------------ | ------ | --------------------------------------------- |
-| 9      | Comercial: cotações, oportunidades e funil             | ✅     | Aprovado em 04/12/2026                        |
-| 20     | Linha financeira: consórcios, crédito e financiamentos | ✅     | Aprovado em 04/12/2026                        |
-| 10     | Tarefas, agenda e reuniões                             | ✅     | Aprovado em 06/12/2026                        |
-| 11     | Sinistros                                              | ✅     | Aprovado em 06/12/2026                        |
-| 12     | Dashboard, metas e relatórios                          | ✅     | Aprovado em 07/12/2026; inclui Modo TV        |
-| 13     | Integração com o Outlook                               | 🔨     | Em homologação (PR); calendário, sem IA (D13) |
-| 14     | WhatsApp                                               | ⛔     | Fora do escopo inicial                        |
+| Módulo | Nome                                                   | Status | Observações                                      |
+| ------ | ------------------------------------------------------ | ------ | ------------------------------------------------ |
+| 9      | Comercial: cotações, oportunidades e funil             | ✅     | Aprovado em 04/12/2026                           |
+| 20     | Linha financeira: consórcios, crédito e financiamentos | ✅     | Aprovado em 04/12/2026                           |
+| 10     | Tarefas, agenda e reuniões                             | ✅     | Aprovado em 06/12/2026                           |
+| 11     | Sinistros                                              | ✅     | Aprovado em 06/12/2026                           |
+| 12     | Dashboard, metas e relatórios                          | ✅     | Aprovado em 07/12/2026; inclui Modo TV           |
+| 13     | Integração com o Outlook                               | ✅     | Aprovado em 07/12/2026; calendário, sem IA (D13) |
+| 14     | WhatsApp                                               | ⛔     | Fora do escopo inicial                           |
 
 ## Fase 4 — Inteligência e conteúdo
 
