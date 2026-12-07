@@ -2306,6 +2306,111 @@ export type Database = {
             referencedColumns: ['id']
           },]
       }
+      metas: {
+        Row: {
+          id: string
+          usuario_id: string | null
+          titulo: string | null
+          indicador: string
+          inicio: string
+          fim: string
+          valor_alvo: number
+          observacoes: string | null
+          ativa: boolean
+          criado_por: string | null
+          criado_em: string
+          atualizado_em: string
+        }
+        Insert: {
+          id?: string
+          usuario_id?: string | null
+          titulo?: string | null
+          indicador: string
+          inicio: string
+          fim: string
+          valor_alvo: number
+          observacoes?: string | null
+          ativa?: boolean
+          criado_por?: string | null
+          criado_em?: string
+          atualizado_em?: string
+        }
+        Update: {
+          id?: string
+          usuario_id?: string | null
+          titulo?: string | null
+          indicador?: string
+          inicio?: string
+          fim?: string
+          valor_alvo?: number
+          observacoes?: string | null
+          ativa?: boolean
+          criado_por?: string | null
+          criado_em?: string
+          atualizado_em?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'metas_usuario_id_fkey'
+            columns: ['usuario_id']
+            isOneToOne: false
+            referencedRelation: 'perfis'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'metas_criado_por_fkey'
+            columns: ['criado_por']
+            isOneToOne: false
+            referencedRelation: 'perfis'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      meta_lancamentos: {
+        Row: {
+          id: string
+          meta_id: string
+          data: string
+          valor: number
+          descricao: string | null
+          usuario_id: string | null
+          criado_em: string
+        }
+        Insert: {
+          id?: string
+          meta_id: string
+          data?: string
+          valor: number
+          descricao?: string | null
+          usuario_id?: string | null
+          criado_em?: string
+        }
+        Update: {
+          id?: string
+          meta_id?: string
+          data?: string
+          valor?: number
+          descricao?: string | null
+          usuario_id?: string | null
+          criado_em?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'meta_lancamentos_meta_id_fkey'
+            columns: ['meta_id']
+            isOneToOne: false
+            referencedRelation: 'metas'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'meta_lancamentos_usuario_id_fkey'
+            columns: ['usuario_id']
+            isOneToOne: false
+            referencedRelation: 'perfis'
+            referencedColumns: ['id']
+          },
+        ]
+      }
       sinistro_andamentos: {
         Row: {
           id: string
@@ -2702,6 +2807,43 @@ export type Database = {
     }
     Views: { [_ in never]: never }
     Functions: {
+      metas_com_progresso: {
+        Args: { p_situacao?: string; p_usuario?: string }
+        Returns: {
+          id: string
+          usuario_id: string | null
+          usuario: string
+          titulo: string | null
+          indicador: string
+          inicio: string
+          fim: string
+          valor_alvo: number
+          realizado: number
+          percentual: number
+          esperado_hoje: number
+          observacoes: string | null
+          ativa: boolean
+          criado_por: string | null
+          criado_por_nome: string | null
+          criado_em: string
+        }[]
+      }
+      valor_indicador: {
+        Args: { p_indicador: string; p_usuario?: string; p_inicio: string; p_fim: string }
+        Returns: number
+      }
+      rotina_metas: { Args: never; Returns: Json }
+      painel_inicio: { Args: never; Returns: Json }
+      relatorio: {
+        Args: { p_base: string; p_inicio: string; p_fim: string; p_agrupar?: string; p_corretor?: string }
+        Returns: {
+          chave: string
+          rotulo: string
+          quantidade: number
+          valor_a: number
+          valor_b: number
+        }[]
+      }
       buscar_funil: {
         Args: {
           p_corretor?: string
@@ -3286,6 +3428,7 @@ export type ModeloImportacao = Tabelas['modelos_importacao']['Row']
 export type Oportunidade = Tabelas['oportunidades']['Row']
 export type Cotacao = Tabelas['cotacoes']['Row']
 export type Sinistro = Tabelas['sinistros']['Row']
+export type Meta = Tabelas['metas']['Row']
 export type Tarefa = Tabelas['tarefas']['Row']
 export type Compromisso = Tabelas['compromissos']['Row']
 export type OperacaoFinanceira = Tabelas['operacoes_financeiras']['Row']

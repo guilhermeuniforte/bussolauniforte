@@ -1,17 +1,13 @@
 import { Suspense } from 'react'
 import Link from 'next/link'
-import { ArrowUpRight, CalendarCheck, RefreshCw, Users, Wallet } from 'lucide-react'
+import { ArrowUpRight, Users } from 'lucide-react'
+import { CarregandoLista } from '@/components/padroes/estados'
 import { Alert } from '@/components/ui/alert'
 import { obterUsuarioAtual } from '@/features/auth/sessao'
 import { PendenciasDocumentos } from '@/features/documentos/componentes/pendencias-documentos'
+import { MeuDia } from '@/features/painel/componentes/meu-dia'
 
 type Parametros = Promise<{ aviso?: string }>
-
-const PROXIMOS = [
-  { titulo: 'Renovações', texto: 'O que vence e alertas no celular', modulo: 7, icone: RefreshCw },
-  { titulo: 'Financeiro', texto: 'Parcelas e comissões', modulo: 8, icone: Wallet },
-  { titulo: 'Meu dia', texto: 'Tarefas e agenda', modulo: 10, icone: CalendarCheck },
-]
 
 function saudacao() {
   const hora = Number(
@@ -45,50 +41,33 @@ async function Inicio({ searchParams }: { searchParams: Parametros }) {
           {saudacao()}, {primeiroNome}!
         </h1>
         <p className="mt-2 max-w-xl text-sm text-white/85">
-          Aqui vai aparecer o resumo do seu dia: renovações, parcelas em atraso e tarefas. A Bússola
-          está sendo construída módulo a módulo.
+          Seu resumo do dia: agenda, tarefas, renovações chegando e como estão as suas metas.
         </p>
       </section>
+
+      <Suspense fallback={<CarregandoLista linhas={4} />}>
+        <MeuDia />
+      </Suspense>
 
       <Suspense fallback={null}>
         <PendenciasDocumentos />
       </Suspense>
 
-      <section>
-        <h2 className="text-estrutura mb-3 text-lg font-semibold">Próximas telas</h2>
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {PROXIMOS.map(({ titulo, texto, modulo, icone: Icone }) => (
-            <div
-              key={titulo}
-              className="rounded-cartao border-border bg-card flex items-start gap-4 border p-5"
-            >
-              <span className="bg-background text-estrutura flex size-11 shrink-0 items-center justify-center rounded-full">
-                <Icone className="size-5" aria-hidden />
-              </span>
-              <div className="min-w-0">
-                <p className="text-foreground font-medium">{titulo}</p>
-                <p className="text-muted-foreground text-sm">{texto}</p>
-                <p className="text-muted-foreground mt-2 text-xs">Chega no Módulo {modulo}</p>
-              </div>
-            </div>
-          ))}
-          {perfil.papel === 'admin' && (
-            <Link
-              href="/admin/usuarios"
-              className="group rounded-cartao border-border bg-card hover:bg-muted flex items-start gap-4 border p-5 transition-colors"
-            >
-              <span className="bg-menu-ativo text-menu-ativo-texto flex size-11 shrink-0 items-center justify-center rounded-full">
-                <Users className="size-5" aria-hidden />
-              </span>
-              <div className="min-w-0 flex-1">
-                <p className="text-foreground font-medium">Usuários</p>
-                <p className="text-muted-foreground text-sm">Convide e gerencie a equipe</p>
-              </div>
-              <ArrowUpRight className="text-muted-foreground size-5 transition-transform group-hover:-translate-y-0.5" />
-            </Link>
-          )}
-        </div>
-      </section>
+      {perfil.papel === 'admin' && (
+        <Link
+          href="/admin/usuarios"
+          className="group rounded-cartao border-border bg-card hover:bg-muted flex max-w-md items-start gap-4 border p-5 transition-colors"
+        >
+          <span className="bg-menu-ativo text-menu-ativo-texto flex size-11 shrink-0 items-center justify-center rounded-full">
+            <Users className="size-5" aria-hidden />
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="text-foreground font-medium">Usuários</p>
+            <p className="text-muted-foreground text-sm">Convide e gerencie a equipe</p>
+          </div>
+          <ArrowUpRight className="text-muted-foreground size-5 transition-transform group-hover:-translate-y-0.5" />
+        </Link>
+      )}
     </div>
   )
 }

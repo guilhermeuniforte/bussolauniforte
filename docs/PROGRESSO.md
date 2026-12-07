@@ -32,7 +32,7 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
 | 20     | Linha financeira: consórcios, crédito e financiamentos | ✅     | Aprovado em 04/12/2026                             |
 | 10     | Tarefas, agenda e reuniões                             | ✅     | Aprovado em 06/12/2026                             |
 | 11     | Sinistros                                              | ✅     | Aprovado em 06/12/2026                             |
-| 12     | Dashboard, metas e relatórios                          | ⏳     | Inclui Modo TV                                     |
+| 12     | Dashboard, metas e relatórios                          | 🔨     | Em homologação (PR); inclui Modo TV                |
 | 13     | Integração com o Outlook                               | ⏳     | Depende da TI da Uniforte; sem IA por padrão (D13) |
 | 14     | WhatsApp                                               | ⛔     | Fora do escopo inicial                             |
 
@@ -159,3 +159,8 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
   apólice, registro de acesso (LGPD). Migration `sinistros` só na homologação.
 - **06/12/2026 — Módulo 11 aprovado:** migration `sinistros` aplicada na produção (versão alinhada);
   rotina de sinistros parados (06:10) agendada.
+- **07/12/2026 — Módulo 12:** metas para qualquer pessoa ou para a equipe (quem definiu fica
+  registrado e o dono é avisado), realizado calculado a partir do sistema ou lançado à mão, ritmo e
+  projeção, aviso de meta atingida (06:10); Início com o resumo do dia; Relatórios de produção,
+  carteira e comissões com download em planilha; Modo TV em `/tv`. Migrations `metas` e
+  `painel_relatorios` só na homologação.
