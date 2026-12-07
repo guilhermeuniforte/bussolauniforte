@@ -2890,6 +2890,98 @@ export type Database = {
         }
         Relationships: []
       }
+      importacoes: {
+        Row: {
+          id: string
+          usuario_id: string | null
+          arquivo: string
+          situacao: string
+          opcoes: Json
+          totais: Json
+          relatorio: Json
+          erro: string | null
+          criado_em: string
+          concluida_em: string | null
+          desfeita_em: string | null
+          desfeita_por: string | null
+        }
+        Insert: {
+          id?: string
+          usuario_id?: string | null
+          arquivo: string
+          situacao?: string
+          opcoes?: Json
+          totais?: Json
+          relatorio?: Json
+          erro?: string | null
+          criado_em?: string
+          concluida_em?: string | null
+          desfeita_em?: string | null
+          desfeita_por?: string | null
+        }
+        Update: {
+          id?: string
+          usuario_id?: string | null
+          arquivo?: string
+          situacao?: string
+          opcoes?: Json
+          totais?: Json
+          relatorio?: Json
+          erro?: string | null
+          criado_em?: string
+          concluida_em?: string | null
+          desfeita_em?: string | null
+          desfeita_por?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'importacoes_usuario_id_fkey'
+            columns: ['usuario_id']
+            isOneToOne: false
+            referencedRelation: 'perfis'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      importacao_registros: {
+        Row: { importacao_id: string; tabela: string; registro_id: string }
+        Insert: { importacao_id: string; tabela: string; registro_id: string }
+        Update: { importacao_id?: string; tabela?: string; registro_id?: string }
+        Relationships: []
+      }
+      importacao_de_para: {
+        Row: {
+          id: string
+          tipo: string
+          origem: string
+          acao: string
+          destino_id: string | null
+          criado_por: string | null
+          criado_em: string
+          atualizado_em: string
+        }
+        Insert: {
+          id?: string
+          tipo: string
+          origem: string
+          acao: string
+          destino_id?: string | null
+          criado_por?: string | null
+          criado_em?: string
+          atualizado_em?: string
+        }
+        Update: {
+          id?: string
+          tipo?: string
+          origem?: string
+          acao?: string
+          destino_id?: string | null
+          criado_por?: string | null
+          criado_em?: string
+          atualizado_em?: string
+        }
+        Relationships: []
+      }
       importacoes_comissao: {
         Row: {
           id: string
@@ -3104,6 +3196,8 @@ export type Database = {
       email_registrar: { Args: { p_usuario: string; p: Json }; Returns: string | null }
       email_ja_processado: { Args: { p_usuario: string; p_ids: string[] }; Returns: string[] }
       email_desfazer: { Args: { p_id: string }; Returns: string }
+      importar_itens: { Args: { p_importacao: string; p_itens: Json; p_opcoes?: Json }; Returns: Json }
+      desfazer_importacao_planilha: { Args: { p_id: string }; Returns: Json }
       rotina_relatorio_emails: { Args: never; Returns: Json }
       jarvis_usar_atalho: { Args: { p_id: string }; Returns: undefined }
       jarvis_registrar_nao_entendida: { Args: { p_frase: string; p_normalizada: string }; Returns: undefined }

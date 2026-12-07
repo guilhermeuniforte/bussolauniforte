@@ -5,6 +5,7 @@ import {
   ArrowUpRight,
   CalendarSync,
   Download,
+  FileSpreadsheet,
   Palette,
   ShieldAlert,
   UserRound,
@@ -67,6 +68,12 @@ async function Conteudo() {
           titulo="Integrações"
           texto="Conecte o seu calendário do Outlook"
           icone={CalendarSync}
+        />
+        <Atalho
+          href="/configuracoes/importacao"
+          titulo="Importar planilha"
+          texto="Apólices que já existem no sistema da Uniforte"
+          icone={FileSpreadsheet}
         />
         <Atalho
           href="/sinistros/configuracao"
