@@ -82,6 +82,16 @@ export function FormularioSeguradora({ seguradora }: { seguradora?: Seguradora }
             defaultValue={seguradora?.portal_corretor ?? ''}
             erro={e.campos?.portal_corretor}
           />
+          <Campo
+            nome="dominios_email"
+            rotulo="Domínios de e-mail (leitura do Outlook)"
+            placeholder="ex.: portoseguro.com.br, emissao.portoseguro.com.br"
+            defaultValue={(seguradora?.dominios_email ?? []).join(', ')}
+            erro={e.campos?.dominios_email}
+          />
+          <p className="text-muted-foreground -mt-2 text-xs">
+            O domínio do site e dos e-mails dos contatos já valem; use aqui só os extras.
+          </p>
           <CampoObservacoes valor={seguradora?.observacoes} />
           <CampoAtivo nome="ativa" rotulo="Ativa" marcado={seguradora?.ativa ?? true} />
         </>

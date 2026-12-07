@@ -7,12 +7,14 @@ import {
   type CompromissoSinc,
   type EventoGraph,
 } from './conversao'
-import { ErroMicrosoft, graph, renovarToken } from './microsoft'
+import { processarEmails, type ResultadoEmails } from './emails/processar'
+import { ErroMicrosoft, graph, podeLerEmails, renovarToken } from './microsoft'
 
 export type ResultadoSinc = {
   enviados: number
   apagados: number
   recebidos: Record<string, number>
+  emails?: ResultadoEmails
   erro?: string
 }
 
@@ -32,12 +34,17 @@ const precisaReconectar = (e: unknown) =>
  * cancelar, excluir), depois recebe o que mudou no Outlook (delta). Usa a chave secreta: só para
  * rotinas do sistema, nunca para a IA.
  */
-export async function sincronizarUsuario(usuarioId: string): Promise<ResultadoSinc> {
+export async function sincronizarUsuario(
+  usuarioId: string,
+  prazo = Date.now() + 50_000,
+): Promise<ResultadoSinc> {
   const db = criarClienteServico()
   const resultado: ResultadoSinc = { enviados: 0, apagados: 0, recebidos: {} }
   const { data: conexao } = await db
     .from('integracoes_outlook')
-    .select('usuario_id, delta_link, janela_inicio, janela_fim, ativo')
+    .select(
+      'usuario_id, delta_link, janela_inicio, janela_fim, ativo, emails_ativo, emails_desde, emails_delta_link',
+    )
     .eq('usuario_id', usuarioId)
     .maybeSingle()
   if (!conexao?.ativo) return { ...resultado, erro: 'Outlook não conectado.' }
@@ -50,6 +57,18 @@ export async function sincronizarUsuario(usuarioId: string): Promise<ResultadoSi
       await db.rpc('outlook_trocar_token', { p_usuario: usuarioId, p_token: tokens.refresh_token })
     }
     const token = tokens.access_token
+    // Leitura de e-mails liga sozinha quando a TI concede Mail.Read (a partir de agora, sem o passado).
+    let emails = conexao.emails_ativo
+      ? { desde: conexao.emails_desde, delta: conexao.emails_delta_link }
+      : null
+    if (!conexao.emails_ativo && podeLerEmails(tokens)) {
+      const desde = new Date().toISOString()
+      await db
+        .from('integracoes_outlook')
+        .update({ emails_ativo: true, emails_desde: desde, emails_delta_link: null })
+        .eq('usuario_id', usuarioId)
+      emails = { desde, delta: null }
+    }
 
     // 1) Exclusões feitas na Bússola.
     const { data: exclusoes } = await db
@@ -161,6 +180,16 @@ export async function sincronizarUsuario(usuarioId: string): Promise<ResultadoSi
         ultimo_erro: null,
       })
       .eq('usuario_id', usuarioId)
+
+    // 4) E-mails (Módulo 13.1), no tempo que sobrar.
+    if (emails && podeLerEmails(tokens) && Date.now() < prazo) {
+      resultado.emails = await processarEmails(
+        usuarioId,
+        token,
+        { emails_desde: emails.desde, emails_delta_link: emails.delta },
+        prazo,
+      )
+    }
     return resultado
   } catch (e) {
     const mensagem = precisaReconectar(e)
@@ -177,11 +206,19 @@ export async function sincronizarUsuario(usuarioId: string): Promise<ResultadoSi
 }
 
 /** Sincroniza todos os usuários conectados (rotina das 15 em 15 minutos). */
-export async function sincronizarTodos() {
+export async function sincronizarTodos(prazo = Date.now() + 50_000) {
   const db = criarClienteServico()
-  const { data } = await db.from('integracoes_outlook').select('usuario_id').eq('ativo', true)
+  // Quem leu e-mails há mais tempo vai primeiro (todos têm vez quando a rodada não dá para todos).
+  const { data } = await db
+    .from('integracoes_outlook')
+    .select('usuario_id')
+    .eq('ativo', true)
+    .order('emails_ultima_leitura', { ascending: true, nullsFirst: true })
   const resultados: Record<string, ResultadoSinc> = {}
-  for (const c of data ?? []) resultados[c.usuario_id] = await sincronizarUsuario(c.usuario_id)
+  for (const c of data ?? []) {
+    if (Date.now() >= prazo) break
+    resultados[c.usuario_id] = await sincronizarUsuario(c.usuario_id, prazo)
+  }
   return resultados
 }
 
@@ -193,5 +230,6 @@ export async function sincronizarSeConectado(usuarioId: string) {
     .select('ativo')
     .eq('usuario_id', usuarioId)
     .maybeSingle()
-  if (data?.ativo) await sincronizarUsuario(usuarioId)
+  // Prazo curto: aqui importa levar o compromisso ao Outlook; os e-mails seguem na rodada de 15 min.
+  if (data?.ativo) await sincronizarUsuario(usuarioId, Date.now() + 5_000)
 }

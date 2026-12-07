@@ -4,6 +4,7 @@ import {
   COOKIE_OUTLOOK,
   ErroMicrosoft,
   graph,
+  podeLerEmails,
   trocarCodigo,
 } from '@/integrations/email/outlook/microsoft'
 import { sincronizarUsuario } from '@/integrations/email/outlook/sincronizar'
@@ -65,6 +66,15 @@ export async function GET(request: Request) {
       console.error('[outlook] falha ao salvar conexão', error.code, error.message)
       return voltar('erro', `banco ${error.code ?? ''}`.trim())
     }
+    // Leitura de e-mails (Módulo 13.1): começa agora, sem ler o passado.
+    await criarClienteServico()
+      .from('integracoes_outlook')
+      .update(
+        podeLerEmails(tokens)
+          ? { emails_ativo: true, emails_desde: new Date().toISOString(), emails_delta_link: null }
+          : { emails_ativo: false },
+      )
+      .eq('usuario_id', user.id)
   } catch (e) {
     console.error(
       '[outlook] falha no retorno',
