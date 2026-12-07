@@ -3,8 +3,19 @@
 import { useEffect, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { Command } from 'cmdk'
-import { Building2, Download, FileText, Loader2, Moon, Search, Sun, UserRound } from 'lucide-react'
+import {
+  Bot,
+  Building2,
+  Download,
+  FileText,
+  Loader2,
+  Moon,
+  Search,
+  Sun,
+  UserRound,
+} from 'lucide-react'
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
+import { EVENTO_ABRIR_JARVIS } from '@/features/jarvis/eventos'
 import { TODOS_ITENS } from '@/features/navegacao/itens'
 import { aplicarTema, gravarCookieTema } from '@/features/tema/tema'
 import { salvarTema } from '@/features/perfil/acoes'
@@ -105,6 +116,23 @@ export function BotaoBusca() {
               <Command.Empty className="text-muted-foreground px-3 py-8 text-center text-sm">
                 Nada encontrado.
               </Command.Empty>
+              {termo.trim().length >= 2 && (
+                <Command.Item
+                  value={`jarvis ${termo}`}
+                  forceMount
+                  onSelect={() => {
+                    setAberto(false)
+                    window.dispatchEvent(new CustomEvent(EVENTO_ABRIR_JARVIS, { detail: termo }))
+                  }}
+                  className={classeItem}
+                >
+                  <Bot aria-hidden />
+                  <span className="flex-1 truncate">
+                    Perguntar ao Jarvis: <span className="font-medium">{termo}</span>
+                  </span>
+                  <span className="text-muted-foreground text-xs">Ctrl+J</span>
+                </Command.Item>
+              )}
               {termo.trim().length >= 2 && (clientes.length > 0 || buscando) && (
                 <Command.Group
                   heading="Clientes"

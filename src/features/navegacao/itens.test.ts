@@ -17,12 +17,12 @@ describe('menu', () => {
       'Cadastros',
       'Metas',
       'Relatórios',
-      'Assistente',
+      'Jarvis',
       'Configurações',
     ])
   })
 
-  it('Início, Clientes, Apólices, Renovações, Documentos, Cadastros e Configurações estão disponíveis no Módulo 12', () => {
+  it('Início, Clientes, Apólices, Renovações, Documentos, Cadastros e Configurações estão disponíveis no Módulo 15 (todos)', () => {
     const disponiveis = TODOS_ITENS.filter((i) => !i.emBreveModulo).map((i) => i.rotulo)
     expect(disponiveis).toEqual([
       'Início',
@@ -38,6 +38,7 @@ describe('menu', () => {
       'Cadastros',
       'Metas',
       'Relatórios',
+      'Jarvis',
       'Configurações',
     ])
   })
