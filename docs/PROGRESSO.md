@@ -31,7 +31,7 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
 | 9      | Comercial: cotações, oportunidades e funil             | ✅     | Aprovado em 04/12/2026                             |
 | 20     | Linha financeira: consórcios, crédito e financiamentos | ✅     | Aprovado em 04/12/2026                             |
 | 10     | Tarefas, agenda e reuniões                             | ✅     | Aprovado em 06/12/2026                             |
-| 11     | Sinistros                                              | ⏳     |                                                    |
+| 11     | Sinistros                                              | 🔍     | Em homologação                                     |
 | 12     | Dashboard, metas e relatórios                          | ⏳     | Inclui Modo TV                                     |
 | 13     | Integração com o Outlook                               | ⏳     | Depende da TI da Uniforte; sem IA por padrão (D13) |
 | 14     | WhatsApp                                               | ⛔     | Fora do escopo inicial                             |
@@ -152,3 +152,8 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
   tarefas liberados nas preferências de notificação. Migration `tarefas_agenda` só na homologação.
 - **06/12/2026 — Módulo 10 aprovado:** migration `tarefas_agenda` aplicada na produção (versão
   alinhada); rotinas de tarefas (06:10) e lembretes da agenda (a cada 5 min) agendadas.
+- **06/12/2026 — Módulo 11:** sinistros com etapas (do aviso à indenização, negado com motivo,
+  encerrado), checklist de documentos copiado do tipo (lista padrão de 11 tipos, editável em Tipos e
+  checklist), arquivos ligados aos itens, andamentos, valores (prejuízo, franquia, indenização),
+  indicadores, aviso de sinistro parado há 7 dias (06:10), abas "Sinistros" na ficha do cliente e da
+  apólice, registro de acesso (LGPD). Migration `sinistros` só na homologação.

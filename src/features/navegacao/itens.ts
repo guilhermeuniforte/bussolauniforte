@@ -83,7 +83,12 @@ export const SECOES_MENU: SecaoMenu[] = [
         icone: CalendarCheck,
         palavras: ['tarefas', 'compromisso', 'reunião', 'ata', 'calendário'],
       },
-      { rotulo: 'Sinistros', href: '/sinistros', icone: ShieldAlert, emBreveModulo: 11 },
+      {
+        rotulo: 'Sinistros',
+        href: '/sinistros',
+        icone: ShieldAlert,
+        palavras: ['sinistro', 'indenização', 'checklist', 'regulação', 'vistoria'],
+      },
       {
         rotulo: 'Documentos',
         href: '/documentos',

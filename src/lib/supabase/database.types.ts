@@ -502,6 +502,13 @@ export type Database = {
         }
         Relationships: [
           {
+            foreignKeyName: 'documentos_sinistro_fk'
+            columns: ['sinistro_id']
+            isOneToOne: false
+            referencedRelation: 'sinistros'
+            referencedColumns: ['id']
+          },
+          {
             foreignKeyName: 'documentos_operacao_id_fkey'
             columns: ['operacao_id']
             isOneToOne: false
@@ -2050,6 +2057,296 @@ export type Database = {
             referencedColumns: ['id']
           },]
       }
+      tipos_sinistro: {
+        Row: {
+          id: string
+          nome: string
+          ramos: string[]
+          ordem: number
+          ativo: boolean
+          criado_em: string
+          atualizado_em: string
+        }
+        Insert: {
+          id?: string
+          nome: string
+          ramos?: string[]
+          ordem?: number
+          ativo?: boolean
+          criado_em?: string
+          atualizado_em?: string
+        }
+        Update: {
+          id?: string
+          nome?: string
+          ramos?: string[]
+          ordem?: number
+          ativo?: boolean
+          criado_em?: string
+          atualizado_em?: string
+        }
+        Relationships: []
+      }
+      checklist_sinistro_modelo: {
+        Row: {
+          id: string
+          tipo_sinistro_id: string
+          documento: string
+          obrigatorio: boolean
+          ordem: number
+          ativo: boolean
+          criado_em: string
+          atualizado_em: string
+        }
+        Insert: {
+          id?: string
+          tipo_sinistro_id: string
+          documento: string
+          obrigatorio?: boolean
+          ordem?: number
+          ativo?: boolean
+          criado_em?: string
+          atualizado_em?: string
+        }
+        Update: {
+          id?: string
+          tipo_sinistro_id?: string
+          documento?: string
+          obrigatorio?: boolean
+          ordem?: number
+          ativo?: boolean
+          criado_em?: string
+          atualizado_em?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'checklist_sinistro_modelo_tipo_sinistro_id_fkey'
+            columns: ['tipo_sinistro_id']
+            isOneToOne: false
+            referencedRelation: 'tipos_sinistro'
+            referencedColumns: ['id']
+          },]
+      }
+      sinistros: {
+        Row: {
+          id: string
+          apolice_id: string
+          cliente_id: string
+          item_id: string | null
+          tipo_sinistro_id: string | null
+          responsavel_id: string
+          numero_sinistro: string | null
+          etapa: string
+          data_ocorrencia: string
+          hora_ocorrencia: string | null
+          local_ocorrencia: string | null
+          descricao: string | null
+          terceiros: string | null
+          data_aviso_seguradora: string | null
+          regulador: string | null
+          oficina: string | null
+          valor_prejuizo: number | null
+          valor_franquia: number | null
+          valor_indenizado: number | null
+          data_pagamento: string | null
+          motivo_negativa: string | null
+          concluido_em: string | null
+          criado_por: string | null
+          criado_em: string
+          atualizado_em: string
+        }
+        Insert: {
+          id?: string
+          apolice_id: string
+          cliente_id?: string
+          item_id?: string | null
+          tipo_sinistro_id?: string | null
+          responsavel_id: string
+          numero_sinistro?: string | null
+          etapa?: string
+          data_ocorrencia: string
+          hora_ocorrencia?: string | null
+          local_ocorrencia?: string | null
+          descricao?: string | null
+          terceiros?: string | null
+          data_aviso_seguradora?: string | null
+          regulador?: string | null
+          oficina?: string | null
+          valor_prejuizo?: number | null
+          valor_franquia?: number | null
+          valor_indenizado?: number | null
+          data_pagamento?: string | null
+          motivo_negativa?: string | null
+          concluido_em?: string | null
+          criado_por?: string | null
+          criado_em?: string
+          atualizado_em?: string
+        }
+        Update: {
+          id?: string
+          apolice_id?: string
+          cliente_id?: string
+          item_id?: string | null
+          tipo_sinistro_id?: string | null
+          responsavel_id?: string
+          numero_sinistro?: string | null
+          etapa?: string
+          data_ocorrencia?: string
+          hora_ocorrencia?: string | null
+          local_ocorrencia?: string | null
+          descricao?: string | null
+          terceiros?: string | null
+          data_aviso_seguradora?: string | null
+          regulador?: string | null
+          oficina?: string | null
+          valor_prejuizo?: number | null
+          valor_franquia?: number | null
+          valor_indenizado?: number | null
+          data_pagamento?: string | null
+          motivo_negativa?: string | null
+          concluido_em?: string | null
+          criado_por?: string | null
+          criado_em?: string
+          atualizado_em?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'sinistros_apolice_id_fkey'
+            columns: ['apolice_id']
+            isOneToOne: false
+            referencedRelation: 'apolices'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'sinistros_cliente_id_fkey'
+            columns: ['cliente_id']
+            isOneToOne: false
+            referencedRelation: 'clientes'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'sinistros_item_id_fkey'
+            columns: ['item_id']
+            isOneToOne: false
+            referencedRelation: 'itens_apolice'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'sinistros_tipo_sinistro_id_fkey'
+            columns: ['tipo_sinistro_id']
+            isOneToOne: false
+            referencedRelation: 'tipos_sinistro'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'sinistros_responsavel_id_fkey'
+            columns: ['responsavel_id']
+            isOneToOne: false
+            referencedRelation: 'perfis'
+            referencedColumns: ['id']
+          },]
+      }
+      sinistro_checklist: {
+        Row: {
+          id: string
+          sinistro_id: string
+          documento: string
+          obrigatorio: boolean
+          status: string
+          documento_id: string | null
+          ordem: number
+          atualizado_por: string | null
+          atualizado_em: string
+          criado_em: string
+        }
+        Insert: {
+          id?: string
+          sinistro_id: string
+          documento: string
+          obrigatorio?: boolean
+          status?: string
+          documento_id?: string | null
+          ordem?: number
+          atualizado_por?: string | null
+          atualizado_em?: string
+          criado_em?: string
+        }
+        Update: {
+          id?: string
+          sinistro_id?: string
+          documento?: string
+          obrigatorio?: boolean
+          status?: string
+          documento_id?: string | null
+          ordem?: number
+          atualizado_por?: string | null
+          atualizado_em?: string
+          criado_em?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'sinistro_checklist_sinistro_id_fkey'
+            columns: ['sinistro_id']
+            isOneToOne: false
+            referencedRelation: 'sinistros'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'sinistro_checklist_documento_id_fkey'
+            columns: ['documento_id']
+            isOneToOne: false
+            referencedRelation: 'documentos'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'sinistro_checklist_atualizado_por_fkey'
+            columns: ['atualizado_por']
+            isOneToOne: false
+            referencedRelation: 'perfis'
+            referencedColumns: ['id']
+          },]
+      }
+      sinistro_andamentos: {
+        Row: {
+          id: string
+          sinistro_id: string
+          texto: string
+          etapa: string | null
+          usuario_id: string | null
+          criado_em: string
+        }
+        Insert: {
+          id?: string
+          sinistro_id: string
+          texto: string
+          etapa?: string | null
+          usuario_id?: string | null
+          criado_em?: string
+        }
+        Update: {
+          id?: string
+          sinistro_id?: string
+          texto?: string
+          etapa?: string | null
+          usuario_id?: string | null
+          criado_em?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'sinistro_andamentos_sinistro_id_fkey'
+            columns: ['sinistro_id']
+            isOneToOne: false
+            referencedRelation: 'sinistros'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'sinistro_andamentos_usuario_id_fkey'
+            columns: ['usuario_id']
+            isOneToOne: false
+            referencedRelation: 'perfis'
+            referencedColumns: ['id']
+          },]
+      }
       regras_venda_cruzada: {
         Row: {
           id: string
@@ -2595,6 +2892,53 @@ export type Database = {
       }
       rotina_tarefas: { Args: { p_hoje?: string }; Returns: Json }
       rotina_lembretes_agenda: { Args: Record<string, never>; Returns: Json }
+      buscar_sinistros: {
+        Args: {
+          p_etapa?: string
+          p_responsavel?: string
+          p_seguradora?: string
+          p_cliente?: string
+          p_apolice?: string
+          p_termo?: string
+        }
+        Returns: {
+          id: string
+          cliente_id: string
+          cliente_nome: string
+          apolice_id: string
+          numero_apolice: string | null
+          seguradora: string
+          ramo: string
+          tipo: string | null
+          etapa: string
+          numero_sinistro: string | null
+          data_ocorrencia: string
+          responsavel_id: string
+          responsavel: string
+          docs_pendentes: number
+          docs_total: number
+          dias_parado: number
+          valor_prejuizo: number | null
+          valor_indenizado: number | null
+          item: string | null
+          criado_em: string
+          concluido_em: string | null
+        }[]
+      }
+      indicadores_sinistros: {
+        Args: { p_ano: number }
+        Returns: {
+          abertos: number
+          parados: number
+          docs_pendentes: number
+          abertos_ano: number
+          indenizados_ano: number
+          valor_indenizado_ano: number
+          negados_ano: number
+          dias_medio: number | null
+        }
+      }
+      rotina_sinistros: { Args: { p_hoje?: string }; Returns: Json }
       extrato_corretor: {
         Args: { p_mes?: string; p_corretor?: string }
         Returns: {
@@ -2941,6 +3285,7 @@ export type Comissao = Tabelas['comissoes']['Row']
 export type ModeloImportacao = Tabelas['modelos_importacao']['Row']
 export type Oportunidade = Tabelas['oportunidades']['Row']
 export type Cotacao = Tabelas['cotacoes']['Row']
+export type Sinistro = Tabelas['sinistros']['Row']
 export type Tarefa = Tabelas['tarefas']['Row']
 export type Compromisso = Tabelas['compromissos']['Row']
 export type OperacaoFinanceira = Tabelas['operacoes_financeiras']['Row']
