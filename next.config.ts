@@ -1,6 +1,31 @@
 import type { NextConfig } from 'next'
 
+/**
+ * Cabeçalhos de segurança em todas as respostas (Módulo 17).
+ * - Ninguém coloca a Bússola dentro de outro site (clickjacking).
+ * - O navegador não "adivinha" o tipo de arquivo e não envia o endereço completo para outros sites.
+ * - Câmera e localização desligadas; microfone só no próprio site (voz do Jarvis).
+ */
+const cabecalhosSeguranca = [
+  { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains' },
+  { key: 'X-Content-Type-Options', value: 'nosniff' },
+  { key: 'X-Frame-Options', value: 'DENY' },
+  { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+  {
+    key: 'Permissions-Policy',
+    value: 'camera=(), geolocation=(), payment=(), usb=(), microphone=(self)',
+  },
+  {
+    key: 'Content-Security-Policy',
+    value: "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'",
+  },
+]
+
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
+  async headers() {
+    return [{ source: '/:path*', headers: cabecalhosSeguranca }]
+  },
   /* config options here */
   cacheComponents: true,
   partialPrefetching: true,

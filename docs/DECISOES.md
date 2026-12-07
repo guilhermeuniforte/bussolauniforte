@@ -2,6 +2,15 @@
 
 Cada decisão tem data, o que foi decidido e o motivo. Decisões novas entram no topo.
 
+## 07/12/2026 — Segurança, testes finais e produção (Módulo 17)
+
+| #    | Decisão                                                                                                                                                                                                                                                   | Motivo                                                                              |
+| ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| D121 | Retenção da auditoria: alterações por 5 anos; logins e acessos a dados sensíveis por 2 anos. Rotina diária às 06:30 (`aplicar_retencao_auditoria`). A auditoria continua imutável: só essa rotina apaga, e só registros com mais de 2 anos.               | Cumprir D12 (a política de retenção vale também para a auditoria) sem abrir brecha. |
+| D122 | Invariantes de segurança testadas no CI: toda tabela com RLS e políticas, nenhuma função chamável sem login, `search_path` fixo nas funções privilegiadas, bucket privado, auditoria imutável. Cabeçalhos de segurança em todas as respostas.             | Impede que um módulo futuro abra uma brecha sem perceber.                           |
+| D123 | O contraste do botão laranja (branco sobre #FE5C01, 3,1:1) fica abaixo do recomendado (4,5:1). Pendente de decisão do Guilherme: manter a cor da marca ou escurecer só os botões (#CC4A00). O teste de acessibilidade ignora só esse ponto até a decisão. | É identidade visual da Uniforte.                                                    |
+| D124 | Revisão de segurança a cada 6 meses pelo checklist de `docs/SEGURANCA.md` (próxima em 06/2027).                                                                                                                                                           | Pedido no plano (Módulo 17).                                                        |
+
 ## 07/12/2026 — Jarvis no modo gratuito (Módulo 15)
 
 | #    | Decisão                                                                                                                                                                                                                                                                                                                                                                                                                           | Motivo                                                                                                 |

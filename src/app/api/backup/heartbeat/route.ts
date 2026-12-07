@@ -8,7 +8,9 @@ import { heartbeatSchema, paraLinha, tokenValido } from '@/features/backup/heart
  * Autenticação: cabeçalho "Authorization: Bearer <BACKUP_HEARTBEAT_TOKEN>".
  */
 export async function POST(request: Request) {
-  if (!tokenValido(request.headers.get('authorization'), envServidor('BACKUP_HEARTBEAT_TOKEN'))) {
+  const autorizacao = request.headers.get('authorization')
+  if (!autorizacao) return Response.json({ erro: 'não autorizado' }, { status: 401 })
+  if (!tokenValido(autorizacao, envServidor('BACKUP_HEARTBEAT_TOKEN'))) {
     return Response.json({ erro: 'não autorizado' }, { status: 401 })
   }
 
