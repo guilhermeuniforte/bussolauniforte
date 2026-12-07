@@ -26,15 +26,15 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
 
 ## Fase 3 — Comercial, operação e integrações
 
-| Módulo | Nome                                                   | Status | Observações                                                   |
-| ------ | ------------------------------------------------------ | ------ | ------------------------------------------------------------- |
-| 9      | Comercial: cotações, oportunidades e funil             | ✅     | Aprovado em 04/12/2026                                        |
-| 20     | Linha financeira: consórcios, crédito e financiamentos | ✅     | Aprovado em 04/12/2026                                        |
-| 10     | Tarefas, agenda e reuniões                             | ✅     | Aprovado em 06/12/2026                                        |
-| 11     | Sinistros                                              | ✅     | Aprovado em 06/12/2026                                        |
-| 12     | Dashboard, metas e relatórios                          | ✅     | Aprovado em 07/12/2026; inclui Modo TV                        |
-| 13     | Integração com o Outlook                               | ✅     | Calendário aprovado; leitura de e-mails (13.1) em homologação |
-| 14     | WhatsApp                                               | ⛔     | Fora do escopo inicial                                        |
+| Módulo | Nome                                                   | Status | Observações                                                    |
+| ------ | ------------------------------------------------------ | ------ | -------------------------------------------------------------- |
+| 9      | Comercial: cotações, oportunidades e funil             | ✅     | Aprovado em 04/12/2026                                         |
+| 20     | Linha financeira: consórcios, crédito e financiamentos | ✅     | Aprovado em 04/12/2026                                         |
+| 10     | Tarefas, agenda e reuniões                             | ✅     | Aprovado em 06/12/2026                                         |
+| 11     | Sinistros                                              | ✅     | Aprovado em 06/12/2026                                         |
+| 12     | Dashboard, metas e relatórios                          | ✅     | Aprovado em 07/12/2026; inclui Modo TV                         |
+| 13     | Integração com o Outlook                               | ✅     | Aprovado em 07/12/2026; calendário e leitura de e-mails (13.1) |
+| 14     | WhatsApp                                               | ⛔     | Fora do escopo inicial                                         |
 
 ## Fase 4 — Inteligência e conteúdo
 
@@ -190,3 +190,5 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
   (emissão, endosso, sinistro, PDFs nos documentos), "Precisa de você", Desfazer, relatório às 18h,
   regras por seguradora (Cadastros → Leitura de e-mails), domínios de e-mail na seguradora.
   Migration `emails` só na homologação.
+- **07/12/2026 — Módulo 13.1 aprovado:** migration `emails` aplicada na produção (versão alinhada);
+  relatório dos e-mails agendado (18h). A leitura liga sozinha para quem já conectou o Outlook.
