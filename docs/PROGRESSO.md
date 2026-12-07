@@ -34,7 +34,7 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
 | 11     | Sinistros                                              | ✅     | Aprovado em 06/12/2026                                         |
 | 12     | Dashboard, metas e relatórios                          | ✅     | Aprovado em 07/12/2026; inclui Modo TV                         |
 | 13     | Integração com o Outlook                               | ✅     | Aprovado em 07/12/2026; calendário e leitura de e-mails (13.1) |
-| 21     | Importação da planilha da Uniforte                     | 🔨     | Em homologação                                                 |
+| 21     | Importação da planilha da Uniforte                     | ✅     | Aprovado em 07/12/2026                                         |
 | 14     | WhatsApp                                               | ⛔     | Fora do escopo inicial                                         |
 
 ## Fase 4 — Inteligência e conteúdo
@@ -198,3 +198,8 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
 - **07/12/2026 — Módulo 21:** tela Configurações → Importar planilha (leitura no navegador,
   conferência com de-para guardado, avisos, gravação em blocos com tudo ou nada, histórico com
   Desfazer). Migration `importacao` só na homologação.
+- **07/12/2026 — Módulo 21 aprovado:** migration `importacao` aplicada na produção (versão
+  alinhada). A pedido do Guilherme, **limpeza dos dados** na produção e na homologação: apagados
+  todos os clientes, apólices (com parcelas, comissões, veículos e itens), consórcios, cadastros de
+  consórcio e histórico de importações. Ficaram usuários, seguradoras, ramos, configurações, agenda
+  (sem cliente ligado) e o de-para de nomes. A carga real será feita pela tela de importação.
