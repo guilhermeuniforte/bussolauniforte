@@ -8,6 +8,8 @@ import { CartaoOutlook } from '@/features/integracoes/componentes/cartao-outlook
 import { criarClienteServidor } from '@/lib/supabase/cliente-servidor'
 
 export const metadata: Metadata = { title: 'Integrações' }
+// "Sincronizar agora" lê calendário e e-mails: precisa de mais que os 10 s padrão da Vercel.
+export const maxDuration = 60
 
 type Params = Promise<Record<string, string | string[] | undefined>>
 
