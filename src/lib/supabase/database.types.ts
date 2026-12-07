@@ -1259,8 +1259,14 @@ export type Database = {
           status: string
           detalhes: Json
         }
-        Insert: { rotina: string }
-        Update: { status?: string }
+        Insert: {
+          rotina: string
+          iniciado_em?: string
+          concluido_em?: string | null
+          status?: string
+          detalhes?: Json
+        }
+        Update: { status?: string; concluido_em?: string | null; detalhes?: Json }
         Relationships: []
       }
       oportunidades: {
@@ -1823,6 +1829,9 @@ export type Database = {
           lembrete_enviado: boolean
           cancelado: boolean
           id_externo: string | null
+          origem: string
+          outlook_sincronizado_em: string | null
+          outlook_modificado_em: string | null
           criado_por: string | null
           criado_em: string
           atualizado_em: string
@@ -1848,6 +1857,9 @@ export type Database = {
           lembrete_enviado?: boolean
           cancelado?: boolean
           id_externo?: string | null
+          origem?: string
+          outlook_sincronizado_em?: string | null
+          outlook_modificado_em?: string | null
           criado_por?: string | null
           criado_em?: string
           atualizado_em?: string
@@ -1873,6 +1885,9 @@ export type Database = {
           lembrete_enviado?: boolean
           cancelado?: boolean
           id_externo?: string | null
+          origem?: string
+          outlook_sincronizado_em?: string | null
+          outlook_modificado_em?: string | null
           criado_por?: string | null
           criado_em?: string
           atualizado_em?: string
@@ -2305,6 +2320,51 @@ export type Database = {
             referencedRelation: 'perfis'
             referencedColumns: ['id']
           },]
+      }
+      integracoes_outlook: {
+        Row: {
+          usuario_id: string
+          email: string
+          token_secret_id: string | null
+          delta_link: string | null
+          janela_inicio: string | null
+          janela_fim: string | null
+          conectado_em: string
+          ultima_sincronizacao: string | null
+          ultimo_erro: string | null
+          ativo: boolean
+        }
+        Insert: {
+          usuario_id: string
+          email: string
+          token_secret_id?: string | null
+          delta_link?: string | null
+          janela_inicio?: string | null
+          janela_fim?: string | null
+          conectado_em?: string
+          ultima_sincronizacao?: string | null
+          ultimo_erro?: string | null
+          ativo?: boolean
+        }
+        Update: {
+          usuario_id?: string
+          email?: string
+          token_secret_id?: string | null
+          delta_link?: string | null
+          janela_inicio?: string | null
+          janela_fim?: string | null
+          conectado_em?: string
+          ultima_sincronizacao?: string | null
+          ultimo_erro?: string | null
+          ativo?: boolean
+        }
+        Relationships: []
+      }
+      outlook_exclusoes: {
+        Row: { id: number; usuario_id: string; id_externo: string; criado_em: string }
+        Insert: { id?: number; usuario_id: string; id_externo: string; criado_em?: string }
+        Update: { id?: number; usuario_id?: string; id_externo?: string; criado_em?: string }
+        Relationships: []
       }
       metas: {
         Row: {
@@ -2807,6 +2867,23 @@ export type Database = {
     }
     Views: { [_ in never]: never }
     Functions: {
+      outlook_salvar_conexao: {
+        Args: { p_usuario: string; p_email: string; p_token: string }
+        Returns: undefined
+      }
+      outlook_trocar_token: { Args: { p_usuario: string; p_token: string }; Returns: undefined }
+      outlook_token: { Args: { p_usuario: string }; Returns: string | null }
+      conferir_segredo_rotina: { Args: { p_segredo: string }; Returns: boolean }
+      outlook_pendentes: {
+        Args: { p_usuario: string }
+        Returns: Database['public']['Tables']['compromissos']['Row'][]
+      }
+      outlook_marcar: {
+        Args: { p_id: string; p_externo: string | null; p_modificado: string | null }
+        Returns: undefined
+      }
+      outlook_aplicar_evento: { Args: { p_usuario: string; p: Json }; Returns: string }
+      rotina_outlook: { Args: never; Returns: boolean }
       metas_com_progresso: {
         Args: { p_situacao?: string; p_usuario?: string }
         Returns: {

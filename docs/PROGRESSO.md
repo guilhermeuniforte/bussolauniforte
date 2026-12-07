@@ -26,15 +26,15 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
 
 ## Fase 3 — Comercial, operação e integrações
 
-| Módulo | Nome                                                   | Status | Observações                                        |
-| ------ | ------------------------------------------------------ | ------ | -------------------------------------------------- |
-| 9      | Comercial: cotações, oportunidades e funil             | ✅     | Aprovado em 04/12/2026                             |
-| 20     | Linha financeira: consórcios, crédito e financiamentos | ✅     | Aprovado em 04/12/2026                             |
-| 10     | Tarefas, agenda e reuniões                             | ✅     | Aprovado em 06/12/2026                             |
-| 11     | Sinistros                                              | ✅     | Aprovado em 06/12/2026                             |
-| 12     | Dashboard, metas e relatórios                          | ✅     | Aprovado em 07/12/2026; inclui Modo TV             |
-| 13     | Integração com o Outlook                               | ⏳     | Depende da TI da Uniforte; sem IA por padrão (D13) |
-| 14     | WhatsApp                                               | ⛔     | Fora do escopo inicial                             |
+| Módulo | Nome                                                   | Status | Observações                                   |
+| ------ | ------------------------------------------------------ | ------ | --------------------------------------------- |
+| 9      | Comercial: cotações, oportunidades e funil             | ✅     | Aprovado em 04/12/2026                        |
+| 20     | Linha financeira: consórcios, crédito e financiamentos | ✅     | Aprovado em 04/12/2026                        |
+| 10     | Tarefas, agenda e reuniões                             | ✅     | Aprovado em 06/12/2026                        |
+| 11     | Sinistros                                              | ✅     | Aprovado em 06/12/2026                        |
+| 12     | Dashboard, metas e relatórios                          | ✅     | Aprovado em 07/12/2026; inclui Modo TV        |
+| 13     | Integração com o Outlook                               | 🔨     | Em homologação (PR); calendário, sem IA (D13) |
+| 14     | WhatsApp                                               | ⛔     | Fora do escopo inicial                        |
 
 ## Fase 4 — Inteligência e conteúdo
 
@@ -166,3 +166,7 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
   `painel_relatorios` só na homologação.
 - **07/12/2026 — Módulo 12 aprovado:** migrations `metas` e `painel_relatorios` aplicadas na
   produção (versões alinhadas); rotina de metas atingidas (06:10) agendada.
+- **07/12/2026 — Módulo 13:** integração com o calendário do Outlook (login de cada usuário,
+  token no Vault, sincronização nos dois sentidos a cada 15 min, depois de salvar e pelo botão,
+  particulares como "Ocupado"), tela Configurações → Integrações. Migration `outlook` só na
+  homologação.

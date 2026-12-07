@@ -1,12 +1,19 @@
 'use server'
 
 import { revalidatePath } from 'next/cache'
+import { after } from 'next/server'
 import { redirect } from 'next/navigation'
 import { z } from 'zod'
 import { obterUsuarioAtual } from '@/features/auth/sessao'
 import { errosPorCampo } from '@/features/auth/esquemas'
 import { criarClienteServidor } from '@/lib/supabase/cliente-servidor'
+import { sincronizarSeConectado } from '@/integrations/email/outlook/sincronizar'
 import { compromissoSchema, intervaloCompromisso, tarefaSchema } from './esquemas'
+
+/** Leva a mudança ao Outlook do dono logo depois de responder (se ele tiver conectado). */
+const avisarOutlook = (donoId: string | null | undefined) => {
+  if (donoId) after(() => sincronizarSeConectado(donoId).catch(() => undefined))
+}
 
 export type EstadoAgenda = { ok?: boolean; erro?: string; campos?: Record<string, string> }
 
@@ -140,6 +147,7 @@ export async function salvarCompromisso(
       .from('compromisso_participantes')
       .insert(entrar.map((usuario_id) => ({ compromisso_id: compromissoId!, usuario_id })))
   atualizar(linha.cliente_id)
+  avisarOutlook(linha.dono_id)
   redirect(`/agenda/${compromissoId}?salvo=${id ? '1' : 'novo'}`)
 }
 
@@ -160,6 +168,10 @@ export async function salvarPautaAta(
     .maybeSingle()
   if (error || !data) return { erro: mensagem(error?.code ?? '42501') }
   revalidatePath(`/agenda/${id}`)
+  avisarOutlook(
+    (await supabase.from('compromissos').select('dono_id').eq('id', id).maybeSingle()).data
+      ?.dono_id,
+  )
   return { ok: true }
 }
 
@@ -171,10 +183,11 @@ export async function cancelarCompromisso(id: string, cancelado: boolean): Promi
     .from('compromissos')
     .update({ cancelado })
     .eq('id', id)
-    .select('cliente_id')
+    .select('cliente_id, dono_id')
     .maybeSingle()
   if (error || !data) return { erro: mensagem(error?.code ?? '42501') }
   atualizar(data.cliente_id)
+  avisarOutlook(data.dono_id)
   return { ok: true }
 }
 
@@ -186,10 +199,11 @@ export async function excluirCompromisso(id: string): Promise<EstadoAgenda> {
     .from('compromissos')
     .delete()
     .eq('id', id)
-    .select('cliente_id')
+    .select('cliente_id, dono_id')
     .maybeSingle()
   if (error) return { erro: mensagem(error.code) }
   if (!data) return { erro: 'Só o dono da agenda (ou o administrador) pode excluir.' }
   atualizar(data.cliente_id)
+  avisarOutlook(data.dono_id)
   redirect('/agenda')
 }

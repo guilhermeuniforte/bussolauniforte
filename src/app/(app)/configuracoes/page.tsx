@@ -1,7 +1,15 @@
 import { Suspense } from 'react'
 import Link from 'next/link'
 import type { Metadata } from 'next'
-import { ArrowUpRight, Download, Palette, ShieldAlert, UserRound, Users } from 'lucide-react'
+import {
+  ArrowUpRight,
+  CalendarSync,
+  Download,
+  Palette,
+  ShieldAlert,
+  UserRound,
+  Users,
+} from 'lucide-react'
 import { CabecalhoPagina } from '@/components/padroes/cabecalho-pagina'
 import { obterUsuarioAtual } from '@/features/auth/sessao'
 
@@ -53,6 +61,12 @@ async function Conteudo() {
           titulo="Instalar o app"
           texto="Use no celular como aplicativo"
           icone={Download}
+        />
+        <Atalho
+          href="/configuracoes/integracoes"
+          titulo="Integrações"
+          texto="Conecte o seu calendário do Outlook"
+          icone={CalendarSync}
         />
         <Atalho
           href="/sinistros/configuracao"
