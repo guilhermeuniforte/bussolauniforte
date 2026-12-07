@@ -20,7 +20,7 @@ seguindo o checklist do fim deste arquivo.
 ## LGPD
 
 - **Acesso mínimo:** cada consulta passa pelo RLS; o Jarvis e as integrações rodam com a sessão de
-  quem pediu. A integração do Outlook pede só calendário (não lê e-mails).
+  quem pediu. A integração do Outlook pede calendário e leitura de e-mails (`Mail.Read`, sem envio); dos e-mails, só os de seguro geram registro, e só com o resumo e os PDFs.
 - **Registro de acesso:** abrir dados sensíveis (ficha do cliente, documentos, sinistros) grava
   `visualizacao_sensivel` na auditoria (`registrar_acesso`).
 - **Auditoria imutável:** ninguém altera nem apaga, nem pela chave secreta. Não guarda o conteúdo de
@@ -70,7 +70,8 @@ seguindo o checklist do fim deste arquivo.
 3. `npm audit --omit=dev` sem vulnerabilidades altas; atualizar Next, Supabase e dependências.
 4. Usuários: Configurações → Usuários. Desativar quem saiu; conferir que só o Guilherme é admin.
 5. Integrações: Microsoft Entra ID → app Bussola. Permissões só delegadas (`Calendars.ReadWrite`,
-   `User.Read`, `offline_access`, `openid`, `profile`); validade do segredo.
+   `Mail.Read`, `User.Read`, `offline_access`, `openid`, `profile`); validade do segredo. Conferir
+   uma amostra da tela "E-mails lidos" (ações automáticas corretas).
 6. Vercel e GitHub: quem tem acesso ao projeto; variáveis de ambiente sem sobras.
 7. Backups: último backup diário e semanal com sucesso (Início → aviso de backup) e um teste de
    restauração por ano (`docs/BACKUP.md`).

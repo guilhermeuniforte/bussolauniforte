@@ -8,6 +8,8 @@ import { CartaoOutlook } from '@/features/integracoes/componentes/cartao-outlook
 import { criarClienteServidor } from '@/lib/supabase/cliente-servidor'
 
 export const metadata: Metadata = { title: 'Integrações' }
+// "Sincronizar agora" lê calendário e e-mails: precisa de mais que os 10 s padrão da Vercel.
+export const maxDuration = 60
 
 type Params = Promise<Record<string, string | string[] | undefined>>
 
@@ -31,7 +33,9 @@ async function Conteudo({ searchParams }: { searchParams: Params }) {
   const supabase = await criarClienteServidor()
   const { data } = await supabase
     .from('integracoes_outlook')
-    .select('email, ativo, conectado_em, ultima_sincronizacao, ultimo_erro')
+    .select(
+      'email, ativo, conectado_em, ultima_sincronizacao, ultimo_erro, emails_ativo, emails_desde, emails_ultima_leitura',
+    )
     .eq('usuario_id', perfil.id)
     .maybeSingle()
   const aviso = typeof p.outlook === 'string' ? AVISOS[p.outlook] : undefined

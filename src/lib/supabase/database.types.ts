@@ -2321,6 +2321,122 @@ export type Database = {
             referencedColumns: ['id']
           },]
       }
+      emails_processados: {
+        Row: {
+          id: string
+          usuario_id: string
+          id_externo: string
+          recebido_em: string
+          remetente: string
+          assunto: string | null
+          link_outlook: string | null
+          categoria: string
+          seguradora_id: string | null
+          cliente_id: string | null
+          apolice_id: string | null
+          sinistro_id: string | null
+          situacao: string
+          resumo: string
+          reconhecido: Json
+          acoes: Json
+          relatado: boolean
+          criado_em: string
+        }
+        Insert: {
+          id?: string
+          usuario_id: string
+          id_externo: string
+          recebido_em: string
+          remetente: string
+          assunto?: string | null
+          link_outlook?: string | null
+          categoria: string
+          seguradora_id?: string | null
+          cliente_id?: string | null
+          apolice_id?: string | null
+          sinistro_id?: string | null
+          situacao: string
+          resumo: string
+          reconhecido?: Json
+          acoes?: Json
+          relatado?: boolean
+          criado_em?: string
+        }
+        Update: {
+          situacao?: string
+          relatado?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'emails_processados_cliente_id_fkey'
+            columns: ['cliente_id']
+            isOneToOne: false
+            referencedRelation: 'clientes'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'emails_processados_apolice_id_fkey'
+            columns: ['apolice_id']
+            isOneToOne: false
+            referencedRelation: 'apolices'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'emails_processados_seguradora_id_fkey'
+            columns: ['seguradora_id']
+            isOneToOne: false
+            referencedRelation: 'seguradoras'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      modelos_leitura_email: {
+        Row: {
+          id: string
+          seguradora_id: string | null
+          categoria: string
+          assunto_contem: string | null
+          regex_apolice: string | null
+          regex_sinistro: string | null
+          regex_endosso: string | null
+          ativo: boolean
+          criado_por: string | null
+          criado_em: string
+          atualizado_em: string
+        }
+        Insert: {
+          id?: string
+          seguradora_id?: string | null
+          categoria: string
+          assunto_contem?: string | null
+          regex_apolice?: string | null
+          regex_sinistro?: string | null
+          regex_endosso?: string | null
+          ativo?: boolean
+          criado_por?: string | null
+          criado_em?: string
+          atualizado_em?: string
+        }
+        Update: {
+          id?: string
+          seguradora_id?: string | null
+          categoria?: string
+          assunto_contem?: string | null
+          regex_apolice?: string | null
+          regex_sinistro?: string | null
+          regex_endosso?: string | null
+          ativo?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'modelos_leitura_email_seguradora_id_fkey'
+            columns: ['seguradora_id']
+            isOneToOne: false
+            referencedRelation: 'seguradoras'
+            referencedColumns: ['id']
+          },
+        ]
+      }
       integracoes_outlook: {
         Row: {
           usuario_id: string
@@ -2333,6 +2449,10 @@ export type Database = {
           ultima_sincronizacao: string | null
           ultimo_erro: string | null
           ativo: boolean
+          emails_ativo: boolean
+          emails_desde: string | null
+          emails_delta_link: string | null
+          emails_ultima_leitura: string | null
         }
         Insert: {
           usuario_id: string
@@ -2345,6 +2465,10 @@ export type Database = {
           ultima_sincronizacao?: string | null
           ultimo_erro?: string | null
           ativo?: boolean
+          emails_ativo?: boolean
+          emails_desde?: string | null
+          emails_delta_link?: string | null
+          emails_ultima_leitura?: string | null
         }
         Update: {
           usuario_id?: string
@@ -2357,6 +2481,10 @@ export type Database = {
           ultima_sincronizacao?: string | null
           ultimo_erro?: string | null
           ativo?: boolean
+          emails_ativo?: boolean
+          emails_desde?: string | null
+          emails_delta_link?: string | null
+          emails_ultima_leitura?: string | null
         }
         Relationships: []
       }
@@ -2904,6 +3032,7 @@ export type Database = {
           nome: string
           observacoes: string | null
           portal_corretor: string | null
+          dominios_email: string[]
           razao_social: string | null
           site: string | null
         }
@@ -2917,6 +3046,7 @@ export type Database = {
           nome: string
           observacoes?: string | null
           portal_corretor?: string | null
+          dominios_email?: string[]
           razao_social?: string | null
           site?: string | null
         }
@@ -2930,6 +3060,7 @@ export type Database = {
           nome?: string
           observacoes?: string | null
           portal_corretor?: string | null
+          dominios_email?: string[]
           razao_social?: string | null
           site?: string | null
         }
@@ -2938,6 +3069,42 @@ export type Database = {
     }
     Views: { [_ in never]: never }
     Functions: {
+      email_contexto: { Args: never; Returns: Json }
+      email_achar: {
+        Args: { p_apolices: string[]; p_sinistros: string[]; p_documentos: string[]; p_placas: string[]; p_seguradora: string }
+        Returns: Json
+      }
+      email_documento_por_hash: { Args: { p_hash: string }; Returns: string | null }
+      email_registrar_documento: {
+        Args: {
+          p_usuario: string
+          p_documento: string
+          p_cliente: string
+          p_apolice: string
+          p_endosso: string
+          p_sinistro: string
+          p_tipo: string
+          p_nome: string
+          p_caminho: string
+          p_nome_arquivo: string
+          p_tamanho: number
+          p_hash: string
+        }
+        Returns: string
+      }
+      email_emitir_apolice: { Args: { p_usuario: string; p_apolice: string; p_numero: string; p_data: string }; Returns: Json }
+      email_registrar_endosso: {
+        Args: { p_usuario: string; p_apolice: string; p_numero: string; p_tipo: string; p_data: string; p_descricao: string }
+        Returns: string | null
+      }
+      email_sinistro: {
+        Args: { p_usuario: string; p_apolice: string; p_sinistro: string; p_numero: string; p_data: string; p_texto: string }
+        Returns: Json
+      }
+      email_registrar: { Args: { p_usuario: string; p: Json }; Returns: string | null }
+      email_ja_processado: { Args: { p_usuario: string; p_ids: string[] }; Returns: string[] }
+      email_desfazer: { Args: { p_id: string }; Returns: string }
+      rotina_relatorio_emails: { Args: never; Returns: Json }
       jarvis_usar_atalho: { Args: { p_id: string }; Returns: undefined }
       jarvis_registrar_nao_entendida: { Args: { p_frase: string; p_normalizada: string }; Returns: undefined }
       outlook_salvar_conexao: {

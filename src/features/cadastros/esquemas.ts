@@ -79,8 +79,36 @@ const ativo = z.preprocess((v) => v === 'on' || v === 'true' || v === true, z.bo
 // ------------------------------------------------------------------------------------
 // Entidades
 // ------------------------------------------------------------------------------------
+/** Domínios de e-mail separados por vírgula, espaço ou ponto e vírgula ("@" e "www." são tirados). */
+const dominiosEmail = z.preprocess(
+  (v) =>
+    typeof v === 'string'
+      ? [
+          ...new Set(
+            v
+              .split(/[\s,;]+/)
+              .map((d) =>
+                d
+                  .trim()
+                  .toLowerCase()
+                  .replace(/^@|^www\./, ''),
+              )
+              .filter(Boolean),
+          ),
+        ]
+      : (v ?? []),
+  z
+    .array(
+      z
+        .string()
+        .regex(/^[a-z0-9-]+(\.[a-z0-9-]+)+$/, 'Domínio inválido (ex.: portoseguro.com.br).'),
+    )
+    .max(10, 'Até 10 domínios.'),
+)
+
 export const seguradoraSchema = z.object({
   nome: z.string().trim().min(2, 'Informe o nome.').max(120),
+  dominios_email: dominiosEmail,
   razao_social: textoOpcional(200),
   cnpj: cnpjOpcional,
   codigo_susep: textoOpcional(20),
@@ -156,6 +184,55 @@ export const tipoDocumentoSchema = z.object({
   ativo: ativo,
 })
 
+export const CATEGORIAS_EMAIL = {
+  apolice_emitida: 'Apólice emitida',
+  endosso: 'Endosso',
+  sinistro: 'Sinistro',
+  boleto: 'Boleto / parcela',
+  renovacao: 'Renovação',
+  cotacao: 'Cotação',
+} as const
+
+const expressaoOpcional = z.preprocess(
+  vazioParaNull,
+  z
+    .string()
+    .trim()
+    .max(300, 'Texto muito longo.')
+    .refine((t) => {
+      try {
+        new RegExp(t)
+        return /\((?!\?)/.test(t)
+      } catch {
+        return false
+      }
+    }, 'Expressão inválida: precisa de um grupo ( ) com o número.')
+    .nullable(),
+)
+
+export const modeloLeituraSchema = z
+  .object({
+    seguradora_id: uuidOpcional,
+    categoria: z.enum(
+      Object.keys(CATEGORIAS_EMAIL) as [
+        keyof typeof CATEGORIAS_EMAIL,
+        ...(keyof typeof CATEGORIAS_EMAIL)[],
+      ],
+      {
+        error: 'Escolha o tipo.',
+      },
+    ),
+    assunto_contem: textoOpcional(200),
+    regex_apolice: expressaoOpcional,
+    regex_sinistro: expressaoOpcional,
+    regex_endosso: expressaoOpcional,
+    ativo: ativo,
+  })
+  .refine((m) => m.assunto_contem || m.regex_apolice || m.regex_sinistro || m.regex_endosso, {
+    path: ['assunto_contem'],
+    message: 'Informe o texto do assunto ou uma expressão.',
+  })
+
 export type EntidadeCadastro =
   | 'seguradoras'
   | 'contatos_seguradora'
@@ -164,6 +241,7 @@ export type EntidadeCadastro =
   | 'parceiros'
   | 'regras_comissao'
   | 'tipos_documento'
+  | 'modelos_leitura_email'
 
 export const SCHEMAS = {
   seguradoras: seguradoraSchema,
@@ -173,6 +251,7 @@ export const SCHEMAS = {
   parceiros: parceiroSchema,
   regras_comissao: regraSchema,
   tipos_documento: tipoDocumentoSchema,
+  modelos_leitura_email: modeloLeituraSchema,
 } as const
 
 /** Mensagem amigável para erros do banco (duplicidade, vínculo, permissão). */

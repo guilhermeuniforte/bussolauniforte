@@ -15,6 +15,7 @@ import {
   Users,
   Wallet,
   type LucideIcon,
+  MailCheck,
 } from 'lucide-react'
 
 export type ItemMenu = {
@@ -94,6 +95,12 @@ export const SECOES_MENU: SecaoMenu[] = [
         href: '/documentos',
         icone: FileStack,
         palavras: ['arquivos', 'cnh', 'crlv', 'apólice pdf', 'lixeira'],
+      },
+      {
+        rotulo: 'E-mails lidos',
+        href: '/emails',
+        icone: MailCheck,
+        palavras: ['outlook', 'e-mail', 'caixa de entrada', 'relatório'],
       },
       {
         rotulo: 'Cadastros',
