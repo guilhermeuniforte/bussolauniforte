@@ -25,7 +25,7 @@ jobs:
 
       - uses: supabase/setup-cli@v1
         with:
-          version: latest
+          version: 3.5.0
 
       - name: Instalar age (criptografia)
         run: sudo apt-get update -qq && sudo apt-get install -y -qq age
