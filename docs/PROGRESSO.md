@@ -15,14 +15,14 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
 
 ## Fase 2 — Versão enxuta em uso real
 
-| Módulo | Nome                                      | Status | Observações                                                  |
-| ------ | ----------------------------------------- | ------ | ------------------------------------------------------------ |
-| 4      | Clientes                                  | ✅     | Aprovado em 03/12/2026                                       |
-| 5      | Central de documentos                     | ✅     | Aprovado em 03/12/2026                                       |
-| 6      | Apólices e endossos                       | ✅     | Aprovado em 03/12/2026                                       |
-| 7      | Renovações e alertas                      | ✅     | Aprovado em 04/12/2026                                       |
-| 8      | Financeiro: parcelas, faturas e comissões | ✅     | **Portão: uso real.** Ativar a máquina de backup local antes |
-| 16     | Migração de dados                         | ⛔     | Desativado: o sistema começa vazio (D03)                     |
+| Módulo | Nome                                      | Status | Observações                                                   |
+| ------ | ----------------------------------------- | ------ | ------------------------------------------------------------- |
+| 4      | Clientes                                  | ✅     | Aprovado em 03/12/2026                                        |
+| 5      | Central de documentos                     | ✅     | Aprovado em 03/12/2026                                        |
+| 6      | Apólices e endossos                       | ✅     | Aprovado em 03/12/2026                                        |
+| 7      | Renovações e alertas                      | ✅     | Aprovado em 04/12/2026                                        |
+| 8      | Financeiro: parcelas, faturas e comissões | ✅     | **Portão: uso real.** Ativar a máquina de backup local antes  |
+| 16     | Migração de dados                         | ⛔     | Bússola antiga fora (D03); planilha da Uniforte no M21 (D129) |
 
 ## Fase 3 — Comercial, operação e integrações
 
@@ -34,6 +34,7 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
 | 11     | Sinistros                                              | ✅     | Aprovado em 06/12/2026                                         |
 | 12     | Dashboard, metas e relatórios                          | ✅     | Aprovado em 07/12/2026; inclui Modo TV                         |
 | 13     | Integração com o Outlook                               | ✅     | Aprovado em 07/12/2026; calendário e leitura de e-mails (13.1) |
+| 21     | Importação da planilha da Uniforte                     | 🔨     | Em homologação                                                 |
 | 14     | WhatsApp                                               | ⛔     | Fora do escopo inicial                                         |
 
 ## Fase 4 — Inteligência e conteúdo
@@ -192,3 +193,8 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
   Migration `emails` só na homologação.
 - **07/12/2026 — Módulo 13.1 aprovado:** migration `emails` aplicada na produção (versão alinhada);
   relatório dos e-mails agendado (18h). A leitura liga sozinha para quem já conectou o Outlook.
+- **07/12/2026 — Primeira carga:** 6 apólices e 1 consórcio do Guilherme importados por script na
+  produção (D129), com as correções pedidas (CEP, e-mail do Luiz, parte da Ana Paula para a Uniforte).
+- **07/12/2026 — Módulo 21:** tela Configurações → Importar planilha (leitura no navegador,
+  conferência com de-para guardado, avisos, gravação em blocos com tudo ou nada, histórico com
+  Desfazer). Migration `importacao` só na homologação.

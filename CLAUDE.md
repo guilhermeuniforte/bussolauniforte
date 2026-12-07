@@ -19,7 +19,8 @@ residencial, empresarial, RC, garantia, garantia aduaneira, viagem etc.) e uma l
   sempre liberam; restringir no futuro é mudar só essas funções. **Exceção:** compromissos
   pessoais/privados da agenda (Módulo 10) são visíveis só para o dono, inclusive para o admin.
 - **Endereço de produção:** https://bussolauniforte.vercel.app (sem domínio próprio).
-- **O sistema começa vazio:** não há migração da Bússola antiga nem importação de planilhas.
+- **Dados iniciais:** não há migração da Bússola antiga. Apólices existentes vêm da planilha do
+  sistema da Uniforte (Configurações → Importar planilha, Módulo 21, D129).
 
 ## Stack
 

@@ -294,6 +294,11 @@ export const DESTINOS: { palavras: RegExp; href: string; rotulo: string }[] = [
   { palavras: /\bnotificac/, href: '/notificacoes', rotulo: 'Notificações' },
   { palavras: /\b(integrac|outlook)/, href: '/configuracoes/integracoes', rotulo: 'Integrações' },
   {
+    palavras: /\b(importa|planilha)/,
+    href: '/configuracoes/importacao',
+    rotulo: 'Importar planilha',
+  },
+  {
     palavras: /\b(treinar|ensinar|atalhos?)\b/,
     href: '/jarvis/treinar',
     rotulo: 'Treinar o Jarvis',
