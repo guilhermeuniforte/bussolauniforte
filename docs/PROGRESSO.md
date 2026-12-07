@@ -38,12 +38,12 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
 
 ## Fase 4 — Inteligência e conteúdo
 
-| Módulo | Nome                                | Status | Observações                            |
-| ------ | ----------------------------------- | ------ | -------------------------------------- |
-| 15     | Assistente (Jarvis)                 | ✅     | Aprovado em 07/12/2026; modo gratuito  |
-| 18     | Marketing e redes sociais           | ⛔     | Removido do plano (D83)                |
-| 19     | Estúdio de conteúdo                 | ⛔     | Removido do plano (D83)                |
-| 17     | Segurança, testes finais e produção | 🔨     | Em homologação; repetir a cada 6 meses |
+| Módulo | Nome                                | Status | Observações                                    |
+| ------ | ----------------------------------- | ------ | ---------------------------------------------- |
+| 15     | Assistente (Jarvis)                 | ✅     | Aprovado em 07/12/2026; modo gratuito          |
+| 18     | Marketing e redes sociais           | ⛔     | Removido do plano (D83)                        |
+| 19     | Estúdio de conteúdo                 | ⛔     | Removido do plano (D83)                        |
+| 17     | Segurança, testes finais e produção | ✅     | Aprovado em 07/12/2026; repetir a cada 6 meses |
 
 ## Histórico
 
@@ -183,3 +183,6 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
   retenção da auditoria (LGPD), 55 índices em chaves estrangeiras, invariantes de segurança no CI,
   acessibilidade das telas públicas, `docs/SEGURANCA.md` com o checklist semestral. Migration
   `seguranca_final` só na homologação.
+- **07/12/2026 — Módulo 17 aprovado:** migration `seguranca_final` aplicada na produção (versão
+  alinhada); retenção da auditoria agendada (06:30). Cor dos botões e prazo do link mantidos (D123).
+  **Plano de módulos concluído.** Próxima revisão de segurança: 06/2027 (`docs/SEGURANCA.md`).
