@@ -106,12 +106,11 @@ export const SECOES_MENU: SecaoMenu[] = [
   {
     titulo: 'Gestão',
     itens: [
-      { rotulo: 'Metas', href: '/metas', icone: Target, emBreveModulo: 12 },
+      { rotulo: 'Metas', href: '/metas', icone: Target },
       {
         rotulo: 'Relatórios',
         href: '/relatorios',
         icone: BarChart3,
-        emBreveModulo: 12,
         palavras: ['painéis'],
       },
       {
