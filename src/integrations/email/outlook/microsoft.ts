@@ -3,7 +3,7 @@ import { createHash, randomBytes } from 'node:crypto'
 import { envServidor } from '@/lib/env'
 
 /** Permissões pedidas no login (delegadas, sem acesso a e-mails). */
-export const ESCOPOS = 'offline_access openid profile User.Read Calendars.ReadWrite'
+export const ESCOPOS = 'offline_access User.Read Calendars.ReadWrite'
 /** Cookie temporário (10 min) com o estado e o verificador PKCE do login. */
 export const COOKIE_OUTLOOK = 'bussola_outlook_login'
 const GRAPH = 'https://graph.microsoft.com/v1.0'
