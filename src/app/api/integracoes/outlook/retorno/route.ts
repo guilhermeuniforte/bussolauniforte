@@ -1,6 +1,11 @@
 import { cookies } from 'next/headers'
 import { after, NextResponse } from 'next/server'
-import { COOKIE_OUTLOOK, graph, trocarCodigo } from '@/integrations/email/outlook/microsoft'
+import {
+  COOKIE_OUTLOOK,
+  ErroMicrosoft,
+  graph,
+  trocarCodigo,
+} from '@/integrations/email/outlook/microsoft'
 import { sincronizarUsuario } from '@/integrations/email/outlook/sincronizar'
 import { criarClienteServico } from '@/lib/supabase/cliente-servico'
 import { criarClienteServidor } from '@/lib/supabase/cliente-servidor'
@@ -11,19 +16,27 @@ export const maxDuration = 60
 export async function GET(request: Request) {
   const url = new URL(request.url)
   const origem = url.origin
-  const voltar = (situacao: string) =>
-    NextResponse.redirect(`${origem}/configuracoes/integracoes?outlook=${situacao}`)
+  // `motivo` ajuda a diagnosticar (código da Microsoft ou etapa); nunca leva token ou segredo.
+  const voltar = (situacao: string, motivo?: string) =>
+    NextResponse.redirect(
+      `${origem}/configuracoes/integracoes?outlook=${situacao}${motivo ? `&motivo=${encodeURIComponent(motivo.slice(0, 200))}` : ''}`,
+    )
 
   const jar = await cookies()
   const salvo = jar.get(COOKIE_OUTLOOK)?.value ?? ''
   jar.delete({ name: COOKIE_OUTLOOK, path: '/api/integracoes/outlook' })
-  if (url.searchParams.get('error')) {
-    return voltar(url.searchParams.get('error') === 'access_denied' ? 'negado' : 'erro')
+  const erroMs = url.searchParams.get('error')
+  if (erroMs) {
+    if (erroMs === 'access_denied') return voltar('negado')
+    const aadsts = url.searchParams.get('error_description')?.match(/AADSTS\d+/)?.[0]
+    return voltar('erro', aadsts ? `${erroMs} ${aadsts}` : erroMs)
   }
   const [estado, verificador] = salvo.split('.')
   const codigo = url.searchParams.get('code')
-  if (!codigo || !estado || !verificador || url.searchParams.get('state') !== estado)
-    return voltar('erro')
+  if (!codigo) return voltar('erro', 'sem código de autorização')
+  if (!estado || !verificador)
+    return voltar('erro', 'login expirou ou cookie bloqueado; clique em Conectar de novo')
+  if (url.searchParams.get('state') !== estado) return voltar('erro', 'estado não confere')
 
   const supabase = await criarClienteServidor()
   const {
@@ -48,9 +61,20 @@ export async function GET(request: Request) {
       p_email: email,
       p_token: tokens.refresh_token,
     })
-    if (error) return voltar('erro')
-  } catch {
-    return voltar('erro')
+    if (error) {
+      console.error('[outlook] falha ao salvar conexão', error.code, error.message)
+      return voltar('erro', `banco ${error.code ?? ''}`.trim())
+    }
+  } catch (e) {
+    console.error(
+      '[outlook] falha no retorno',
+      e instanceof ErroMicrosoft ? `${e.status} ${e.codigo} ${e.message}` : e,
+    )
+    if (e instanceof ErroMicrosoft) {
+      const aadsts = e.message.match(/AADSTS\d+/)?.[0]
+      return voltar('erro', [e.codigo, aadsts].filter(Boolean).join(' ') || `HTTP ${e.status}`)
+    }
+    return voltar('erro', e instanceof Error ? e.message : 'erro desconhecido')
   }
   // Primeira sincronização depois de responder (o usuário não espera).
   after(() => sincronizarUsuario(user.id))

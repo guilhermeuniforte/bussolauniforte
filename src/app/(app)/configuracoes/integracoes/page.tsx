@@ -37,7 +37,14 @@ async function Conteudo({ searchParams }: { searchParams: Params }) {
   const aviso = typeof p.outlook === 'string' ? AVISOS[p.outlook] : undefined
   return (
     <div className="max-w-3xl space-y-4">
-      {aviso && <Alert tom={aviso.tom}>{aviso.texto}</Alert>}
+      {aviso && (
+        <Alert tom={aviso.tom}>
+          {aviso.texto}
+          {typeof p.motivo === 'string' && p.outlook === 'erro' && (
+            <span className="mt-1 block text-xs opacity-80">Detalhe: {p.motivo.slice(0, 200)}</span>
+          )}
+        </Alert>
+      )}
       <CartaoOutlook conexao={data} />
     </div>
   )
