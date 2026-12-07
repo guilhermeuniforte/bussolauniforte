@@ -11,6 +11,10 @@ const publicas = z.object({
 const servidor = z.object({
   SUPABASE_SECRET_KEY: z.string().min(1),
   BACKUP_HEARTBEAT_TOKEN: z.string().min(32),
+  // Integração com o Outlook (Módulo 13): aplicativo registrado no Microsoft Entra ID pela TI.
+  MICROSOFT_CLIENT_ID: z.string().min(1),
+  MICROSOFT_TENANT_ID: z.string().min(1),
+  MICROSOFT_CLIENT_SECRET: z.string().min(1),
 })
 
 /** Lê e valida as variáveis públicas. Chame dentro de funções, não no topo do módulo. */
