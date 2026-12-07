@@ -38,12 +38,12 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
 
 ## Fase 4 — Inteligência e conteúdo
 
-| Módulo | Nome                                | Status | Observações                   |
-| ------ | ----------------------------------- | ------ | ----------------------------- |
-| 15     | Assistente (Jarvis)                 | 🔨     | Em homologação; modo gratuito |
-| 18     | Marketing e redes sociais           | ⛔     | Removido do plano (D83)       |
-| 19     | Estúdio de conteúdo                 | ⛔     | Removido do plano (D83)       |
-| 17     | Segurança, testes finais e produção | ⏳     | Repetir a cada 6 meses        |
+| Módulo | Nome                                | Status | Observações                           |
+| ------ | ----------------------------------- | ------ | ------------------------------------- |
+| 15     | Assistente (Jarvis)                 | ✅     | Aprovado em 07/12/2026; modo gratuito |
+| 18     | Marketing e redes sociais           | ⛔     | Removido do plano (D83)               |
+| 19     | Estúdio de conteúdo                 | ⛔     | Removido do plano (D83)               |
+| 17     | Segurança, testes finais e produção | ⏳     | Repetir a cada 6 meses                |
 
 ## Histórico
 
@@ -177,3 +177,5 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
   consultas, buscas, tarefas e compromissos com confirmação, abrir telas, voz pelo navegador, Ctrl+J
   e "Perguntar ao Jarvis" na busca; Treinar o Jarvis (atalhos e frases não entendidas, 60 dias).
   Migration `jarvis` só na homologação.
+- **07/12/2026 — Módulo 15 aprovado:** migration `jarvis` aplicada na produção (versão alinhada);
+  limpeza diária das frases não entendidas (60 dias) agendada.
