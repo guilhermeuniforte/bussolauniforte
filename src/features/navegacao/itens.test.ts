@@ -22,7 +22,7 @@ describe('menu', () => {
     ])
   })
 
-  it('Início, Clientes, Apólices, Renovações, Documentos, Cadastros e Configurações estão disponíveis no Módulo 20', () => {
+  it('Início, Clientes, Apólices, Renovações, Documentos, Cadastros e Configurações estão disponíveis no Módulo 10', () => {
     const disponiveis = TODOS_ITENS.filter((i) => !i.emBreveModulo).map((i) => i.rotulo)
     expect(disponiveis).toEqual([
       'Início',
@@ -32,6 +32,7 @@ describe('menu', () => {
       'Crédito e Consórcio',
       'Financeiro',
       'Comercial',
+      'Tarefas e Agenda',
       'Documentos',
       'Cadastros',
       'Configurações',

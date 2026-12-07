@@ -1794,6 +1794,262 @@ export type Database = {
             referencedColumns: ['id']
           },]
       }
+      compromissos: {
+        Row: {
+          id: string
+          dono_id: string
+          titulo: string
+          descricao: string | null
+          tipo: string
+          privado: boolean
+          inicio: string
+          fim: string
+          dia_inteiro: boolean
+          local: string | null
+          link: string | null
+          cliente_id: string | null
+          oportunidade_id: string | null
+          pauta: string | null
+          ata: string | null
+          lembrete_minutos: number | null
+          lembrete_em: string | null
+          lembrete_enviado: boolean
+          cancelado: boolean
+          id_externo: string | null
+          criado_por: string | null
+          criado_em: string
+          atualizado_em: string
+        }
+        Insert: {
+          id?: string
+          dono_id?: string
+          titulo: string
+          descricao?: string | null
+          tipo?: string
+          privado?: boolean
+          inicio: string
+          fim: string
+          dia_inteiro?: boolean
+          local?: string | null
+          link?: string | null
+          cliente_id?: string | null
+          oportunidade_id?: string | null
+          pauta?: string | null
+          ata?: string | null
+          lembrete_minutos?: number | null
+          lembrete_em?: string | null
+          lembrete_enviado?: boolean
+          cancelado?: boolean
+          id_externo?: string | null
+          criado_por?: string | null
+          criado_em?: string
+          atualizado_em?: string
+        }
+        Update: {
+          id?: string
+          dono_id?: string
+          titulo?: string
+          descricao?: string | null
+          tipo?: string
+          privado?: boolean
+          inicio?: string
+          fim?: string
+          dia_inteiro?: boolean
+          local?: string | null
+          link?: string | null
+          cliente_id?: string | null
+          oportunidade_id?: string | null
+          pauta?: string | null
+          ata?: string | null
+          lembrete_minutos?: number | null
+          lembrete_em?: string | null
+          lembrete_enviado?: boolean
+          cancelado?: boolean
+          id_externo?: string | null
+          criado_por?: string | null
+          criado_em?: string
+          atualizado_em?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'compromissos_dono_id_fkey'
+            columns: ['dono_id']
+            isOneToOne: false
+            referencedRelation: 'perfis'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'compromissos_cliente_id_fkey'
+            columns: ['cliente_id']
+            isOneToOne: false
+            referencedRelation: 'clientes'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'compromissos_oportunidade_id_fkey'
+            columns: ['oportunidade_id']
+            isOneToOne: false
+            referencedRelation: 'oportunidades'
+            referencedColumns: ['id']
+          },]
+      }
+      compromisso_participantes: {
+        Row: {
+          compromisso_id: string
+          usuario_id: string
+        }
+        Insert: {
+          compromisso_id: string
+          usuario_id: string
+        }
+        Update: {
+          compromisso_id?: string
+          usuario_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'compromisso_participantes_compromisso_id_fkey'
+            columns: ['compromisso_id']
+            isOneToOne: false
+            referencedRelation: 'compromissos'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'compromisso_participantes_usuario_id_fkey'
+            columns: ['usuario_id']
+            isOneToOne: false
+            referencedRelation: 'perfis'
+            referencedColumns: ['id']
+          },]
+      }
+      tarefas: {
+        Row: {
+          id: string
+          titulo: string
+          descricao: string | null
+          responsavel_id: string
+          prazo: string | null
+          hora: string | null
+          prioridade: string
+          status: string
+          concluida_em: string | null
+          concluida_por: string | null
+          cliente_id: string | null
+          apolice_id: string | null
+          oportunidade_id: string | null
+          operacao_id: string | null
+          compromisso_id: string | null
+          recorrencia: string
+          recorrencia_ate: string | null
+          serie_id: string | null
+          criado_por: string | null
+          criado_em: string
+          atualizado_em: string
+        }
+        Insert: {
+          id?: string
+          titulo: string
+          descricao?: string | null
+          responsavel_id: string
+          prazo?: string | null
+          hora?: string | null
+          prioridade?: string
+          status?: string
+          concluida_em?: string | null
+          concluida_por?: string | null
+          cliente_id?: string | null
+          apolice_id?: string | null
+          oportunidade_id?: string | null
+          operacao_id?: string | null
+          compromisso_id?: string | null
+          recorrencia?: string
+          recorrencia_ate?: string | null
+          serie_id?: string | null
+          criado_por?: string | null
+          criado_em?: string
+          atualizado_em?: string
+        }
+        Update: {
+          id?: string
+          titulo?: string
+          descricao?: string | null
+          responsavel_id?: string
+          prazo?: string | null
+          hora?: string | null
+          prioridade?: string
+          status?: string
+          concluida_em?: string | null
+          concluida_por?: string | null
+          cliente_id?: string | null
+          apolice_id?: string | null
+          oportunidade_id?: string | null
+          operacao_id?: string | null
+          compromisso_id?: string | null
+          recorrencia?: string
+          recorrencia_ate?: string | null
+          serie_id?: string | null
+          criado_por?: string | null
+          criado_em?: string
+          atualizado_em?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'tarefas_responsavel_id_fkey'
+            columns: ['responsavel_id']
+            isOneToOne: false
+            referencedRelation: 'perfis'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'tarefas_criado_por_fkey'
+            columns: ['criado_por']
+            isOneToOne: false
+            referencedRelation: 'perfis'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'tarefas_concluida_por_fkey'
+            columns: ['concluida_por']
+            isOneToOne: false
+            referencedRelation: 'perfis'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'tarefas_cliente_id_fkey'
+            columns: ['cliente_id']
+            isOneToOne: false
+            referencedRelation: 'clientes'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'tarefas_apolice_id_fkey'
+            columns: ['apolice_id']
+            isOneToOne: false
+            referencedRelation: 'apolices'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'tarefas_oportunidade_id_fkey'
+            columns: ['oportunidade_id']
+            isOneToOne: false
+            referencedRelation: 'oportunidades'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'tarefas_operacao_id_fkey'
+            columns: ['operacao_id']
+            isOneToOne: false
+            referencedRelation: 'operacoes_financeiras'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'tarefas_compromisso_id_fkey'
+            columns: ['compromisso_id']
+            isOneToOne: false
+            referencedRelation: 'compromissos'
+            referencedColumns: ['id']
+          },]
+      }
       regras_venda_cruzada: {
         Row: {
           id: string
@@ -2333,6 +2589,12 @@ export type Database = {
         }
       }
       salvar_operacao: { Args: { p_id: string | null; p_dados: Json; p_corretores: Json }; Returns: string }
+      agenda_ocupado: {
+        Args: { p_inicio: string; p_fim: string }
+        Returns: { chave: string; dono_id: string; dono: string; inicio: string; fim: string; dia_inteiro: boolean }[]
+      }
+      rotina_tarefas: { Args: { p_hoje?: string }; Returns: Json }
+      rotina_lembretes_agenda: { Args: Record<string, never>; Returns: Json }
       extrato_corretor: {
         Args: { p_mes?: string; p_corretor?: string }
         Returns: {
@@ -2679,6 +2941,8 @@ export type Comissao = Tabelas['comissoes']['Row']
 export type ModeloImportacao = Tabelas['modelos_importacao']['Row']
 export type Oportunidade = Tabelas['oportunidades']['Row']
 export type Cotacao = Tabelas['cotacoes']['Row']
+export type Tarefa = Tabelas['tarefas']['Row']
+export type Compromisso = Tabelas['compromissos']['Row']
 export type OperacaoFinanceira = Tabelas['operacoes_financeiras']['Row']
 export type ProdutoFinanceiro = Tabelas['produtos_financeiros']['Row']
 export type InstituicaoFinanceira = Tabelas['instituicoes_financeiras']['Row']

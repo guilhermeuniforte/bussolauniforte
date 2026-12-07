@@ -1,0 +1,105 @@
+import { describe, expect, it } from 'vitest'
+import {
+  agruparTarefas,
+  compromissoSchema,
+  diasDaSemana,
+  diasOcupados,
+  grupoDaTarefa,
+  intervaloCompromisso,
+  partesSP,
+  tarefaSchema,
+} from './esquemas'
+
+const U = '11111111-1111-4111-8111-111111111111'
+
+describe('tarefa', () => {
+  const base = {
+    titulo: 'Ligar',
+    responsavel_id: U,
+    prioridade: 'normal',
+    status: 'aberta',
+    recorrencia: 'nenhuma',
+  }
+  it('aceita prazo dd/mm/aaaa e campos vazios', () => {
+    expect(
+      tarefaSchema.parse({ ...base, prazo: '10/12/2026', hora: '', cliente_id: '' }),
+    ).toMatchObject({
+      prazo: '2026-12-10',
+      hora: null,
+      cliente_id: null,
+    })
+  })
+  it('repetir exige prazo; hora exige dia; data final depois do prazo', () => {
+    expect(tarefaSchema.safeParse({ ...base, recorrencia: 'semanal' }).success).toBe(false)
+    expect(tarefaSchema.safeParse({ ...base, hora: '09:00' }).success).toBe(false)
+    expect(
+      tarefaSchema.safeParse({
+        ...base,
+        recorrencia: 'mensal',
+        prazo: '10/12/2026',
+        recorrencia_ate: '01/12/2026',
+      }).success,
+    ).toBe(false)
+  })
+})
+
+describe('compromisso', () => {
+  const base = {
+    titulo: 'Reunião',
+    tipo: 'reuniao',
+    dono_id: U,
+    data: '10/12/2026',
+    participantes: '[]',
+  }
+  it('monta início e fim no fuso de Brasília; sem fim, dura 1 hora', () => {
+    const d = compromissoSchema.parse({ ...base, hora_inicio: '14:00', hora_fim: '' })
+    const { inicio, fim } = intervaloCompromisso(d)
+    expect(inicio).toBe('2026-12-10T14:00:00-03:00')
+    expect(new Date(fim).toISOString()).toBe('2026-12-10T18:00:00.000Z')
+  })
+  it('exige hora (ou dia inteiro) e fim depois do início', () => {
+    expect(compromissoSchema.safeParse(base).success).toBe(false)
+    expect(compromissoSchema.safeParse({ ...base, dia_inteiro: 'on' }).success).toBe(true)
+    expect(
+      compromissoSchema.safeParse({ ...base, hora_inicio: '15:00', hora_fim: '14:00' }).success,
+    ).toBe(false)
+  })
+})
+
+describe('datas', () => {
+  it('semana começa na segunda', () => {
+    expect(diasDaSemana('2026-12-06')).toEqual([
+      '2026-11-30',
+      '2026-12-01',
+      '2026-12-02',
+      '2026-12-03',
+      '2026-12-04',
+      '2026-12-05',
+      '2026-12-06',
+    ])
+  })
+  it('converte para o horário de Brasília e lista os dias ocupados', () => {
+    expect(partesSP('2026-12-11T01:30:00Z')).toEqual({ dia: '2026-12-10', hora: '22:30' })
+    expect(diasOcupados('2026-12-10T12:00:00-03:00', '2026-12-12T10:00:00-03:00')).toEqual([
+      '2026-12-10',
+      '2026-12-11',
+      '2026-12-12',
+    ])
+  })
+  it('agrupa tarefas por prazo e ordena por hora e prioridade', () => {
+    const hoje = '2026-12-06'
+    expect(grupoDaTarefa({ prazo: '2026-12-01', status: 'aberta' }, hoje)).toBe('atrasadas')
+    expect(grupoDaTarefa({ prazo: '2026-12-07', status: 'aberta' }, hoje)).toBe('amanha')
+    expect(grupoDaTarefa({ prazo: null, status: 'aberta' }, hoje)).toBe('sem_prazo')
+    expect(grupoDaTarefa({ prazo: '2026-12-01', status: 'concluida' }, hoje)).toBe('concluidas')
+    const g = agruparTarefas(
+      [
+        { id: 'b', prazo: hoje, hora: null, status: 'aberta', prioridade: 'normal' },
+        { id: 'a', prazo: hoje, hora: null, status: 'aberta', prioridade: 'urgente' },
+        { id: 'c', prazo: hoje, hora: '08:00', status: 'aberta', prioridade: 'baixa' },
+      ],
+      hoje,
+    )
+    expect(g.get('hoje')!.map((t) => t.id)).toEqual(['c', 'a', 'b'])
+  })
+})
