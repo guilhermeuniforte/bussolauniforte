@@ -30,7 +30,7 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
 | ------ | ------------------------------------------------------ | ------ | -------------------------------------------------- |
 | 9      | Comercial: cotações, oportunidades e funil             | ✅     | Aprovado em 04/12/2026                             |
 | 20     | Linha financeira: consórcios, crédito e financiamentos | ✅     | Aprovado em 04/12/2026                             |
-| 10     | Tarefas, agenda e reuniões                             | 🔍     | Em homologação                                     |
+| 10     | Tarefas, agenda e reuniões                             | ✅     | Aprovado em 06/12/2026                             |
 | 11     | Sinistros                                              | ⏳     |                                                    |
 | 12     | Dashboard, metas e relatórios                          | ⏳     | Inclui Modo TV                                     |
 | 13     | Integração com o Outlook                               | ⏳     | Depende da TI da Uniforte; sem IA por padrão (D13) |
@@ -150,3 +150,5 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
   visíveis só ao dono ("Ocupado" para os outros), participantes, lembretes a cada 5 minutos, pauta,
   ata e encaminhamentos da reunião, aba "Tarefas" na ficha do cliente. Avisos de parcelas, cotações e
   tarefas liberados nas preferências de notificação. Migration `tarefas_agenda` só na homologação.
+- **06/12/2026 — Módulo 10 aprovado:** migration `tarefas_agenda` aplicada na produção (versão
+  alinhada); rotinas de tarefas (06:10) e lembretes da agenda (a cada 5 min) agendadas.
