@@ -7,8 +7,10 @@ import { z } from 'zod'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { CabecalhoPagina } from '@/components/padroes/cabecalho-pagina'
-import { CarregandoLista } from '@/components/padroes/estados'
+import { CarregandoLista, EstadoVazio } from '@/components/padroes/estados'
 import { AbasFicha } from '@/features/clientes/componentes/abas-ficha'
+import { ListaSinistros } from '@/features/sinistros/componentes/lista-sinistros'
+import { buscarSinistros } from '@/features/sinistros/dados'
 import { ComercialCliente } from '@/features/comercial/componentes/comercial-cliente'
 import { buscarFunil } from '@/features/comercial/dados'
 import { ListaTarefas } from '@/features/agenda/componentes/tarefas'
@@ -61,6 +63,7 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
     operacoes,
     tarefasCliente,
     corretoresTarefa,
+    sinistrosCliente,
   ] = await Promise.all([
     supabase
       .from('contatos_cliente')
@@ -98,6 +101,7 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
     buscarOperacoes(supabase, { cliente: id }),
     listarTarefas(supabase, { cliente: id, concluidasDesde: somarDias(hojeIso(), -30) }),
     listarCorretores(supabase),
+    buscarSinistros(supabase, { cliente: id }),
     // LGPD: abrir a ficha fica registrado na auditoria.
     supabase.rpc('registrar_acesso', {
       acao: 'visualizacao_sensivel',
@@ -247,7 +251,33 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
               </div>
             ),
           },
-          { valor: 'sinistros', rotulo: 'Sinistros', emBreveModulo: 11 },
+          {
+            valor: 'sinistros',
+            rotulo: 'Sinistros',
+            contador:
+              sinistrosCliente.filter(
+                (x) => !['indenizado', 'negado', 'encerrado'].includes(x.etapa),
+              ).length || undefined,
+            conteudo: (
+              <div className="space-y-3">
+                <div className="flex justify-end">
+                  <Button asChild size="sm">
+                    <Link href={`/sinistros/novo?cliente=${id}`}>Registrar sinistro</Link>
+                  </Button>
+                </div>
+                <ListaSinistros
+                  linhas={sinistrosCliente}
+                  mostrarCliente={false}
+                  vazio={
+                    <EstadoVazio
+                      titulo="Nenhum sinistro"
+                      descricao="Os sinistros deste cliente aparecem aqui."
+                    />
+                  }
+                />
+              </div>
+            ),
+          },
           {
             valor: 'historico',
             rotulo: 'Histórico',

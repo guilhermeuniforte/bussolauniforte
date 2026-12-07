@@ -1,5 +1,7 @@
 import { Suspense } from 'react'
 import { notFound } from 'next/navigation'
+import Link from 'next/link'
+import { Button } from '@/components/ui/button'
 import type { Metadata } from 'next'
 import { z } from 'zod'
 import { SituacaoRenovacao } from '@/features/renovacoes/componentes/situacao-renovacao'
@@ -22,6 +24,8 @@ import {
   type TipoEndosso,
 } from '@/features/apolices/esquemas'
 import { AbasFicha } from '@/features/clientes/componentes/abas-ficha'
+import { ListaSinistros } from '@/features/sinistros/componentes/lista-sinistros'
+import { buscarSinistros } from '@/features/sinistros/dados'
 import { AvisoSalvo } from '@/features/clientes/componentes/aviso-salvo'
 import { contextoClientes } from '@/features/clientes/dados'
 import { EnvioDocumentos } from '@/features/documentos/componentes/envio-documentos'
@@ -74,6 +78,7 @@ async function Detalhe({ params }: { params: Promise<{ id: string }> }) {
     acompanhamento,
     parcelasFin,
     comissoesFin,
+    sinistros,
   ] = await Promise.all([
     supabase.from('itens_apolice').select('*').eq('apolice_id', id).order('criado_em'),
     supabase.from('coberturas').select('*').eq('apolice_id', id).order('criado_em'),
@@ -113,6 +118,7 @@ async function Detalhe({ params }: { params: Promise<{ id: string }> }) {
     supabase.from('renovacoes').select('id, etapa').eq('apolice_id', id).maybeSingle(),
     supabase.rpc('buscar_parcelas', { p_apolice: id }),
     supabase.rpc('buscar_comissoes', { p_apolice: id }),
+    buscarSinistros(supabase, { apolice: id }),
   ])
 
   const situacao = calcularSituacao(a, !!renovacao.data)
@@ -262,6 +268,32 @@ async function Detalhe({ params }: { params: Promise<{ id: string }> }) {
                 parcelas={parcelasFin.data ?? []}
                 comissoes={comissoesFin.data ?? []}
               />
+            ),
+          },
+          {
+            valor: 'sinistros',
+            rotulo: 'Sinistros',
+            contador:
+              sinistros.filter((x) => !['indenizado', 'negado', 'encerrado'].includes(x.etapa))
+                .length || undefined,
+            conteudo: (
+              <div className="space-y-3">
+                <div className="flex justify-end">
+                  <Button asChild size="sm">
+                    <Link href={`/sinistros/novo?apolice=${id}`}>Registrar sinistro</Link>
+                  </Button>
+                </div>
+                <ListaSinistros
+                  linhas={sinistros}
+                  mostrarCliente={false}
+                  vazio={
+                    <EstadoVazio
+                      titulo="Nenhum sinistro nesta apólice"
+                      descricao="Registre aqui quando o cliente comunicar uma ocorrência."
+                    />
+                  }
+                />
+              </div>
             ),
           },
           {
