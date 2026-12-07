@@ -43,7 +43,7 @@ src/integrations/        adaptadores: email (Outlook/Graph), ia (desligada), tra
 supabase/migrations/     migrations versionadas (única forma de mudar o banco)
 tests/e2e/               Playwright (celular, tablet, notebook)
 backup-local/            scripts da máquina Windows de backup diário
-docs/                    ARQUITETURA, DECISOES, MODELO-DE-DADOS, PROGRESSO, BACKUP
+docs/                    ARQUITETURA, DECISOES, MODELO-DE-DADOS, PROGRESSO, BACKUP, SEGURANCA
 ```
 
 ## Convenções de código
