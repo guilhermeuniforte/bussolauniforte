@@ -44,7 +44,7 @@ test('telas públicas sem problemas graves de acessibilidade', async ({ page }) 
   const { default: AxeBuilder } = await import('@axe-core/playwright')
   for (const rota of ['/entrar', '/esqueci-senha', '/instalar', '/offline']) {
     await page.goto(rota)
-    // Contraste do botão laranja da marca (3,1:1) fica fora até a decisão do Guilherme (D123).
+    // Contraste do botão laranja da marca (3,1:1) fica fora: cor mantida por decisão (D123).
     const r = await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa'])
       .disableRules(['color-contrast'])
