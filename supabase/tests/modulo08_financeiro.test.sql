@@ -3,6 +3,8 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
+-- Datas do teste no fuso do sistema (o CI roda em UTC; perto da meia-noite o dia muda).
+set local timezone = 'America/Sao_Paulo';
 
 select plan(24);
 
