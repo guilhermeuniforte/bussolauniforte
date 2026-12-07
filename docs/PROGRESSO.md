@@ -170,3 +170,6 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
   token no Vault, sincronização nos dois sentidos a cada 15 min, depois de salvar e pelo botão,
   particulares como "Ocupado"), tela Configurações → Integrações. Migration `outlook` só na
   homologação.
+- **07/12/2026 — Módulo 13 aprovado:** migration `outlook` aplicada na produção (versão alinhada);
+  rotina a cada 15 min agendada; `url_app` no Vault de produção. Aplicativo "Bussola" no Entra ID
+  com permissões delegadas e consentimento do administrador; segredo vence em 24 meses (12/2028).
