@@ -2366,6 +2366,77 @@ export type Database = {
         Update: { id?: number; usuario_id?: string; id_externo?: string; criado_em?: string }
         Relationships: []
       }
+      jarvis_atalhos: {
+        Row: {
+          id: string
+          frase: string
+          frase_normalizada: string
+          comando: string
+          usuario_id: string | null
+          usos: number
+          criado_por: string | null
+          criado_em: string
+          atualizado_em: string
+        }
+        Insert: {
+          id?: string
+          frase: string
+          frase_normalizada: string
+          comando: string
+          usuario_id?: string | null
+          usos?: number
+          criado_por?: string | null
+          criado_em?: string
+          atualizado_em?: string
+        }
+        Update: {
+          id?: string
+          frase?: string
+          frase_normalizada?: string
+          comando?: string
+          usuario_id?: string | null
+          usos?: number
+          criado_por?: string | null
+          criado_em?: string
+          atualizado_em?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'jarvis_atalhos_criado_por_fkey'
+            columns: ['criado_por']
+            isOneToOne: false
+            referencedRelation: 'perfis'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      jarvis_nao_entendidas: {
+        Row: {
+          id: string
+          usuario_id: string
+          frase: string
+          frase_normalizada: string
+          vezes: number
+          ultima_vez: string
+        }
+        Insert: {
+          id?: string
+          usuario_id?: string
+          frase: string
+          frase_normalizada: string
+          vezes?: number
+          ultima_vez?: string
+        }
+        Update: {
+          id?: string
+          usuario_id?: string
+          frase?: string
+          frase_normalizada?: string
+          vezes?: number
+          ultima_vez?: string
+        }
+        Relationships: []
+      }
       metas: {
         Row: {
           id: string
@@ -2867,6 +2938,8 @@ export type Database = {
     }
     Views: { [_ in never]: never }
     Functions: {
+      jarvis_usar_atalho: { Args: { p_id: string }; Returns: undefined }
+      jarvis_registrar_nao_entendida: { Args: { p_frase: string; p_normalizada: string }; Returns: undefined }
       outlook_salvar_conexao: {
         Args: { p_usuario: string; p_email: string; p_token: string }
         Returns: undefined

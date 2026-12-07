@@ -14,6 +14,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { BotaoBusca } from '@/features/busca/busca-global'
+import { BotaoJarvis } from '@/features/jarvis/componentes/botao-jarvis'
 import { SeletorTema } from '@/features/tema/seletor-tema'
 import { sair } from '@/features/auth/acoes'
 import type { Tema } from '@/features/tema/tema'
@@ -99,6 +100,7 @@ export function Cabecalho({ usuario }: { usuario: UsuarioCabecalho }) {
         <div className="flex flex-1 justify-start">
           <BotaoBusca />
         </div>
+        <BotaoJarvis classeBotao={botaoRedondo} />
         <Sino classeBotao={botaoRedondo} />
         <MenuUsuario usuario={usuario} />
       </div>
