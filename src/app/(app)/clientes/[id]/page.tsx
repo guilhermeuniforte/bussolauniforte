@@ -11,6 +11,9 @@ import { CarregandoLista } from '@/components/padroes/estados'
 import { AbasFicha } from '@/features/clientes/componentes/abas-ficha'
 import { ComercialCliente } from '@/features/comercial/componentes/comercial-cliente'
 import { buscarFunil } from '@/features/comercial/dados'
+import { ListaTarefas } from '@/features/agenda/componentes/tarefas'
+import { listarTarefas } from '@/features/agenda/dados'
+import { hojeIso, somarDias } from '@/features/agenda/esquemas'
 import { CreditoCliente } from '@/features/credito/componentes/credito-cliente'
 import { buscarOperacoes } from '@/features/credito/dados'
 import { AvisoSalvo } from '@/features/clientes/componentes/aviso-salvo'
@@ -27,7 +30,7 @@ import { ExcluirCliente } from '@/features/clientes/componentes/excluir-cliente'
 import { HistoricoCliente } from '@/features/clientes/componentes/historico-cliente'
 import { TOM_STATUS } from '@/features/clientes/componentes/lista-clientes'
 import { VinculosCliente } from '@/features/clientes/componentes/vinculos-cliente'
-import { contextoClientes } from '@/features/clientes/dados'
+import { contextoClientes, listarCorretores } from '@/features/clientes/dados'
 import { STATUS_CLIENTE, TIPOS_CLIENTE, type StatusCliente } from '@/features/clientes/esquemas'
 import { mascaraCpfCnpj } from '@/lib/br/mascaras'
 
@@ -56,6 +59,8 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
     comissoesFin,
     funil,
     operacoes,
+    tarefasCliente,
+    corretoresTarefa,
   ] = await Promise.all([
     supabase
       .from('contatos_cliente')
@@ -91,6 +96,8 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
     supabase.rpc('buscar_comissoes', { p_cliente: id, p_limite: 500 }),
     buscarFunil(supabase, { cliente: id, concluidasDesde: '2000-01-01' }),
     buscarOperacoes(supabase, { cliente: id }),
+    listarTarefas(supabase, { cliente: id, concluidasDesde: somarDias(hojeIso(), -30) }),
+    listarCorretores(supabase),
     // LGPD: abrir a ficha fica registrado na auditoria.
     supabase.rpc('registrar_acesso', {
       acao: 'visualizacao_sensivel',
@@ -213,6 +220,31 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
                 parcelas={parcelasFin.data ?? []}
                 comissoes={comissoesFin.data ?? []}
               />
+            ),
+          },
+          {
+            valor: 'tarefas',
+            rotulo: 'Tarefas',
+            contador:
+              tarefasCliente.filter((t) => t.status === 'aberta' || t.status === 'em_andamento')
+                .length || undefined,
+            conteudo: (
+              <div className="space-y-3">
+                <div className="flex justify-end">
+                  <Button asChild size="sm" variant="contorno">
+                    <Link href={`/agenda/novo?cliente=${id}`}>Agendar compromisso</Link>
+                  </Button>
+                </div>
+                <ListaTarefas
+                  tarefas={tarefasCliente}
+                  corretores={corretoresTarefa}
+                  usuarioId={perfil.id}
+                  hoje={hojeIso()}
+                  vinculo={{ cliente_id: id, cliente_nome: cliente.nome }}
+                  compacta
+                  ehAdmin={ehAdmin}
+                />
+              </div>
             ),
           },
           { valor: 'sinistros', rotulo: 'Sinistros', emBreveModulo: 11 },

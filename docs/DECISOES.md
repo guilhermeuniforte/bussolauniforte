@@ -2,6 +2,17 @@
 
 Cada decisão tem data, o que foi decidido e o motivo. Decisões novas entram no topo.
 
+## 06/12/2026 — Tarefas, agenda e reuniões (Módulo 10)
+
+| #   | Decisão                                                                                                                                                                                                                                                                       | Motivo                                           |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
+| D91 | Tarefas: todos veem tudo (D04). Qualquer um cria para qualquer um; quem recebe é avisado. Só quem criou (ou o admin) exclui; os outros podem cancelar. Prioridade, prazo com hora opcional, ligação a cliente, apólice, oportunidade, operação ou reunião.                    | Equipe pequena que divide o trabalho.            |
+| D92 | Tarefa recorrente (diária, semanal, mensal, anual, com data final opcional): ao concluir, o sistema cria a próxima da série (sem duplicar se reabrir e concluir de novo).                                                                                                     | Evita criar tarefas futuras que poluem a lista.  |
+| D93 | Agenda: compromisso "Particular" é sempre privado — só o dono vê e mexe, inclusive para o admin (D05). Os outros veem "Ocupado" no horário (sem título, local ou descrição). Não liga a cliente nem a tarefa. A auditoria guarda o fato sem o conteúdo (D12).                 | Regra fixa de privacidade.                       |
+| D94 | Compromissos públicos podem ser marcados na agenda de qualquer colega, com participantes (avisados ao serem incluídos), local, link online, cliente, pauta e ata; os encaminhamentos da reunião viram tarefas ligadas a ela.                                                  | Reuniões com a Uniforte e visitas a clientes.    |
+| D95 | Lembretes: rotina a cada 5 minutos (pg_cron) avisa dono e participantes no horário escolhido e já dispara o envio para o celular. Lembrete de particular não mostra o título ("Compromisso particular às 17:00"). Resumo diário das tarefas (para hoje e atrasadas) às 06:10. | Mesmo horário dos avisos do comercial, a pedido. |
+| D96 | Semana começa na segunda; horários em Brasília (UTC-3, sem horário de verão). A sincronização com o Outlook fica para o Módulo 13 (coluna `id_externo` já reservada).                                                                                                         | —                                                |
+
 ## 04/12/2026 — Linha financeira (Módulo 20)
 
 | #   | Decisão                                                                                                                                                                                                                                                                                                                    | Motivo                                                               |

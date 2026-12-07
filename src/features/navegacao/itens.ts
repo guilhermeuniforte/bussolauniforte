@@ -77,7 +77,12 @@ export const SECOES_MENU: SecaoMenu[] = [
         icone: Handshake,
         palavras: ['cotações', 'funil', 'oportunidades', 'venda cruzada', 'prospect'],
       },
-      { rotulo: 'Tarefas e Agenda', href: '/agenda', icone: CalendarCheck, emBreveModulo: 10 },
+      {
+        rotulo: 'Tarefas e Agenda',
+        href: '/agenda',
+        icone: CalendarCheck,
+        palavras: ['tarefas', 'compromisso', 'reunião', 'ata', 'calendário'],
+      },
       { rotulo: 'Sinistros', href: '/sinistros', icone: ShieldAlert, emBreveModulo: 11 },
       {
         rotulo: 'Documentos',

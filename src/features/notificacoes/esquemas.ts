@@ -3,9 +3,9 @@ import { z } from 'zod'
 /** Tipos que o usuário pode ligar/desligar no aparelho (os outros chegam nos próximos módulos). */
 export const TIPOS_NOTIFICACAO = {
   renovacao: { rotulo: 'Renovações', disponivel: true },
-  parcela: { rotulo: 'Parcelas em atraso', disponivel: false },
-  tarefa: { rotulo: 'Tarefas', disponivel: false },
-  cotacao: { rotulo: 'Cotações', disponivel: false },
+  parcela: { rotulo: 'Parcelas em atraso', disponivel: true },
+  tarefa: { rotulo: 'Tarefas e agenda', disponivel: true },
+  cotacao: { rotulo: 'Cotações e follow-up', disponivel: true },
   sinistro: { rotulo: 'Sinistros', disponivel: false },
 } as const
 export type TipoNotificacao = keyof typeof TIPOS_NOTIFICACAO
