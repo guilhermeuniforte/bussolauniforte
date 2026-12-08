@@ -7,18 +7,24 @@ import { Button } from '@/components/ui/button'
 import { alterarSituacao, gerarLinkRedefinicao } from '../acoes'
 import type { EstadoLink } from '../esquemas'
 import { CaixaLink } from './caixa-link'
+import { ExcluirUsuario, type OpcaoUsuario } from './excluir-usuario'
 
 /** Ações de uma linha da lista de usuários. Desativar pede uma segunda confirmação. */
 export function AcoesUsuario({
   id,
   nome,
+  email,
   ativo,
   ehVoceMesmo,
+  destinos,
 }: {
   id: string
   nome: string
+  email: string
   ativo: boolean
   ehVoceMesmo: boolean
+  /** Usuários ativos que podem receber o histórico se este for excluído. */
+  destinos: OpcaoUsuario[]
 }) {
   const [pendente, iniciar] = useTransition()
   const [confirmando, setConfirmando] = useState(false)
@@ -100,6 +106,9 @@ export function AcoesUsuario({
               <UserCheck aria-hidden /> Reativar
             </Button>
           ))}
+        {!ehVoceMesmo && !confirmando && (
+          <ExcluirUsuario id={id} nome={nome} email={email} destinos={destinos} />
+        )}
       </div>
       {erro && <Alert tom="erro">{erro}</Alert>}
       {linkSenha?.link && <CaixaLink link={linkSenha.link} para={linkSenha.para} tipo="senha" />}

@@ -119,3 +119,58 @@ export async function alterarSituacao(
   revalidatePath('/admin/usuarios')
   return {}
 }
+
+export type Vinculos = {
+  apolices: number
+  comissoes: number
+  consorcios: number
+  oportunidades: number
+  tarefas: number
+  sinistros: number
+  clientes: number
+}
+
+/** O que está ligado ao usuário (para decidir se a exclusão precisa de transferência). */
+export async function consultarVinculos(
+  usuarioId: string,
+): Promise<{ vinculos?: Vinculos; erro?: string }> {
+  await exigirAdmin()
+  const id = idUsuarioSchema.safeParse(usuarioId)
+  if (!id.success) return { erro: 'Usuário inválido.' }
+  const supabase = await criarClienteServidor()
+  const { data, error } = await supabase.rpc('vinculos_usuario', { p_id: id.data })
+  if (error) return { erro: 'Não foi possível consultar o histórico do usuário.' }
+  return { vinculos: data as Vinculos }
+}
+
+/**
+ * Exclui o usuário (login, perfil e o que é só dele). Com histórico, transfere tudo para
+ * `destinoId` na mesma transação. Pela sessão do admin: a função confere permissão e regras.
+ */
+export async function excluirUsuario(
+  usuarioId: string,
+  destinoId: string | null,
+): Promise<{ erro?: string; transferidoPara?: string | null }> {
+  const admin = await exigirAdmin()
+  const id = idUsuarioSchema.safeParse(usuarioId)
+  const destino = destinoId ? idUsuarioSchema.safeParse(destinoId) : null
+  if (!id.success || (destino && !destino.success)) return { erro: 'Usuário inválido.' }
+  if (id.data === admin.id) return { erro: 'Você não pode excluir a si mesmo.' }
+
+  const supabase = await criarClienteServidor()
+  const { data, error } = await supabase.rpc('excluir_usuario', {
+    p_id: id.data,
+    p_destino: destino?.success ? destino.data : undefined,
+  })
+  if (error) {
+    return {
+      erro: ['42501', '23514', 'P0002'].includes(error.code ?? '')
+        ? error.message
+        : 'Não foi possível excluir o usuário. Tente de novo.',
+    }
+  }
+  revalidatePath('/admin/usuarios')
+  return {
+    transferidoPara: (data as { transferido_para: string | null } | null)?.transferido_para ?? null,
+  }
+}

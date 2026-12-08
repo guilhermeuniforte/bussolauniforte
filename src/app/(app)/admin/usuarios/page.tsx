@@ -34,7 +34,7 @@ async function Conteudo() {
     <div className="space-y-6">
       <CabecalhoPagina
         titulo="Usuários"
-        descricao="Convide a equipe, desative acessos e gere links de senha."
+        descricao="Convide a equipe, desative ou exclua acessos e gere links de senha."
         voltarPara="/configuracoes"
       />
 
@@ -72,8 +72,12 @@ async function Conteudo() {
               <AcoesUsuario
                 id={u.id}
                 nome={u.nome}
+                email={u.email}
                 ativo={u.ativo}
                 ehVoceMesmo={u.id === admin.id}
+                destinos={(usuarios ?? [])
+                  .filter((d) => d.ativo && d.id !== u.id)
+                  .map((d) => ({ id: d.id, nome: d.nome }))}
               />
             </li>
           ))}
