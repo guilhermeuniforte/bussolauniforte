@@ -3198,6 +3198,8 @@ export type Database = {
       email_desfazer: { Args: { p_id: string }; Returns: string }
       importar_itens: { Args: { p_importacao: string; p_itens: Json; p_opcoes?: Json }; Returns: Json }
       desfazer_importacao_planilha: { Args: { p_id: string }; Returns: Json }
+      vinculos_usuario: { Args: { p_id: string }; Returns: Json }
+      excluir_usuario: { Args: { p_id: string; p_destino?: string }; Returns: Json }
       rotina_relatorio_emails: { Args: never; Returns: Json }
       jarvis_usar_atalho: { Args: { p_id: string }; Returns: undefined }
       jarvis_registrar_nao_entendida: { Args: { p_frase: string; p_normalizada: string }; Returns: undefined }

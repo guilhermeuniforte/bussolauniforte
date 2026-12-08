@@ -203,3 +203,6 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
   todos os clientes, apólices (com parcelas, comissões, veículos e itens), consórcios, cadastros de
   consórcio e histórico de importações. Ficaram usuários, seguradoras, ramos, configurações, agenda
   (sem cliente ligado) e o de-para de nomes. A carga real será feita pela tela de importação.
+- **07/12/2026 — Módulo 1.1:** excluir usuário em Usuários (só admin): direto sem histórico; com
+  histórico, transferindo tudo para outro usuário na mesma transação; auditoria da exclusão.
+  Migration `excluir_usuario` só na homologação.
