@@ -33,7 +33,7 @@ export function destinoSeguro(destino: string | null | undefined, padrao = '/') 
 
 export type TipoLink = 'invite' | 'recovery'
 
-/** Link que o admin envia: abre /auth/confirmar, que valida o token e leva a "definir senha". */
+/** Link que o admin envia: abre /auth/confirmar; o botão de lá valida o token e leva a "definir senha". */
 export function montarLinkConfirmacao(origem: string, tokenHash: string, tipo: TipoLink) {
   const url = new URL('/auth/confirmar', origem)
   url.searchParams.set('token_hash', tokenHash)

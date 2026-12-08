@@ -27,10 +27,18 @@ test('o login valida os campos antes de consultar o servidor', async ({ page }) 
   await expect(page.getByText('Informe a senha.')).toBeVisible()
 })
 
-test('link de convite inválido volta ao login com aviso', async ({ page }) => {
-  await page.goto('/auth/confirmar?token_hash=invalido')
+test('abrir o link de convite não usa o token: só o clique no botão', async ({ page }) => {
+  // Pré-visualizações (WhatsApp, Outlook, Teams) abrem o link sozinhas; não podem gastá-lo.
+  await page.goto('/auth/confirmar?token_hash=tokeninvalido123&type=invite')
+  await expect(page).toHaveURL(/\/auth\/confirmar/)
+  await page.getByRole('button', { name: 'Criar minha senha' }).click()
   await expect(page).toHaveURL(/aviso=link-invalido/)
   await expect(page.getByText(/expirou ou já foi usado/)).toBeVisible()
+})
+
+test('link de convite incompleto avisa sem botão', async ({ page }) => {
+  await page.goto('/auth/confirmar?token_hash=invalido')
+  await expect(page.getByText(/link está incompleto/)).toBeVisible()
 })
 
 test('a página de esqueci minha senha orienta a pedir o link ao admin', async ({ page }) => {
