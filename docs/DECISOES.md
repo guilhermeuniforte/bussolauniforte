@@ -2,6 +2,12 @@
 
 Cada decisão tem data, o que foi decidido e o motivo. Decisões novas entram no topo.
 
+## 07/12/2026 — Link de convite gasto pela pré-visualização (correção)
+
+| #    | Decisão                                                                                                                                                                     | Motivo                                                                                                                                                                       |
+| ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| D136 | O link de convite/redefinição abre a tela "Confirmar acesso" com o botão **Criar minha senha**; o token de uso único só é validado no clique (POST), nunca ao abrir o link. | WhatsApp, Outlook e Teams abrem o link sozinhos para montar a pré-visualização e gastavam o token: a pessoa via "link expirado" (visto nos registros do Auth em 07/12/2026). |
+
 ## 07/12/2026 — Excluir usuário (Módulo 1.1)
 
 | #    | Decisão                                                                                                                                                                                                                                                                                                                                                                                                                 | Motivo                                                                                                              |

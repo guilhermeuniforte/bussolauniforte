@@ -208,3 +208,5 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
   Migration `excluir_usuario` só na homologação.
 - **07/12/2026 — Módulo 1.1 aprovado:** migration `excluir_usuario` aplicada na produção (versão
   alinhada).
+- **07/12/2026 — Correção do convite:** link de convite/senha só é validado no clique do botão
+  (pré-visualizações gastavam o link, D136).

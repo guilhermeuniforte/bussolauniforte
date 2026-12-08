@@ -71,3 +71,19 @@ export async function definirSenha(
   await supabase.rpc('registrar_acesso', { acao: 'login' })
   redirect('/')
 }
+
+/**
+ * Valida o link de convite ou de redefinição de senha. Só roda quando a pessoa clica no botão
+ * (POST): pré-visualizações de WhatsApp, Outlook e Teams abrem o link (GET) e, se a validação
+ * fosse na abertura, gastariam o token de uso único antes da pessoa.
+ */
+export async function confirmarLink(formData: FormData) {
+  const tokenHash = String(formData.get('token_hash') ?? '')
+  const tipo = String(formData.get('type') ?? '')
+  if (/^[A-Za-z0-9_-]{10,200}$/.test(tokenHash) && (tipo === 'invite' || tipo === 'recovery')) {
+    const supabase = await criarClienteServidor()
+    const { error } = await supabase.auth.verifyOtp({ type: tipo, token_hash: tokenHash })
+    if (!error) redirect('/definir-senha')
+  }
+  redirect('/entrar?aviso=link-invalido')
+}
