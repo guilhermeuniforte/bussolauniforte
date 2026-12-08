@@ -206,3 +206,5 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
 - **07/12/2026 — Módulo 1.1:** excluir usuário em Usuários (só admin): direto sem histórico; com
   histórico, transferindo tudo para outro usuário na mesma transação; auditoria da exclusão.
   Migration `excluir_usuario` só na homologação.
+- **07/12/2026 — Módulo 1.1 aprovado:** migration `excluir_usuario` aplicada na produção (versão
+  alinhada).
