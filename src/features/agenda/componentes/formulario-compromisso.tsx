@@ -1,6 +1,6 @@
 'use client'
 
-import { useActionState, useState } from 'react'
+import { startTransition, useActionState, useState } from 'react'
 import { Lock } from 'lucide-react'
 import { Alert } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
@@ -79,8 +79,20 @@ export function FormularioCompromisso({
   const particular = tipo === 'pessoal'
 
   return (
-    <form action={enviar} className="space-y-6" noValidate>
-      {estado.erro && <Alert tom="erro">{estado.erro}</Alert>}
+    <form
+      className="space-y-6"
+      noValidate
+      // Envio manual (sem action=): o React não limpa os campos quando volta um aviso ou erro.
+      onSubmit={(ev) => {
+        ev.preventDefault()
+        const dados = new FormData(ev.currentTarget)
+        startTransition(() => enviar(dados))
+      }}
+    >
+      {estado.erro && (
+        <Alert tom={estado.confirmarPassado ? 'atencao' : 'erro'}>{estado.erro}</Alert>
+      )}
+      {estado.confirmarPassado && <input type="hidden" name="confirmar_passado" value="1" />}
       <input type="hidden" name="cliente_id" value={particular ? '' : (cliente?.id ?? '')} />
       <input
         type="hidden"
