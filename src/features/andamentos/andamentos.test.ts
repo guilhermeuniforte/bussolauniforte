@@ -5,6 +5,7 @@ import {
   haQuanto,
   lerAbaAndamento,
   lerSituacaoAndamento,
+  tituloBloco,
   tomDoMovimento,
 } from './tipos'
 
@@ -73,5 +74,31 @@ describe('formulários (Zod)', () => {
       true,
     )
     expect(vincularAndamentoSchema.safeParse({ id, referencia: '12' }).success).toBe(false)
+  })
+})
+
+describe('bloco de cada caso', () => {
+  const base = {
+    titulo: 'RE: Documentos',
+    cliente_nome: 'Transportes Ágil',
+    ramo: null,
+    numero_apolice: null,
+    numero_sinistro: null,
+  }
+  it('sinistro mostra o número do sinistro e o cliente', () => {
+    expect(tituloBloco({ ...base, tipo: 'sinistro', numero_sinistro: '531.2026.00123' })).toEqual({
+      titulo: 'Sinistro 531.2026.00123',
+      cliente: 'Transportes Ágil',
+    })
+  })
+  it('endosso mostra ramo e apólice; sem número, o assunto; sem cliente, avisa', () => {
+    expect(
+      tituloBloco({ ...base, tipo: 'endosso', ramo: 'RCTR-C', numero_apolice: '5500038425' })
+        .titulo,
+    ).toBe('Endosso RCTR-C 5500038425')
+    expect(tituloBloco({ ...base, tipo: 'cotacao', cliente_nome: null })).toEqual({
+      titulo: 'Cotação RE: Documentos',
+      cliente: 'Cliente não vinculado',
+    })
   })
 })

@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
+import { z } from 'zod'
 import { obterUsuarioAtual } from '@/features/auth/sessao'
 import { errosPorCampo } from '@/features/auth/esquemas'
 import { criarClienteServidor } from '@/lib/supabase/cliente-servidor'
@@ -113,5 +114,29 @@ export async function mudarSituacaoAndamento(entrada: {
   })
   if (error) return { erro: mensagem(error.code, error.message) }
   atualizar(d.data.id)
+  return { ok: true }
+}
+
+const idSchema = z.uuid()
+
+/** Remove o caso inteiro (com o histórico). */
+export async function excluirAndamento(id: string): Promise<EstadoAndamento> {
+  await obterUsuarioAtual()
+  if (!idSchema.safeParse(id).success) return { erro: 'Caso inválido.' }
+  const supabase = await criarClienteServidor()
+  const { error } = await supabase.rpc('andamento_excluir', { p_id: id })
+  if (error) return { erro: mensagem(error.code, error.message) }
+  atualizar(id)
+  return { ok: true }
+}
+
+/** Remove um item do histórico. */
+export async function excluirMovimento(id: string, casoId: string): Promise<EstadoAndamento> {
+  await obterUsuarioAtual()
+  if (!idSchema.safeParse(id).success) return { erro: 'Item inválido.' }
+  const supabase = await criarClienteServidor()
+  const { error } = await supabase.rpc('andamento_excluir_movimento', { p_id: id })
+  if (error) return { erro: mensagem(error.code, error.message) }
+  atualizar(casoId)
   return { ok: true }
 }

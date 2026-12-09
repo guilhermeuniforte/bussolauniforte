@@ -8,6 +8,8 @@ import { CarregandoLista } from '@/components/padroes/estados'
 import { LinhaDoTempo } from '@/components/padroes/linha-do-tempo'
 import {
   AnotarAndamento,
+  ExcluirAndamento,
+  ExcluirMovimento,
   SituacaoAndamento,
   VincularAndamento,
 } from '@/features/andamentos/componentes/acoes-andamento'
@@ -64,6 +66,7 @@ async function Conteudo({ params }: { params: Params }) {
           <div className="flex flex-wrap gap-2">
             {!caso.cliente_id && <VincularAndamento id={caso.id} />}
             <SituacaoAndamento id={caso.id} situacao={caso.situacao} />
+            <ExcluirAndamento id={caso.id} voltarPara={`/andamentos?aba=${caso.tipo}`} />
           </div>
         }
       />
@@ -135,6 +138,7 @@ async function Conteudo({ params }: { params: Params }) {
             titulo: m.resumo,
             autor: autorDoMovimento(m, nomes),
             tom: tomDoMovimento(m.tipo),
+            acao: <ExcluirMovimento id={m.id} casoId={caso.id} />,
           }))}
         />
         <p className="text-muted-foreground text-xs">

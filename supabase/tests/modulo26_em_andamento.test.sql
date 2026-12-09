@@ -4,7 +4,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(12);
+select plan(14);
 
 insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-0000-0000-0000000026a1', 'teste.ana26@exemplo.com', '{"nome":"Ana Vinte e Seis"}'),
@@ -76,6 +76,12 @@ select results_eq(
   'Histórico: e-mail enviado, anotação e encerramento, com quem fez');
 select ok(not exists (select 1 from public.andamentos_listar('cotacao', 'aberto') where titulo = 'Cotação seguro frota'),
   'Encerrado sai da lista dos abertos');
+select public.andamento_excluir_movimento((select m.id from public.andamento_movimentos m
+  join public.andamentos a on a.id = m.andamento_id where a.titulo = 'Cotação seguro frota' and m.tipo = 'nota'));
+select is((select count(*)::int from public.andamento_movimentos m join public.andamentos a on a.id = m.andamento_id
+            where a.titulo = 'Cotação seguro frota'), 2, 'Remove um item do histórico');
+select public.andamento_excluir((select id from public.andamentos where titulo = 'Cotação seguro frota'));
+select ok(not exists (select 1 from public.andamentos where titulo = 'Cotação seguro frota'), 'Remove o caso inteiro');
 reset role;
 
 select * from finish();

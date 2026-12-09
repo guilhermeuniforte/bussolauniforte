@@ -1,18 +1,22 @@
 'use client'
 
 import { useActionState, useEffect, useRef, useTransition } from 'react'
-import { CheckCircle2, Link2, Plus, RotateCcw } from 'lucide-react'
+import { CheckCircle2, Link2, Plus, RotateCcw, Trash2, X } from 'lucide-react'
+import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
 import { Alert } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
+import { ConfirmarAcao } from '@/components/padroes/confirmar-acao'
 import { DialogoFormulario } from '@/components/padroes/dialogo-formulario'
 import { Campo } from '@/features/auth/componentes/campo'
 import { CampoSelecao } from '@/features/cadastros/componentes/dialogo-cadastro'
 import {
   anotarAndamento,
   criarAndamento,
+  excluirAndamento,
+  excluirMovimento,
   mudarSituacaoAndamento,
   vincularAndamento,
   type EstadoAndamento,
@@ -137,9 +141,9 @@ export function AnotarAndamento({ id }: { id: string }) {
   return (
     <form ref={form} action={enviar} className="space-y-2" noValidate>
       <input type="hidden" name="id" value={id} />
-      <Label htmlFor="texto">Anotar andamento</Label>
+      <Label htmlFor={`texto-${id}`}>Anotar andamento</Label>
       <Textarea
-        id="texto"
+        id={`texto-${id}`}
         name="texto"
         rows={2}
         maxLength={600}
@@ -155,5 +159,56 @@ export function AnotarAndamento({ id }: { id: string }) {
         </Button>
       </div>
     </form>
+  )
+}
+
+/** Remover o caso inteiro (com confirmação). Na ficha, volta para a lista. */
+export function ExcluirAndamento({ id, voltarPara }: { id: string; voltarPara?: string }) {
+  const router = useRouter()
+  return (
+    <ConfirmarAcao
+      titulo="Remover este caso?"
+      descricao="O caso e todo o histórico dele saem do Em andamento. Isso não apaga e-mails, apólices nem sinistros."
+      textoConfirmar="Remover caso"
+      aoConfirmar={async () => {
+        const r = await excluirAndamento(id)
+        if (r.erro) toast.error(r.erro)
+        else {
+          toast.success('Caso removido.')
+          if (voltarPara) router.push(voltarPara)
+        }
+      }}
+      gatilho={
+        <Button variant="fantasma" size="sm">
+          <Trash2 aria-hidden /> Remover
+        </Button>
+      }
+    />
+  )
+}
+
+/** Remover um item do histórico (com confirmação). */
+export function ExcluirMovimento({ id, casoId }: { id: string; casoId: string }) {
+  return (
+    <ConfirmarAcao
+      titulo="Remover este item do histórico?"
+      descricao="Só este registro sai do histórico do caso."
+      textoConfirmar="Remover item"
+      aoConfirmar={async () => {
+        const r = await excluirMovimento(id, casoId)
+        if (r.erro) toast.error(r.erro)
+        else toast.success('Item removido.')
+      }}
+      gatilho={
+        <Button
+          variant="fantasma"
+          size="sm"
+          aria-label="Remover item do histórico"
+          title="Remover item"
+        >
+          <X aria-hidden />
+        </Button>
+      }
+    />
   )
 }

@@ -8,6 +8,8 @@ export type EventoLinhaDoTempo = {
   descricao?: string
   autor?: string
   tom?: 'padrao' | 'destaque' | 'erro'
+  /** Botão opcional no canto do item (ex.: remover). */
+  acao?: React.ReactNode
 }
 
 /** Histórico em ordem cronológica (mais recente primeiro), usado nas fichas e na auditoria. */
@@ -27,7 +29,10 @@ export function LinhaDoTempo({ eventos }: { eventos: EventoLinhaDoTempo[] }) {
             )}
             aria-hidden
           />
-          <p className="text-foreground text-sm font-medium">{e.titulo}</p>
+          <div className="flex items-start justify-between gap-2">
+            <p className="text-foreground text-sm font-medium">{e.titulo}</p>
+            {e.acao && <div className="-mt-1 shrink-0">{e.acao}</div>}
+          </div>
           {e.descricao && <p className="text-muted-foreground mt-0.5 text-sm">{e.descricao}</p>}
           <p className="text-muted-foreground mt-1 text-xs">
             <time dateTime={new Date(e.quando).toISOString()}>{formatarDataHora(e.quando)}</time>
