@@ -218,3 +218,4 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
   aplicada na produção (versão alinhada).
 - **09/12/2026 — Contatos do cliente:** vários telefones (com WhatsApp) e e-mails por contato;
   "Parentesco" em pessoa física (D140). Migration `contatos_varios_telefones` só na homologação.
+- **09/12/2026 — Contatos aprovado:** migration `contatos_varios_telefones` aplicada na produção.
