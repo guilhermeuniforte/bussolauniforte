@@ -4,7 +4,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(8);
+select plan(10);
 
 insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-0000-0000-0000000024a1', 'teste.ana24@exemplo.com', '{"nome":"Ana Vinte e Quatro"}');
@@ -16,8 +16,18 @@ insert into public.clientes (id, tipo, nome, documento, data_nascimento) values
   ('10000000-0000-0000-0000-0000000024b3', 'pj', 'Empresa Janeiro 24', '11222333000181', '2010-01-02'),
   ('10000000-0000-0000-0000-0000000024b4', 'pj', 'Empresa Sem Data 24', '11444777000161', null);
 
+insert into public.contatos_cliente (cliente_id, nome, cargo, data_nascimento) values
+  ('10000000-0000-0000-0000-0000000024b3', 'Contato Sócio 24', 'Sócio', '1975-03-10');
+
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000024a1","role":"authenticated"}', true);
+insert into public.pessoas_aniversario (nome, data_nascimento, relacao) values ('Pessoa Avulsa 24', '1990-03-11', 'Gerente da seguradora');
+select results_eq(
+  $$ select nome, origem, vinculo from public.aniversariantes('2027-03-01', '2027-03-31') where nome like '% 24' order by dia $$,
+  $$ values ('Contato Sócio 24'::text, 'contato'::text, 'Sócio · Empresa Janeiro 24'::text),
+            ('Pessoa Avulsa 24', 'pessoa', 'Gerente da seguradora') $$,
+  'Contatos dos clientes e pessoas incluídas entram na lista, com a empresa ou relação');
+select lives_ok($$ delete from public.pessoas_aniversario where nome = 'Pessoa Avulsa 24' $$, 'Usuário remove pessoa incluída');
 
 select results_eq(
   $$ select nome, dia, anos from public.aniversariantes('2026-12-29', '2027-01-04')

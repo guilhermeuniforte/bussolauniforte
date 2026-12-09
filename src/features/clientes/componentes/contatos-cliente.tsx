@@ -1,13 +1,15 @@
 'use client'
 
-import { Mail, MessageCircle, Pencil, Phone, Plus, Star } from 'lucide-react'
+import { Cake, Mail, MessageCircle, Pencil, Phone, Plus, Star } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
+import { CampoMascara } from '@/components/padroes/campo-mascara'
 import { DialogoFormulario } from '@/components/padroes/dialogo-formulario'
 import { EstadoVazio } from '@/components/padroes/estados'
 import { Campo } from '@/features/auth/componentes/campo'
+import { formatarData } from '@/lib/formatadores'
 import type { ContatoCliente } from '@/lib/supabase/database.types'
 import { salvarItem } from '../acoes'
 import { BotaoExcluirItem } from './botao-excluir-item'
@@ -74,6 +76,15 @@ function FormularioContato({
               tipo="telefone"
               iniciais={telefonesDe(contato)}
               erro={e.campos?.telefones}
+            />
+            <CampoMascara
+              nome="data_nascimento"
+              rotulo="Data de nascimento (aniversário)"
+              mascara="data"
+              inputMode="numeric"
+              placeholder="dd/mm/aaaa"
+              valorInicial={contato?.data_nascimento ? formatarData(contato.data_nascimento) : ''}
+              erro={e.campos?.data_nascimento}
             />
             <ListaValores
               nome="emails"
@@ -144,6 +155,12 @@ export function ContatosCliente({
                       )}
                     </p>
                     {c.cargo && <p className="text-muted-foreground text-xs">{c.cargo}</p>}
+                    {c.data_nascimento && (
+                      <p className="text-muted-foreground flex items-center gap-1 text-xs">
+                        <Cake className="size-3" aria-hidden />{' '}
+                        {formatarData(c.data_nascimento).slice(0, 5)}
+                      </p>
+                    )}
                   </div>
                   <div className="flex">
                     <FormularioContato clienteId={clienteId} contato={c} pf={pf} />

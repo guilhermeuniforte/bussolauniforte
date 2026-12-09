@@ -2,6 +2,12 @@
 
 Cada decisão tem data, o que foi decidido e o motivo. Decisões novas entram no topo.
 
+## 09/12/2026 — Incluir pessoas nos aniversários
+
+| #    | Decisão                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | Motivo                                                                                |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| D154 | A lista de aniversários passa a ter três origens: **clientes** (nascimento ou fundação), **contatos dos clientes** (campo novo "Data de nascimento" no contato, aparece com cargo e empresa) e **pessoas incluídas à mão** (tabela `pessoas_aniversario`: nome, data, telefone, e-mail, empresa/relação, observação; botão "Incluir pessoa" e aba "Pessoas incluídas", com editar e remover). Todos os usuários ativos veem e editam. Entram na tela, no card do Início e no resumo diário. | Pedido do Guilherme: incluir pessoas que não são clientes e os contatos das empresas. |
+
 ## 09/12/2026 — Em andamento em blocos
 
 | #    | Decisão                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | Motivo                                                                                              |

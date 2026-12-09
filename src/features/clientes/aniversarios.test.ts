@@ -61,3 +61,29 @@ describe('aniversariantes', () => {
     expect(linkWhatsApp('9999-0000')).toBeNull()
   })
 })
+
+describe('pessoas incluídas e contatos (24.1)', () => {
+  it('link vai para o cliente, ou para a empresa do contato/pessoa; sem empresa, sem link', async () => {
+    const { linkAniversario, rotuloOrigem } = await import('./aniversarios')
+    expect(linkAniversario({ origem: 'cliente', id: 'c1', cliente_id: 'c1' })).toBe('/clientes/c1')
+    expect(linkAniversario({ origem: 'contato', id: 'k1', cliente_id: 'c2' })).toBe('/clientes/c2')
+    expect(linkAniversario({ origem: 'pessoa', id: 'p1', cliente_id: null })).toBe(null)
+    expect(rotuloOrigem('contato')).toBe('Contato de cliente')
+    expect(rotuloOrigem('pessoa')).toBe('Incluída à mão')
+    expect(rotuloOrigem('cliente')).toBe(null)
+  })
+  it('formulário da pessoa exige nome e data válida', async () => {
+    const { pessoaAniversarioSchema } = await import('./esquemas')
+    expect(
+      pessoaAniversarioSchema.safeParse({ nome: 'Maria Souza', data_nascimento: '10/03/1980' })
+        .success,
+    ).toBe(true)
+    expect(
+      pessoaAniversarioSchema.safeParse({ nome: 'Maria Souza', data_nascimento: '' }).success,
+    ).toBe(false)
+    expect(
+      pessoaAniversarioSchema.safeParse({ nome: 'Maria Souza', data_nascimento: '31/02/1980' })
+        .success,
+    ).toBe(false)
+  })
+})

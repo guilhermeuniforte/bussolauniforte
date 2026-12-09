@@ -10,6 +10,7 @@ import {
   type DadosResumo,
   type TarefaDia,
 } from '@/features/emails/modelos'
+import { linkAniversario } from '@/features/clientes/aniversarios'
 import { enviarEmail } from '@/integrations/email/gmail'
 import { autorizarRotina, enviarUmaVez, naoAutorizado } from '@/lib/rotinas'
 
@@ -49,6 +50,8 @@ export async function POST(request: Request) {
       tipo: a.tipo,
       anos: a.anos,
       telefone: a.telefone,
+      vinculo: a.vinculo,
+      link: linkAniversario(a),
     })),
   }
 

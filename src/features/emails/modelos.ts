@@ -193,6 +193,10 @@ export type Aniversario = {
   tipo: string
   anos: number
   telefone: string | null
+  /** Contato ou pessoa incluída: cargo/relação e empresa. */
+  vinculo?: string | null
+  /** Link no sistema (null = sem link; ausente = ficha do cliente). */
+  link?: string | null
 }
 
 export type DadosResumo = {
@@ -209,8 +213,8 @@ const itemApolice = (a: ApoliceVencendo) => ({
 })
 const itemAniversario = (a: Aniversario) => ({
   principal: a.nome,
-  detalhe: `${a.tipo === 'pj' ? `${a.anos} anos de fundação` : `${a.anos} anos`}${a.telefone ? ` · ${a.telefone}` : ''}`,
-  link: `/clientes/${a.id}`,
+  detalhe: `${a.tipo === 'pj' ? `${a.anos} anos de fundação` : `${a.anos} anos`}${a.vinculo ? ` · ${a.vinculo}` : ''}${a.telefone ? ` · ${a.telefone}` : ''}`,
+  link: a.link === undefined ? `/clientes/${a.id}` : (a.link ?? undefined),
 })
 const horaCompromisso = (c: CompromissoDia) => (c.dia_inteiro ? 'Dia inteiro' : horaSP(c.inicio))
 

@@ -394,6 +394,50 @@ export type Database = {
           { foreignKeyName: 'emails_saida_compromisso_id_fkey'; columns: ['compromisso_id']; isOneToOne: false; referencedRelation: 'compromissos'; referencedColumns: ['id'] },
         ]
       }
+      pessoas_aniversario: {
+        Row: {
+          id: string
+          nome: string
+          data_nascimento: string
+          telefone: string | null
+          email: string | null
+          relacao: string | null
+          cliente_id: string | null
+          observacoes: string | null
+          criado_por: string | null
+          criado_em: string
+          atualizado_em: string
+        }
+        Insert: {
+          id?: string
+          nome: string
+          data_nascimento: string
+          telefone?: string | null
+          email?: string | null
+          relacao?: string | null
+          cliente_id?: string | null
+          observacoes?: string | null
+          criado_por?: string | null
+          criado_em?: string
+          atualizado_em?: string
+        }
+        Update: {
+          id?: string
+          nome?: string
+          data_nascimento?: string
+          telefone?: string | null
+          email?: string | null
+          relacao?: string | null
+          cliente_id?: string | null
+          observacoes?: string | null
+          criado_por?: string | null
+          criado_em?: string
+          atualizado_em?: string
+        }
+        Relationships: [
+          { foreignKeyName: 'pessoas_aniversario_cliente_id_fkey'; columns: ['cliente_id']; isOneToOne: false; referencedRelation: 'clientes'; referencedColumns: ['id'] },
+        ]
+      }
       faturas: {
         Row: {
           id: string
@@ -460,6 +504,7 @@ export type Database = {
           emails: string[]
           principal: boolean
           observacoes: string | null
+          data_nascimento: string | null
           criado_em: string
           atualizado_em: string
         }
@@ -475,6 +520,7 @@ export type Database = {
           emails?: string[]
           principal?: boolean
           observacoes?: string | null
+          data_nascimento?: string | null
           criado_em?: string
           atualizado_em?: string
         }
@@ -490,6 +536,7 @@ export type Database = {
           emails?: string[]
           principal?: boolean
           observacoes?: string | null
+          data_nascimento?: string | null
           criado_em?: string
           atualizado_em?: string
         }
@@ -4038,6 +4085,9 @@ export type Database = {
           telefone: string | null
           email: string | null
           corretores: string | null
+          origem: string
+          vinculo: string | null
+          cliente_id: string | null
         }[]
       }
       empresas_sem_fundacao: {
