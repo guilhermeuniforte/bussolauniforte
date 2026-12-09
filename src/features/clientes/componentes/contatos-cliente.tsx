@@ -5,26 +5,45 @@ import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
-import { CampoMascara } from '@/components/padroes/campo-mascara'
 import { DialogoFormulario } from '@/components/padroes/dialogo-formulario'
 import { EstadoVazio } from '@/components/padroes/estados'
 import { Campo } from '@/features/auth/componentes/campo'
 import type { ContatoCliente } from '@/lib/supabase/database.types'
 import { salvarItem } from '../acoes'
 import { BotaoExcluirItem } from './botao-excluir-item'
+import { ListaValores } from './lista-valores'
+
+/** Telefones do contato (registros antigos podem ter só telefone/whatsapp). */
+function telefonesDe(c?: ContatoCliente) {
+  if (!c) return []
+  if (c.telefones?.length) return c.telefones
+  return [c.telefone, c.whatsapp].filter((t): t is string => !!t)
+}
+function emailsDe(c?: ContatoCliente) {
+  if (!c) return []
+  if (c.emails?.length) return c.emails
+  return c.email ? [c.email] : []
+}
 
 function FormularioContato({
   clienteId,
   contato,
+  pf,
 }: {
   clienteId: string
   contato?: ContatoCliente
+  /** Pessoa física: o campo cargo vira "Parentesco". */
+  pf: boolean
 }) {
   return (
     <DialogoFormulario
       acao={salvarItem.bind(null, 'contatos_cliente', clienteId, contato?.id ?? null)}
       titulo={contato ? `Editar ${contato.nome}` : 'Novo contato'}
-      descricao="Telefones, e-mails e pessoas de contato: financeiro, sócio, gestor de frota…"
+      descricao={
+        pf
+          ? 'Telefones, e-mails e pessoas de contato: cônjuge, filhos, pais…'
+          : 'Telefones, e-mails e pessoas de contato: financeiro, sócio, gestor de frota…'
+      }
       mensagemOk={contato ? 'Contato atualizado.' : 'Contato cadastrado.'}
       gatilho={
         contato ? (
@@ -44,30 +63,24 @@ function FormularioContato({
             <Campo nome="nome" rotulo="Nome" defaultValue={contato?.nome} erro={e.campos?.nome} />
             <Campo
               nome="cargo"
-              rotulo="Cargo / função"
+              rotulo={pf ? 'Parentesco' : 'Cargo / função'}
+              placeholder={pf ? 'Ex.: cônjuge, filho(a), mãe' : 'Ex.: financeiro, sócio'}
               defaultValue={contato?.cargo ?? ''}
               erro={e.campos?.cargo}
             />
-            <Campo
-              nome="email"
+            <ListaValores
+              nome="telefones"
+              rotulo="Telefone / WhatsApp"
+              tipo="telefone"
+              iniciais={telefonesDe(contato)}
+              erro={e.campos?.telefones}
+            />
+            <ListaValores
+              nome="emails"
               rotulo="E-mail"
-              type="email"
-              defaultValue={contato?.email ?? ''}
-              erro={e.campos?.email}
-            />
-            <CampoMascara
-              nome="telefone"
-              rotulo="Telefone"
-              mascara="telefone"
-              valorInicial={contato?.telefone ?? ''}
-              erro={e.campos?.telefone}
-            />
-            <CampoMascara
-              nome="whatsapp"
-              rotulo="WhatsApp"
-              mascara="telefone"
-              valorInicial={contato?.whatsapp ?? ''}
-              erro={e.campos?.whatsapp}
+              tipo="email"
+              iniciais={emailsDe(contato)}
+              erro={e.campos?.emails}
             />
           </div>
           <div className="space-y-1.5">
@@ -98,14 +111,16 @@ const soDigitos = (v: string) => v.replace(/\D/g, '')
 export function ContatosCliente({
   clienteId,
   contatos,
+  pf = false,
 }: {
   clienteId: string
   contatos: ContatoCliente[]
+  pf?: boolean
 }) {
   return (
     <div className="space-y-3">
       <div className="flex justify-end">
-        <FormularioContato clienteId={clienteId} />
+        <FormularioContato clienteId={clienteId} pf={pf} />
       </div>
       {contatos.length === 0 ? (
         <EstadoVazio
@@ -131,7 +146,7 @@ export function ContatosCliente({
                     {c.cargo && <p className="text-muted-foreground text-xs">{c.cargo}</p>}
                   </div>
                   <div className="flex">
-                    <FormularioContato clienteId={clienteId} contato={c} />
+                    <FormularioContato clienteId={clienteId} contato={c} pf={pf} />
                     <BotaoExcluirItem
                       item="contatos_cliente"
                       clienteId={clienteId}
@@ -141,33 +156,34 @@ export function ContatosCliente({
                   </div>
                 </div>
                 <div className="mt-3 space-y-1.5 text-sm">
-                  {c.email && (
+                  {emailsDe(c).map((email) => (
                     <a
-                      href={`mailto:${c.email}`}
-                      className="flex items-center gap-2 hover:underline"
+                      key={email}
+                      href={`mailto:${email}`}
+                      className="flex items-center gap-2 break-all hover:underline"
                     >
-                      <Mail className="text-muted-foreground size-4" aria-hidden /> {c.email}
+                      <Mail className="text-muted-foreground size-4 shrink-0" aria-hidden /> {email}
                     </a>
-                  )}
-                  {c.telefone && (
-                    <a
-                      href={`tel:+55${soDigitos(c.telefone)}`}
-                      className="flex items-center gap-2 hover:underline"
-                    >
-                      <Phone className="text-muted-foreground size-4" aria-hidden /> {c.telefone}
-                    </a>
-                  )}
-                  {c.whatsapp && (
-                    <a
-                      href={`https://wa.me/55${soDigitos(c.whatsapp)}`}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="flex items-center gap-2 hover:underline"
-                    >
-                      <MessageCircle className="text-muted-foreground size-4" aria-hidden />{' '}
-                      {c.whatsapp}
-                    </a>
-                  )}
+                  ))}
+                  {telefonesDe(c).map((tel) => (
+                    <div key={tel} className="flex items-center gap-2">
+                      <a
+                        href={`tel:+55${soDigitos(tel)}`}
+                        className="flex items-center gap-2 hover:underline"
+                      >
+                        <Phone className="text-muted-foreground size-4" aria-hidden /> {tel}
+                      </a>
+                      <a
+                        href={`https://wa.me/55${soDigitos(tel)}`}
+                        target="_blank"
+                        rel="noreferrer"
+                        aria-label={`WhatsApp ${tel}`}
+                        className="text-muted-foreground hover:text-foreground rounded-full p-1"
+                      >
+                        <MessageCircle className="size-4" aria-hidden />
+                      </a>
+                    </div>
+                  ))}
                   {c.observacoes && <p className="text-muted-foreground pt-1">{c.observacoes}</p>}
                 </div>
               </Card>

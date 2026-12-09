@@ -238,7 +238,15 @@ export async function salvarItem(
 ): Promise<EstadoForm> {
   if (!(item in ITENS)) return { erro: 'Item inválido.' }
   await obterUsuarioAtual()
-  const entrada = { ...Object.fromEntries(formData), cliente_id: clienteId }
+  const entrada: Record<string, unknown> = {
+    ...Object.fromEntries(formData),
+    cliente_id: clienteId,
+  }
+  // Campos que se repetem (vários telefones/e-mails do contato).
+  if (item === 'contatos_cliente') {
+    entrada.telefones = formData.getAll('telefones')
+    entrada.emails = formData.getAll('emails')
+  }
   const dados = ITENS[item].safeParse(entrada)
   if (!dados.success) return { campos: errosPorCampo(dados.error) }
 

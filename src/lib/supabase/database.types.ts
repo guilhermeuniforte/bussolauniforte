@@ -218,6 +218,8 @@ export type Database = {
           email: string | null
           telefone: string | null
           whatsapp: string | null
+          telefones: string[]
+          emails: string[]
           principal: boolean
           observacoes: string | null
           criado_em: string
@@ -231,6 +233,8 @@ export type Database = {
           email?: string | null
           telefone?: string | null
           whatsapp?: string | null
+          telefones?: string[]
+          emails?: string[]
           principal?: boolean
           observacoes?: string | null
           criado_em?: string
@@ -244,6 +248,8 @@ export type Database = {
           email?: string | null
           telefone?: string | null
           whatsapp?: string | null
+          telefones?: string[]
+          emails?: string[]
           principal?: boolean
           observacoes?: string | null
           criado_em?: string

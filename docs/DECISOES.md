@@ -2,6 +2,12 @@
 
 Cada decisão tem data, o que foi decidido e o motivo. Decisões novas entram no topo.
 
+## 09/12/2026 — Contatos do cliente com vários telefones e e-mails
+
+| #    | Decisão                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | Motivo                                                             |
+| ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| D140 | O contato do cliente passa a ter **listas** de telefones (telefone e WhatsApp num campo só, "Telefone / WhatsApp"; cada número mostra os botões de ligar e de WhatsApp) e de e-mails, até 10 de cada. Em pessoa física, "Cargo / função" se chama **Parentesco** (mesma coluna). As colunas antigas `telefone`/`email` ficam com o primeiro item, preenchidas pelo banco; `whatsapp` deixa de ser usado. A leitura de e-mails reconhece o cliente por qualquer e-mail dos contatos. | Pedido do Guilherme: um parente pode ter vários números e e-mails. |
+
 ## 09/12/2026 — Tela inicial por áreas (Módulo 22)
 
 | #    | Decisão                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | Motivo                                                                                                                                                                           |
