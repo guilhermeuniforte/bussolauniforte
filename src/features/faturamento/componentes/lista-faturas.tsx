@@ -2,13 +2,23 @@
 
 import { useMemo, useState, useTransition } from 'react'
 import Link from 'next/link'
-import { CheckCheck, Mail, MinusCircle, RotateCcw, Search, Send } from 'lucide-react'
+import {
+  CheckCheck,
+  ExternalLink,
+  FileText,
+  Mail,
+  MinusCircle,
+  RotateCcw,
+  Search,
+  Send,
+} from 'lucide-react'
 import { toast } from 'sonner'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { EstadoVazio } from '@/components/padroes/estados'
-import { formatarData, formatarDataHora } from '@/lib/formatadores'
+import { urlDocumento } from '@/features/documentos/acoes'
+import { formatarData, formatarDataHora, formatarMoeda } from '@/lib/formatadores'
 import { marcarFaturas } from '../acoes'
 import {
   agruparPorCliente,
@@ -31,6 +41,10 @@ export type LinhaFatura = {
   enviada_por: string | null
   origem: string | null
   email_assunto: string | null
+  email_link: string | null
+  valor: number | null
+  vencimento_boleto: string | null
+  versao_id: string | null
 }
 
 const FILTROS: { valor: FiltroFatura; rotulo: string }[] = [
@@ -54,6 +68,31 @@ function Situacao({ l }: { l: LinhaFatura }) {
     )
   if (l.situacao === 'dispensada') return <Badge tom="neutro">Sem movimento</Badge>
   return <Badge tom="atencao">Falta enviar</Badge>
+}
+
+function VerBoleto({ versaoId }: { versaoId: string }) {
+  const [abrindo, iniciar] = useTransition()
+  return (
+    <Button
+      size="sm"
+      variant="contorno"
+      disabled={abrindo}
+      onClick={() => {
+        // Abre a janela já no clique (o navegador bloqueia janela aberta depois de esperar).
+        const janela = window.open('', '_blank')
+        iniciar(async () => {
+          const r = await urlDocumento(versaoId)
+          if ('url' in r && r.url && janela) janela.location.href = r.url
+          else {
+            janela?.close()
+            toast.error(('erro' in r && r.erro) || 'Não foi possível abrir o boleto.')
+          }
+        })
+      }}
+    >
+      <FileText aria-hidden /> Ver boleto
+    </Button>
+  )
 }
 
 export function ListaFaturas({
@@ -167,7 +206,15 @@ export function ListaFaturas({
                           {l.numero_apolice ? ` · ${l.numero_apolice}` : ''}
                         </Link>
                         <p className="text-muted-foreground text-xs">
-                          {l.seguradora} · vence {formatarData(l.vencimento)}
+                          {l.seguradora} · vence {formatarData(l.vencimento_boleto ?? l.vencimento)}
+                          {l.valor !== null && (
+                            <>
+                              {' · '}
+                              <strong className="text-foreground">
+                                {formatarMoeda(Number(l.valor))}
+                              </strong>
+                            </>
+                          )}
                         </p>
                         {l.email_assunto && (
                           <p
@@ -178,7 +225,26 @@ export function ListaFaturas({
                           </p>
                         )}
                       </div>
-                      <Situacao l={l} />
+                      <div className="flex flex-col items-start gap-1">
+                        <Situacao l={l} />
+                        {(l.email_link || l.versao_id) && (
+                          <div className="flex flex-wrap gap-1">
+                            {l.email_link && (
+                              <Button asChild size="sm" variant="contorno">
+                                <a
+                                  href={l.email_link}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  title="Abre no Outlook (na caixa de quem recebeu ou enviou)"
+                                >
+                                  <ExternalLink aria-hidden /> Abrir e-mail
+                                </a>
+                              </Button>
+                            )}
+                            {l.versao_id && <VerBoleto versaoId={l.versao_id} />}
+                          </div>
+                        )}
+                      </div>
                       <div className="flex flex-wrap gap-1 sm:justify-end">
                         {l.situacao === 'pendente' ? (
                           <>

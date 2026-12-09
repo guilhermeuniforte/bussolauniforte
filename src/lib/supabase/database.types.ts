@@ -449,6 +449,12 @@ export type Database = {
           origem: string
           email_assunto: string | null
           observacoes: string | null
+          valor: number | null
+          enviada_por_nome: string | null
+          vencimento_boleto: string | null
+          averbacao_id: string | null
+          documento_id: string | null
+          email_link: string | null
           criado_em: string
           atualizado_em: string
         }
@@ -462,6 +468,12 @@ export type Database = {
           origem?: string
           email_assunto?: string | null
           observacoes?: string | null
+          valor?: number | null
+          enviada_por_nome?: string | null
+          vencimento_boleto?: string | null
+          averbacao_id?: string | null
+          documento_id?: string | null
+          email_link?: string | null
           criado_em?: string
           atualizado_em?: string
         }
@@ -475,6 +487,12 @@ export type Database = {
           origem?: string
           email_assunto?: string | null
           observacoes?: string | null
+          valor?: number | null
+          enviada_por_nome?: string | null
+          vencimento_boleto?: string | null
+          averbacao_id?: string | null
+          documento_id?: string | null
+          email_link?: string | null
           criado_em?: string
           atualizado_em?: string
         }
@@ -2744,6 +2762,7 @@ export type Database = {
           emails_desde: string | null
           emails_delta_link: string | null
           enviados_delta_link: string | null
+          faturas_entrada_delta_link: string | null
           emails_ultima_leitura: string | null
         }
         Insert: {
@@ -2761,6 +2780,7 @@ export type Database = {
           emails_desde?: string | null
           emails_delta_link?: string | null
           enviados_delta_link?: string | null
+          faturas_entrada_delta_link?: string | null
           emails_ultima_leitura?: string | null
         }
         Update: {
@@ -2778,6 +2798,7 @@ export type Database = {
           emails_desde?: string | null
           emails_delta_link?: string | null
           enviados_delta_link?: string | null
+          faturas_entrada_delta_link?: string | null
           emails_ultima_leitura?: string | null
         }
         Relationships: []
@@ -4048,6 +4069,10 @@ export type Database = {
           origem: string | null
           email_assunto: string | null
           observacoes: string | null
+          email_link: string | null
+          valor: number | null
+          vencimento_boleto: string | null
+          versao_id: string | null
         }[]
       }
       resumo_faturamento: {
@@ -4062,15 +4087,13 @@ export type Database = {
         Args: { p_apolices: string[]; p_competencia: string; p_situacao: string; p_observacoes?: string | null }
         Returns: number
       }
-      fatura_registrar_email: {
-        Args: {
-          p_usuario: string
-          p_destinatarios: string[]
-          p_numeros: string[]
-          p_enviado_em: string
-          p_assunto: string
-        }
-        Returns: number
+      fatura_achar_no_email: {
+        Args: { p_competencia: string | null; p_enviado_em: string; p_textos: string[] }
+        Returns: { indice: number; apolice_id: string; cliente_id: string }[]
+      }
+      fatura_registrar: {
+        Args: { p_usuario: string; p: Json }
+        Returns: string
       }
       aniversariantes: {
         Args: { p_inicio: string; p_fim: string }

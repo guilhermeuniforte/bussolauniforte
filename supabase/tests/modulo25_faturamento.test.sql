@@ -5,7 +5,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(10);
+select plan(14);
 
 insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-0000-0000-0000000025a1', 'teste.ana25@exemplo.com', '{"nome":"Ana Vinte e Cinco"}');
@@ -47,7 +47,7 @@ select throws_ok(
   $$ select public.marcar_faturas(array['20000000-0000-0000-0000-0000000025c3'::uuid], '2026-11-01', 'enviada') $$,
   '22023', null, 'Apólice que não é averbável não fatura');
 select throws_ok(
-  $$ select public.fatura_registrar_email('00000000-0000-0000-0000-0000000025a1', '{}', '{}', now(), 'x') $$,
+  $$ select public.fatura_registrar('00000000-0000-0000-0000-0000000025a1', '{}') $$,
   '42501', null, 'Usuário não usa a função dos e-mails');
 select throws_ok($$ insert into public.faturas (apolice_id, competencia, situacao) values
   ('20000000-0000-0000-0000-0000000025c1', '2026-10-01', 'enviada') $$,
@@ -55,12 +55,26 @@ select throws_ok($$ insert into public.faturas (apolice_id, competencia, situaca
 reset role;
 
 set local role service_role;
-select is(public.fatura_registrar_email('00000000-0000-0000-0000-0000000025a1',
-  array['FINANCEIRO@transp25.com.br'], '{}', '2026-12-05 10:00-03', 'Faturas de novembro'), 1,
-  'E-mail ao cliente marca as faturas de novembro, sem mexer na marcada à mão');
-select is(public.fatura_registrar_email('00000000-0000-0000-0000-0000000025a1',
-  array['alguem@qualquer.com.br'], array['25540004'], '2027-01-04 10:00-03', 'Boleto apólice 25.54.0004'), 1,
-  'Número da apólice no e-mail acha a fatura mesmo sem o e-mail do cliente');
+select is((select count(*)::int from public.fatura_achar_no_email(null, '2026-12-05 10:00-03',
+            array['RESBOLETOSAPOLICEBARCO', 'BOLETOBARCO123'])), 0,
+  'E-mail de boleto sem o número da apólice de transporte não marca nada (caso Kronos)');
+select results_eq(
+  $$ select indice, apolice_id from public.fatura_achar_no_email('2026-11-01', '2026-12-05 10:00-03',
+       array['FATURAMENTO112026TRANSPORTADORA25', 'FATURAPDFAPOLICEA0000000025540001VALOR']) $$,
+  $$ values (1, '20000000-0000-0000-0000-0000000025c1'::uuid) $$,
+  'Acha a apólice pelo número dentro do PDF (com o A e os zeros na frente)');
+select is(public.fatura_registrar('00000000-0000-0000-0000-0000000025a1',
+  '{"apolice_id":"20000000-0000-0000-0000-0000000025c1","competencia":"2026-11-01","enviado_em":"2026-12-05T10:00:00-03:00",
+    "remetente":"relacionamento@uniforteseguros.com.br","remetente_nome":"Central de Relacionamento","assunto":"FATURAMENTO 11/2026",
+    "email_link":"https://outlook.office365.com/owa/?ItemID=x","valor":1074,"vencimento":"2026-12-10"}'),
+  'marcada', 'Fatura marcada pelo e-mail');
+select results_eq(
+  $$ select premio_total, vencimento from public.averbacoes where apolice_id = '20000000-0000-0000-0000-0000000025c1' and competencia = '2026-11-01' $$,
+  $$ values (1074.00::numeric, '2026-12-10'::date) $$,
+  'Valor do boleto virou a averbação do mês (líquido + IOF)');
+select is(public.fatura_registrar('00000000-0000-0000-0000-0000000025a1',
+  '{"apolice_id":"20000000-0000-0000-0000-0000000025c2","competencia":"2026-11-01","enviado_em":"2026-12-05T10:00:00-03:00","valor":500}'),
+  'ja_existia', 'Marcação feita à mão não é alterada pelo e-mail');
 reset role;
 
 set local role authenticated;
@@ -69,6 +83,10 @@ select results_eq(
   $$ select numero_apolice, situacao, origem from public.faturas_do_mes('2026-11-01') where cliente_nome like '%25' $$,
   $$ values ('25.54.0001'::text, 'enviada'::text, 'email'::text), ('25.55.0002', 'dispensada', 'manual') $$,
   'Lista mostra quem foi pelo e-mail e quem foi à mão');
+select results_eq(
+  $$ select enviada_por, valor, email_link is not null from public.faturas_do_mes('2026-11-01') where numero_apolice = '25.54.0001' $$,
+  $$ values ('Central de Relacionamento'::text, 1074.00::numeric, true) $$,
+  'Mostra quem enviou, o valor e o link do e-mail');
 select is((public.resumo_faturamento('2026-11-01') ->> 'total')::int
           - (public.resumo_faturamento('2026-11-01') ->> 'enviadas')::int
           - (public.resumo_faturamento('2026-11-01') ->> 'sem_movimento')::int,

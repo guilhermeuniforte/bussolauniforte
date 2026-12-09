@@ -11,6 +11,7 @@ import {
   type EventoGraph,
 } from './conversao'
 import { processarEnviados, type ResultadoEnviados } from './emails/enviados'
+import { processarFaturasEntrada } from './emails/faturas'
 import { processarEmails, type ResultadoEmails } from './emails/processar'
 import { ErroMicrosoft, graph, podeLerEmails, renovarToken } from './microsoft'
 
@@ -20,6 +21,7 @@ export type ResultadoSinc = {
   recebidos: Record<string, number>
   emails?: ResultadoEmails
   faturas?: ResultadoEnviados
+  faturasEntrada?: number
   erro?: string
 }
 
@@ -48,7 +50,7 @@ export async function sincronizarUsuario(
   const { data: conexao } = await db
     .from('integracoes_outlook')
     .select(
-      'usuario_id, delta_link, janela_inicio, janela_fim, ativo, emails_ativo, emails_desde, emails_delta_link, enviados_delta_link',
+      'usuario_id, delta_link, janela_inicio, janela_fim, ativo, emails_ativo, emails_desde, emails_delta_link, enviados_delta_link, faturas_entrada_delta_link',
     )
     .eq('usuario_id', usuarioId)
     .maybeSingle()
@@ -213,8 +215,17 @@ export async function sincronizarUsuario(
         usuarioId,
         token,
         conexao.enviados_delta_link,
-        Math.min(prazo, Date.now() + 15_000),
+        Math.min(prazo, Date.now() + 12_000),
       )
+      // Faturas que a Central de Relacionamento manda aos clientes com a equipe em cópia (25.1).
+      if (Date.now() < prazo) {
+        resultado.faturasEntrada = await processarFaturasEntrada(
+          usuarioId,
+          token,
+          conexao.faturas_entrada_delta_link,
+          Math.min(prazo, Date.now() + 12_000),
+        )
+      }
     }
 
     // 5) E-mails recebidos (Módulo 13.1), no tempo que sobrar.

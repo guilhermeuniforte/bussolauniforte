@@ -186,6 +186,11 @@ salvar apólice, endosso emitido e averbação, e refazem o rateio quando a divi
 | --------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
 | `faturas` | apolice_id, competencia (dia 1), situacao (pendente/enviada/dispensada), enviada_em, enviada_por, origem (manual/email), email_assunto, observacoes | uma por apólice e competência; grava só pelas funções |
 
+Colunas do 25.1 em `faturas`: email_link, documento_id (PDF), averbacao_id, valor, vencimento_boleto,
+enviada_por_nome (quando quem mandou não é usuário, ex.: Central de Relacionamento).
+`integracoes_outlook.faturas_entrada_delta_link`: leitura da caixa de entrada só para faturas.
+`fatura_achar_no_email()` e `fatura_registrar()` (só a rotina) substituem `fatura_registrar_email()`.
+
 Funções: `faturas_do_mes(competencia)` (faturas esperadas das apólices abertas/averbáveis vigentes, com a
 marcação), `resumo_faturamento()`, `painel_faturamento()` (Início), `marcar_faturas()` e
 `fatura_registrar_email()` (só a rotina do Outlook). `integracoes_outlook.enviados_delta_link` guarda onde

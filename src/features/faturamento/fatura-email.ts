@@ -3,7 +3,7 @@
 
 /** Palavras de fatura/boleto no assunto, no corpo ou no nome do anexo. */
 const PALAVRAS_FATURA =
-  /\b(faturas?|boletos?|cobran[cç]as?|averba[cç](?:[aã]o|[oõ]es)|2[ªa]\s*via|segunda\s+via|parcelas?\s+mensa(?:l|is))\b/i
+  /\b(faturas?|faturamento|boletos?|cobran[cç]as?|averba[cç](?:[aã]o|[oõ]es)|2[ªa]\s*via|segunda\s+via|parcelas?\s+mensa(?:l|is))\b/i
 
 /** Anexo que pode ser uma fatura: PDF (ou imagem) que não esteja embutido no corpo. */
 export function anexoDeFatura(a: { name: string; contentType?: string; isInline?: boolean }) {
@@ -30,30 +30,106 @@ export function pareceFatura(e: EmailEnviado): boolean {
   )
 }
 
-/** Mesmo jeito de `seguranca.normalizar_numero` e de `normalizarNumero` (reconhecer.ts). */
-function normalizar(n: string) {
-  return n
+/** Texto para procurar números de apólice: maiúsculas, só letras e números (como no banco). */
+export function textoParaBusca(...textos: (string | null | undefined)[]): string {
+  return textos
+    .map((t) => (t ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, ''))
+    .join(' ')
     .toUpperCase()
     .replace(/[^0-9A-Z]/g, '')
-    .replace(/^0+/, '')
+    .slice(0, 120_000)
+}
+
+/** Mês da averbação escrito no e-mail: "FATURAMENTO 10/2026" ou "Averbação do Mês: 10/2026". */
+export function competenciaDoEmail(...textos: string[]): string | null {
+  const t = textos.join('\n')
+  const m =
+    /averba[cç][aã]o\s+(?:do\s+)?m[eê]s\s*:?\s*(0?[1-9]|1[0-2])\s*\/\s*(20\d{2})/i.exec(t) ??
+    /faturamento\s+(0?[1-9]|1[0-2])\s*\/\s*(20\d{2})/i.exec(t) ??
+    /compet[eê]ncia\s*:?\s*(0?[1-9]|1[0-2])\s*\/\s*(20\d{2})/i.exec(t)
+  return m ? `${m[2]}-${m[1]!.padStart(2, '0')}-01` : null
+}
+
+const valorBr = (v: string) => Number(v.replace(/\./g, '').replace(',', '.'))
+const dataBr = (d: string, m: string, a: string) =>
+  `${a}-${m.padStart(2, '0')}-${d.padStart(2, '0')}`
+
+function somarDias(iso: string, dias: number) {
+  const d = new Date(`${iso}T12:00:00Z`)
+  d.setUTCDate(d.getUTCDate() + dias)
+  return d.toISOString().slice(0, 10)
 }
 
 /**
- * Números que podem ser de apólice (6 ou mais dígitos, com pontos, traços ou barras),
- * já normalizados. Datas e valores em R$ ficam de fora.
+ * Vencimento pelo fator da linha digitável. O fator voltou a 1000 em 22/02/2025 (FEBRABAN);
+ * fica a data mais perto da referência (dia do e-mail).
  */
-export function numerosNoTexto(...textos: string[]): string[] {
-  const achados = new Set<string>()
-  for (const t of textos) {
-    const semDatasValores = t
-      .replace(/\b\d{1,2}\/\d{1,2}\/\d{2,4}\b/g, ' ')
-      .replace(/R\$\s*[\d.,]+/gi, ' ')
-    for (const m of semDatasValores.matchAll(/\b\d[\d.\-/]{4,}\d\b/g)) {
-      const n = normalizar(m[0])
-      if (n.replace(/\D/g, '').length >= 6) achados.add(n)
-    }
+export function vencimentoPeloFator(fator: number, referencia: string): string | null {
+  if (fator < 1000) return null
+  const antiga = somarDias('1997-10-07', fator)
+  const nova = somarDias('2025-02-22', fator - 1000)
+  const dist = (iso: string) =>
+    Math.abs(new Date(`${iso}T12:00:00Z`).getTime() - new Date(`${referencia}T12:00:00Z`).getTime())
+  return dist(nova) <= dist(antiga) ? nova : antiga
+}
+
+export type Boleto = {
+  valor: number | null
+  vencimento: string | null
+  premio_liquido: number | null
+  iof: number | null
+}
+
+/**
+ * Lê valor e vencimento de uma fatura/boleto em texto (PDF ou corpo do e-mail). O valor é
+ * sempre o do BOLETO quando ele existe:
+ * 1º a linha digitável (47 dígitos: os 10 últimos são o valor em centavos e os 4 antes, o fator
+ *    de vencimento);
+ * 2º "Valor Documento" / "Valor Cobrado" do boleto;
+ * 3º "Total a pagar" / "Valor total" da fatura — fica o MAIOR valor logo depois do rótulo, porque
+ *    alguns PDFs (ex.: Sura) põem IOF e total lado a lado depois dos rótulos.
+ */
+export function lerBoleto(texto: string, referencia: string): Boleto {
+  const r: Boleto = { valor: null, vencimento: null, premio_liquido: null, iof: null }
+  const linha = /\b\d{5}[.\s]?\d{5}\s*\d{5}[.\s]?\d{6}\s*\d{5}[.\s]?\d{6}\s*\d\s*\d{14}\b/.exec(
+    texto,
+  )
+  if (linha) {
+    const dig = linha[0].replace(/\D/g, '')
+    const valor = Number(dig.slice(37)) / 100
+    if (valor > 0) r.valor = valor
+    r.vencimento = vencimentoPeloFator(Number(dig.slice(33, 37)), referencia)
   }
-  return [...achados].slice(0, 30)
+  const dinheiro = String.raw`(?:R\$\s*)?(\d{1,3}(?:\.\d{3})*,\d{2})`
+  /** Maior valor em dinheiro nos ~160 caracteres depois de um dos rótulos. */
+  const depoisDe = (rotulos: string) => {
+    let maior: number | null = null
+    for (const m of texto.matchAll(new RegExp(rotulos, 'gi'))) {
+      const trecho = texto.slice(m.index! + m[0].length, m.index! + m[0].length + 160)
+      for (const v of trecho.matchAll(new RegExp(dinheiro, 'g'))) {
+        const n = valorBr(v[1]!)
+        if (n > 0 && (maior === null || n > maior)) maior = n
+      }
+    }
+    return maior
+  }
+  if (r.valor === null)
+    r.valor = depoisDe(
+      String.raw`\(=\)\s*valor\s+(?:do\s+)?documento|\(=\)\s*valor\s+cobrado|valor\s+do\s+documento`,
+    )
+  if (r.valor === null)
+    r.valor = depoisDe(
+      String.raw`total\s+a\s+pagar|valor\s+a\s+pagar|valor\s+total|pr[eê]mio\s+total|valor\s+da\s+fatura|valor\s+cobrado|valor\s+documento`,
+    )
+  if (r.vencimento === null) {
+    const v = /vencimento\s*:?\s*(\d{1,2})\/(\d{1,2})\/(\d{4})/i.exec(texto)
+    if (v) r.vencimento = dataBr(v[1]!, v[2]!, v[3]!)
+  }
+  const liq = new RegExp(String.raw`pr[eê]mio\s+l[ií]quido\s*:?\s*${dinheiro}`, 'i').exec(texto)
+  if (liq) r.premio_liquido = valorBr(liq[1]!)
+  const iof = new RegExp(String.raw`\bI\.?O\.?F\.?\b[^\d\n]{0,25}${dinheiro}`, 'i').exec(texto)
+  if (iof) r.iof = valorBr(iof[1]!)
+  return r
 }
 
 /** Destinatários de fora da corretora, em minúsculas e sem repetir. */

@@ -1,42 +1,22 @@
 import 'server-only'
 import { criarClienteServico } from '@/lib/supabase/cliente-servico'
-import {
-  destinatariosExternos,
-  numerosNoTexto,
-  pareceFatura,
-} from '@/features/faturamento/fatura-email'
+import { destinatariosExternos } from '@/features/faturamento/fatura-email'
 import { ErroMicrosoft, graph } from '../microsoft'
+import {
+  DOMINIO_INTERNO,
+  inicioDoMesSP,
+  registrarFaturasDoEmail,
+  type MensagemFatura,
+} from './faturas'
 import { reconhecer, type ContextoEmail } from './reconhecer'
 
 /** Categorias que viram caso em andamento (Módulo 26). */
 const CATEGORIAS_ANDAMENTO = new Set(['endosso', 'renovacao', 'cotacao', 'sinistro'])
 
-const DOMINIO_INTERNO = 'uniforteseguros.com.br'
-
-type Endereco = { emailAddress?: { address?: string; name?: string } }
-type Enviada = {
-  id: string
-  '@removed'?: unknown
-  subject?: string | null
-  toRecipients?: Endereco[]
-  ccRecipients?: Endereco[]
-  receivedDateTime?: string
-  sentDateTime?: string
-  hasAttachments?: boolean
-  bodyPreview?: string
-}
+type Enviada = MensagemFatura
 type Pagina = { value?: Enviada[]; '@odata.nextLink'?: string; '@odata.deltaLink'?: string }
-type Anexo = { id: string; name: string; contentType?: string; size: number; isInline?: boolean }
 
 export type ResultadoEnviados = { lidos: number; faturas: number; andamentos: number }
-
-/** 1º dia do mês corrente (fuso de São Paulo), para a primeira leitura pegar as faturas do mês. */
-function inicioDoMesSP() {
-  const hoje = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(
-    new Date(),
-  )
-  return `${hoje.slice(0, 7)}-01T03:00:00Z`
-}
 
 /**
  * Lê os itens ENVIADOS (delta próprio): marca as faturas enviadas aos clientes (Módulo 25) e
@@ -58,7 +38,7 @@ export async function processarEnviados(
     deltaLink ??
     `/me/mailFolders/sentitems/messages/delta?${new URLSearchParams({
       $select:
-        'id,subject,toRecipients,ccRecipients,receivedDateTime,sentDateTime,hasAttachments,bodyPreview',
+        'id,subject,from,toRecipients,ccRecipients,receivedDateTime,sentDateTime,hasAttachments,body,bodyPreview,webLink',
       $filter: `receivedDateTime ge ${inicioDoMesSP()}`,
     })}`
   let proximo: string | null = null
@@ -94,7 +74,7 @@ export async function processarEnviados(
       if (para.length === 0) continue
       res.lidos++
       const assunto = (msg.subject ?? '').trim()
-      const corpo = msg.bodyPreview ?? ''
+      const corpo = msg.body?.content ?? msg.bodyPreview ?? ''
       const quando = msg.sentDateTime ?? msg.receivedDateTime ?? new Date().toISOString()
 
       // Em andamento (Módulo 26): endosso, renovação, cotação ou sinistro enviado.
@@ -121,22 +101,8 @@ export async function processarEnviados(
         if (caso) res.andamentos++
       }
 
-      // Faturamento (Módulo 25): fatura/boleto anexo enviado ao cliente.
-      if (!msg.hasAttachments) continue
-      const lista = await graph<{ value: Anexo[] }>(
-        token,
-        `/me/messages/${encodeURIComponent(msg.id)}/attachments?$select=id,name,contentType,size,isInline`,
-      ).catch(() => null)
-      const anexos = lista?.value ?? []
-      if (!pareceFatura({ assunto, corpo, anexos })) continue
-      const { data } = await db.rpc('fatura_registrar_email', {
-        p_usuario: usuarioId,
-        p_destinatarios: para,
-        p_numeros: numerosNoTexto(assunto, corpo, ...anexos.map((a) => a.name)),
-        p_enviado_em: quando,
-        p_assunto: assunto || '(sem assunto)',
-      })
-      res.faturas += Number(data ?? 0)
+      // Faturamento (Módulos 25 e 25.1): fatura com o nº da apólice, valor lido do PDF.
+      res.faturas += await registrarFaturasDoEmail(db, token, usuarioId, msg)
     }
     if (interrompido) {
       proximo = url
