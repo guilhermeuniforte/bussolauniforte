@@ -17,6 +17,7 @@ import {
   type LucideIcon,
   Cake,
   FileCheck2,
+  ListTodo,
 } from 'lucide-react'
 
 export type ItemMenu = {
@@ -94,6 +95,12 @@ export const SECOES_MENU: SecaoMenu[] = [
         href: '/apolices',
         icone: FileText,
         palavras: ['endossos', 'averbações', 'propostas', 'renovar'],
+      },
+      {
+        rotulo: 'Em andamento',
+        href: '/andamentos',
+        icone: ListTodo,
+        palavras: ['endossos', 'renovações', 'cotações', 'sinistros', 'follow up', 'histórico'],
       },
       {
         rotulo: 'Sinistros',

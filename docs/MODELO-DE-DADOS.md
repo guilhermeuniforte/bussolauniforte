@@ -190,3 +190,14 @@ Funções: `faturas_do_mes(competencia)` (faturas esperadas das apólices aberta
 marcação), `resumo_faturamento()`, `painel_faturamento()` (Início), `marcar_faturas()` e
 `fatura_registrar_email()` (só a rotina do Outlook). `integracoes_outlook.enviados_delta_link` guarda onde
 parou a leitura dos itens enviados.
+
+### Em andamento (Módulo 26)
+
+| Tabela                 | Colunas principais                                                                                                                                                                                          | Observações                                |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
+| `andamentos`           | tipo (endosso/renovacao/cotacao/sinistro), titulo, cliente_id, apolice_id, sinistro_id, renovacao_id, referencia, situacao (aberto/encerrado), origem (manual/email), ultimo_movimento_em, encerrado_em/por | sem cliente = "A vincular"                 |
+| `andamento_movimentos` | andamento_id, quando, tipo (recebido/enviado/nota/situacao), pessoa, usuario_id, resumo, id_externo                                                                                                         | só assunto/resumo, nunca o texto do e-mail |
+
+Funções: `andamentos_listar()`, `contar_andamentos()`, `andamento_criar()`, `andamento_anotar()`,
+`andamento_situacao()`, `andamento_vincular()`; `andamento_registrar_enviado()` (só a rotina do Outlook) e o
+gatilho `emails_processados_andamento` (e-mails recebidos).

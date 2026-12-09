@@ -159,10 +159,11 @@ function Area({
 export async function AreasInicio() {
   const { supabase, perfil } = await contextoClientes()
   const hoje = hojeSP()
-  const [{ data }, metas, fat] = await Promise.all([
+  const [{ data }, metas, fat, andamentos] = await Promise.all([
     supabase.rpc('painel_areas'),
     supabase.rpc('metas_com_progresso', { p_situacao: 'atuais', p_usuario: perfil.id }),
     supabase.rpc('painel_faturamento'),
+    supabase.rpc('contar_andamentos'),
   ])
   if (!data) return null
   const meta = (metas.data ?? []).find((m) => m.ativa && m.inicio <= hoje && m.fim >= hoje)
@@ -172,6 +173,7 @@ export async function AreasInicio() {
       p={data as unknown as Painel}
       pctMeta={pctMeta}
       faturamento={(fat.data as unknown as PainelFaturamento | null) ?? null}
+      emAndamento={Number((andamentos.data as { total?: number } | null)?.total ?? 0)}
     />
   )
 }
@@ -181,10 +183,12 @@ export function AreasInicioVista({
   p,
   pctMeta,
   faturamento,
+  emAndamento,
 }: {
   p: Painel
   pctMeta: number | null
   faturamento?: PainelFaturamento | null
+  emAndamento?: number
 }) {
   const pctFat = faturamento ? percentualEnviadas(faturamento) : null
   return (
@@ -296,12 +300,13 @@ export function AreasInicioVista({
               href: '/sinistros',
             },
             {
-              rotulo: 'Sinistros aguardando documentos',
-              valor: p.seguros.sinistros_documentacao,
-              atencao: p.seguros.sinistros_documentacao > 0,
+              rotulo: 'Em andamento',
+              valor: emAndamento ?? 0,
+              href: '/andamentos',
             },
           ]}
           atalhos={[
+            { rotulo: 'Em andamento', href: '/andamentos' },
             { rotulo: 'Apólices', href: '/apolices' },
             { rotulo: 'Sinistros', href: '/sinistros' },
             { rotulo: 'Documentos', href: '/documentos' },
