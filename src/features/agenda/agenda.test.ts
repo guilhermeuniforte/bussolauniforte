@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  dataMuitoNoPassado,
   agruparTarefas,
   compromissoSchema,
   diasDaSemana,
@@ -40,6 +41,15 @@ describe('tarefa', () => {
         recorrencia_ate: '01/12/2026',
       }).success,
     ).toBe(false)
+  })
+})
+
+describe('data no passado', () => {
+  it('avisa quando o compromisso novo começa mais de 30 dias atrás', () => {
+    const agora = new Date('2026-12-07T23:00:00-03:00')
+    expect(dataMuitoNoPassado('2026-01-09T00:00:00-03:00', agora)).toBe(true)
+    expect(dataMuitoNoPassado('2026-11-20T09:00:00-03:00', agora)).toBe(false)
+    expect(dataMuitoNoPassado('2027-01-09T00:00:00-03:00', agora)).toBe(false)
   })
 })
 

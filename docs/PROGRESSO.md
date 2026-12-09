@@ -210,3 +210,5 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
   alinhada).
 - **07/12/2026 — Correção do convite:** link de convite/senha só é validado no clique do botão
   (pré-visualizações gastavam o link, D136).
+- **07/12/2026 — Correção da agenda:** aviso de data no passado em compromisso novo e formulário
+  que não perde os campos em caso de erro (D137).

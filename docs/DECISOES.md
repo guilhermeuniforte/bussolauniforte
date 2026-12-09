@@ -2,6 +2,12 @@
 
 Cada decisão tem data, o que foi decidido e o motivo. Decisões novas entram no topo.
 
+## 07/12/2026 — Compromisso com ano errado (correção)
+
+| #    | Decisão                                                                                                                                                                                                                  | Motivo                                                                                                                                                                            |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| D137 | Compromisso **novo** que começa mais de 30 dias atrás pede confirmação ("a data já passou, confira o ano"); com um segundo clique, salva. O formulário da agenda não limpa mais os campos quando volta um aviso ou erro. | Um particular foi salvo em 09/01/2026 em vez de 2027: não apareceu na semana atual e não foi para o Outlook (a sincronização só leva compromissos dos últimos 30 dias em diante). |
+
 ## 07/12/2026 — Link de convite gasto pela pré-visualização (correção)
 
 | #    | Decisão                                                                                                                                                                     | Motivo                                                                                                                                                                       |
