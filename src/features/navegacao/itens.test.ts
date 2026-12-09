@@ -2,23 +2,22 @@ import { describe, expect, it } from 'vitest'
 import { ATALHOS_CELULAR, itemAtivo, SECOES_MENU, TODOS_ITENS } from './itens'
 
 describe('menu', () => {
-  it('tem todos os itens do plano, na ordem', () => {
+  it('tem todos os itens, agrupados por área (D138)', () => {
     expect(TODOS_ITENS.map((i) => i.rotulo)).toEqual([
       'Início',
-      'Clientes',
-      'Apólices',
-      'Renovações',
-      'Crédito e Consórcio',
-      'Financeiro',
-      'Comercial',
       'Tarefas e Agenda',
+      'Jarvis',
+      'Clientes',
+      'Comercial',
+      'Renovações',
+      'Metas',
+      'Apólices',
       'Sinistros',
       'Documentos',
-      'E-mails lidos',
-      'Cadastros',
-      'Metas',
+      'Operações',
+      'Financeiro',
       'Relatórios',
-      'Jarvis',
+      'Cadastros',
       'Configurações',
     ])
   })
@@ -27,21 +26,31 @@ describe('menu', () => {
     const disponiveis = TODOS_ITENS.filter((i) => !i.emBreveModulo).map((i) => i.rotulo)
     expect(disponiveis).toEqual([
       'Início',
-      'Clientes',
-      'Apólices',
-      'Renovações',
-      'Crédito e Consórcio',
-      'Financeiro',
-      'Comercial',
       'Tarefas e Agenda',
+      'Jarvis',
+      'Clientes',
+      'Comercial',
+      'Renovações',
+      'Metas',
+      'Apólices',
       'Sinistros',
       'Documentos',
-      'E-mails lidos',
-      'Cadastros',
-      'Metas',
+      'Operações',
+      'Financeiro',
       'Relatórios',
-      'Jarvis',
+      'Cadastros',
       'Configurações',
+    ])
+  })
+
+  it('as seções são as áreas da tela inicial', () => {
+    expect(SECOES_MENU.map((s) => s.titulo)).toEqual([
+      'Meu dia',
+      'Clientes',
+      'Vendas',
+      'Seguros',
+      'Crédito e Consórcio',
+      'Gestão',
     ])
   })
 

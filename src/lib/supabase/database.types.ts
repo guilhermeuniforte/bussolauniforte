@@ -3247,6 +3247,7 @@ export type Database = {
       }
       rotina_metas: { Args: never; Returns: Json }
       painel_inicio: { Args: never; Returns: Json }
+      painel_areas: { Args: never; Returns: Json }
       relatorio: {
         Args: { p_base: string; p_inicio: string; p_fim: string; p_agrupar?: string; p_corretor?: string }
         Returns: {
