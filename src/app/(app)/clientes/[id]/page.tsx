@@ -32,7 +32,7 @@ import { ExcluirCliente } from '@/features/clientes/componentes/excluir-cliente'
 import { HistoricoCliente } from '@/features/clientes/componentes/historico-cliente'
 import { TOM_STATUS } from '@/features/clientes/componentes/lista-clientes'
 import { VinculosCliente } from '@/features/clientes/componentes/vinculos-cliente'
-import { contextoClientes, listarCorretores } from '@/features/clientes/dados'
+import { contextoClientes, corretoresDoCliente, listarCorretores } from '@/features/clientes/dados'
 import { STATUS_CLIENTE, TIPOS_CLIENTE, type StatusCliente } from '@/features/clientes/esquemas'
 import { mascaraCpfCnpj } from '@/lib/br/mascaras'
 
@@ -64,6 +64,7 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
     tarefasCliente,
     corretoresTarefa,
     sinistrosCliente,
+    corretoresCliente,
   ] = await Promise.all([
     supabase
       .from('contatos_cliente')
@@ -102,6 +103,7 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
     listarTarefas(supabase, { cliente: id, concluidasDesde: somarDias(hojeIso(), -30) }),
     listarCorretores(supabase),
     buscarSinistros(supabase, { cliente: id }),
+    corretoresDoCliente(supabase, id),
     // LGPD: abrir a ficha fica registrado na auditoria.
     supabase.rpc('registrar_acesso', {
       acao: 'visualizacao_sensivel',
@@ -146,6 +148,11 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
             Responsável: {responsavel.data.nome}
           </span>
         )}
+        {corretoresCliente.length > 0 && (
+          <span className="text-muted-foreground text-sm">
+            · Corretores: {corretoresCliente.map((c) => c.nome).join(', ')}
+          </span>
+        )}
       </div>
       <AbasFicha
         abas={[
@@ -153,7 +160,11 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
             valor: 'dados',
             rotulo: 'Dados',
             conteudo: (
-              <DadosCliente cliente={cliente} responsavel={responsavel.data?.nome ?? null} />
+              <DadosCliente
+                cliente={cliente}
+                responsavel={responsavel.data?.nome ?? null}
+                corretores={corretoresCliente.map((c) => c.nome)}
+              />
             ),
           },
           {

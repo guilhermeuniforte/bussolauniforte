@@ -27,9 +27,11 @@ const data = (v: string | null) => (v ? formatarData(v) : null)
 export function DadosCliente({
   cliente: c,
   responsavel,
+  corretores = [],
 }: {
   cliente: Cliente
   responsavel: string | null
+  corretores?: string[]
 }) {
   const pj = c.tipo === 'pj'
   return (
@@ -76,6 +78,7 @@ export function DadosCliente({
       </Bloco>
       <Bloco titulo="Relacionamento">
         <Dado rotulo="Corretor responsável">{responsavel}</Dado>
+        <Dado rotulo="Corretores">{corretores.length ? corretores.join(', ') : null}</Dado>
         <Dado rotulo="Cliente desde">{data(c.cliente_desde)}</Dado>
         <Dado rotulo="Origem">
           {[

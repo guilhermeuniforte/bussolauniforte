@@ -106,7 +106,11 @@ Auditoria e `atualizado_em` por trigger.
 | `vinculos_cliente` | cliente_origem_id, cliente_destino_id, tipo, participacao (sócio), descricao                                                                                                                                                                                                                                                                                                                                                                | "origem <tipo> destino"; sem auto-vínculo; único por par + tipo |
 | `anotacoes`        | cliente_id, autor_id, texto                                                                                                                                                                                                                                                                                                                                                                                                                 | só o autor ou o admin altera/apaga                              |
 
-Funções: `buscar_clientes()` (nome, documento, telefone, e-mail, placa; com filtros e páginas),
+Corretores (Módulo 23, D142): `corretores` (nome, email, telefone, perfil_id opcional e único,
+ativo; só admin altera) e `cliente_corretores` (cliente_id, corretor_id; quem edita o cliente
+altera). `salvar_corretores_cliente()` grava a lista inteira.
+
+Funções: `buscar_clientes()` (nome, documento, telefone, e-mail, placa; com filtros e páginas; filtro `p_corretor`),
 `cliente_por_documento()` (aviso de duplicidade sem vazar dados), `rede_vinculos()` (cadeia até 4
 níveis), `historico_cliente()` (auditoria sem valores), `transferir_carteira()` (só admin),
 `importar_socios_receita()` (sócios da Receita → vínculos, D47).

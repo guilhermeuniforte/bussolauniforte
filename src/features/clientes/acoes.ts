@@ -14,6 +14,7 @@ import {
   contatoClienteSchema,
   enderecoSchema,
   extrasReceitaSchema,
+  lerCorretoresDoForm,
   vinculoSchema,
 } from './esquemas'
 import { mascaraCep, mascaraTelefone } from '@/lib/br/mascaras'
@@ -65,6 +66,7 @@ export async function salvarCliente(
   const dados = clienteSchema.safeParse(Object.fromEntries(formData))
   if (!dados.success) return { campos: errosPorCampo(dados.error) }
   const extras = lerExtrasReceita(formData)
+  const corretoresMarcados = lerCorretoresDoForm(formData)
 
   const registro: Record<string, unknown> = { ...dados.data }
   if (registro.documento) {
@@ -86,6 +88,7 @@ export async function salvarCliente(
       .update(registro as never)
       .eq('id', id)
     if (error) return { erro: mensagem(error.code) }
+    await gravarCorretores(supabase, id, corretoresMarcados)
     const socios = await gravarExtrasReceita(supabase, id, extras)
     atualizarFicha(id)
     redirect(`/clientes/${id}?salvo=1${socios ? `&socios=${socios}` : ''}`)
@@ -98,6 +101,7 @@ export async function salvarCliente(
     .select('id')
     .single()
   if (error) return { erro: mensagem(error.code) }
+  await gravarCorretores(supabase, data.id, corretoresMarcados)
   const socios = await gravarExtrasReceita(supabase, data.id, extras)
   atualizarFicha(data.id)
   // Redireciona pelo servidor: o formulário de "novo cliente" não guarda o resultado anterior
@@ -120,6 +124,12 @@ function lerExtrasReceita(formData: FormData) {
 }
 
 type Supa = Awaited<ReturnType<typeof criarClienteServidor>>
+
+/** Grava a lista de corretores do cliente (quando o formulário trouxe a lista). */
+async function gravarCorretores(supabase: Supa, clienteId: string, ids: string[] | null) {
+  if (ids === null) return
+  await supabase.rpc('salvar_corretores_cliente', { p_cliente_id: clienteId, p_corretores: ids })
+}
 
 /**
  * Grava o que veio da Receita: endereço (se o cliente ainda não tiver um igual), e-mail/telefone

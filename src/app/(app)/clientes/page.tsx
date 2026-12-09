@@ -11,6 +11,7 @@ import {
   buscarClientes,
   contextoClientes,
   listarCorretores,
+  listarEquipe,
   POR_PAGINA,
 } from '@/features/clientes/dados'
 
@@ -37,15 +38,17 @@ async function Acoes() {
 async function Conteudo({ searchParams }: { searchParams: Params }) {
   const p = await searchParams
   const { supabase } = await contextoClientes()
-  const [resultado, corretores] = await Promise.all([
+  const [resultado, corretores, equipe] = await Promise.all([
     buscarClientes(supabase, {
       busca: texto(p.busca),
       status: texto(p.status),
       responsavel: texto(p.responsavel),
+      corretor: texto(p.corretor),
       origem: texto(p.origem),
       pagina: Number(texto(p.pagina) ?? 1) || 1,
     }),
     listarCorretores(supabase),
+    listarEquipe(supabase),
   ])
   return (
     <ListaClientes
@@ -54,6 +57,7 @@ async function Conteudo({ searchParams }: { searchParams: Params }) {
       pagina={resultado.pagina}
       porPagina={POR_PAGINA}
       corretores={corretores}
+      equipe={equipe}
     />
   )
 }

@@ -417,3 +417,15 @@ export const clienteRapidoSchema = z
         })
     }
   })
+
+/**
+ * Corretores marcados no formulário do cliente. `null` quando o formulário não tem a lista
+ * (aí os vínculos não mudam); ids inválidos ou repetidos são ignorados.
+ */
+export function lerCorretoresDoForm(formData: FormData): string[] | null {
+  if (formData.get('corretores_presentes') !== '1') return null
+  const ids = formData
+    .getAll('corretores')
+    .filter((v): v is string => typeof v === 'string' && z.uuid().safeParse(v).success)
+  return [...new Set(ids)]
+}
