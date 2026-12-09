@@ -38,6 +38,8 @@ export type EventoGraph = {
   onlineMeeting?: { joinUrl?: string | null } | null
   attendees?: unknown[]
   lastModifiedDateTime?: string
+  type?: string
+  seriesMasterId?: string | null
 }
 
 export type EventoAplicar = {
@@ -110,6 +112,39 @@ export function paraEventoGraph(c: CompromissoSinc) {
 function deGraphUtc(d: DataGraph) {
   const base = d.dateTime.replace(/\.\d+$/, '').slice(0, 19)
   return `${base}Z`
+}
+
+/** Campos que o delta pode deixar de fora nas ocorrências de uma série (reunião semanal etc.). */
+export const CAMPOS_DA_SERIE = [
+  'subject',
+  'bodyPreview',
+  'location',
+  'sensitivity',
+  'onlineMeeting',
+  'attendees',
+] as const
+
+/**
+ * O delta do calendário devolve as ocorrências de eventos recorrentes só com id e datas, sem o
+ * assunto. Nesses casos é preciso buscar o evento (ou a série) para completar. Devolve o id a
+ * buscar, ou null quando o evento já veio completo.
+ */
+export function idParaCompletar(e: EventoGraph): string | null {
+  if (e['@removed'] || !e.start || !e.end) return null
+  if (e.subject !== undefined) return null
+  return e.seriesMasterId || e.id
+}
+
+/** Junta ao evento os campos que faltaram, vindos da série; o que veio no evento prevalece. */
+export function completarComSerie(e: EventoGraph, serie: Partial<EventoGraph> | null): EventoGraph {
+  if (!serie) return e
+  const completo: EventoGraph = { ...e }
+  for (const campo of CAMPOS_DA_SERIE) {
+    if (completo[campo] === undefined && serie[campo] !== undefined) {
+      ;(completo as Record<string, unknown>)[campo] = serie[campo]
+    }
+  }
+  return completo
 }
 
 /** Evento do Outlook → dados para aplicar na Bússola. */

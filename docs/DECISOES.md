@@ -2,6 +2,12 @@
 
 Cada decisão tem data, o que foi decidido e o motivo. Decisões novas entram no topo.
 
+## 09/12/2026 — Agenda: eventos recorrentes do Outlook sem assunto
+
+| #    | Decisão                                                                                                                                                                                                                                                                                                                                                                | Motivo                                                              |
+| ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| D145 | Na sincronização com o Outlook, evento que chega sem o campo assunto (ocorrência de série recorrente no delta do calendário) é completado com os dados da série (`/me/events/{seriesMasterId}`: assunto, descrição, local, privacidade, link e participantes), buscada uma vez por rodada. Os eventos já gravados como "(sem assunto)" são relidos do Outlook uma vez. | Reuniões semanais/mensais apareciam na agenda como "(sem assunto)". |
+
 ## 09/12/2026 — Corretores do cliente
 
 | #    | Decisão                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | Motivo                                                                                                                      |

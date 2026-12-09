@@ -1,7 +1,10 @@
 import 'server-only'
 import { criarClienteServico } from '@/lib/supabase/cliente-servico'
 import {
+  CAMPOS_DA_SERIE,
+  completarComSerie,
   deEventoGraph,
+  idParaCompletar,
   janelaSincronizacao,
   paraEventoGraph,
   type CompromissoSinc,
@@ -141,6 +144,26 @@ export async function sincronizarUsuario(
             endDateTime: `${janela.fim}T23:59:59Z`,
           })}`
     let deltaLink: string | null = null
+    // Ocorrências de série chegam sem assunto: busca a série uma vez por rodada e completa.
+    const series = new Map<string, Partial<EventoGraph> | null>()
+    const completar = async (e: EventoGraph) => {
+      const id = idParaCompletar(e)
+      if (!id) return e
+      if (!series.has(id)) {
+        try {
+          series.set(
+            id,
+            await graph<Partial<EventoGraph>>(
+              token,
+              `/me/events/${encodeURIComponent(id)}?$select=${CAMPOS_DA_SERIE.join(',')}`,
+            ),
+          )
+        } catch {
+          series.set(id, null)
+        }
+      }
+      return completarComSerie(e, series.get(id) ?? null)
+    }
     for (let paginas = 0; url && paginas < 50; paginas++) {
       let pagina: Pagina | null
       try {
@@ -161,7 +184,7 @@ export async function sincronizarUsuario(
       for (const e of pagina?.value ?? []) {
         const { data: acao } = await db.rpc('outlook_aplicar_evento', {
           p_usuario: usuarioId,
-          p: deEventoGraph(e),
+          p: deEventoGraph(await completar(e)),
         })
         const chave = String(acao ?? 'erro')
         resultado.recebidos[chave] = (resultado.recebidos[chave] ?? 0) + 1

@@ -229,3 +229,5 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
   (versão alinhada); 10 corretores de fora cadastrados; 396 clientes ligados aos corretores das
   apólices (581 vínculos) e responsável principal ajustado (Francisco 237, Marco Túlio 153,
   Guilherme 22) (D144).
+- **09/12/2026 — Correção da agenda (Outlook):** reuniões recorrentes chegavam como "(sem
+  assunto)"; agora o assunto vem da série (D145).

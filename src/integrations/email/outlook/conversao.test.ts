@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import {
+  completarComSerie,
   deEventoGraph,
+  idParaCompletar,
   janelaSincronizacao,
   paraEventoGraph,
   type CompromissoSinc,
@@ -113,5 +115,42 @@ describe('janelaSincronizacao', () => {
     expect(
       janelaSincronizacao('2027-03-01', { inicio: '2026-11-07', fim: '2027-12-07' }).nova,
     ).toBe(true)
+  })
+})
+
+describe('ocorrências de eventos recorrentes', () => {
+  const ocorrencia = {
+    id: 'oc1',
+    type: 'occurrence',
+    seriesMasterId: 'serie1',
+    start: { dateTime: '2026-12-16T14:00:00.0000000', timeZone: 'UTC' },
+    end: { dateTime: '2026-12-16T15:00:00.0000000', timeZone: 'UTC' },
+  }
+
+  it('ocorrência sem assunto pede a série', () => {
+    expect(idParaCompletar(ocorrencia)).toBe('serie1')
+    expect(idParaCompletar({ ...ocorrencia, seriesMasterId: undefined })).toBe('oc1')
+  })
+
+  it('evento que já veio com assunto (mesmo vazio) ou removido não busca nada', () => {
+    expect(idParaCompletar({ ...ocorrencia, subject: 'Reunião semanal' })).toBeNull()
+    expect(idParaCompletar({ ...ocorrencia, subject: '' })).toBeNull()
+    expect(idParaCompletar({ id: 'x', '@removed': { reason: 'deleted' } })).toBeNull()
+  })
+
+  it('completa com o assunto da série e mantém as datas da ocorrência', () => {
+    const e = completarComSerie(ocorrencia, {
+      subject: 'Reunião de equipe',
+      location: { displayName: 'Sala 1' },
+      start: { dateTime: '2026-01-07T14:00:00', timeZone: 'UTC' },
+    })
+    const a = deEventoGraph(e)
+    expect(a.titulo).toBe('Reunião de equipe')
+    expect(a.local).toBe('Sala 1')
+    expect(a.inicio).toBe('2026-12-16T14:00:00Z')
+  })
+
+  it('sem série encontrada continua como "(sem assunto)"', () => {
+    expect(deEventoGraph(completarComSerie(ocorrencia, null)).titulo).toBe('(sem assunto)')
   })
 })
