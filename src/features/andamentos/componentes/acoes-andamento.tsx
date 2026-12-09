@@ -137,9 +137,9 @@ export function AnotarAndamento({ id }: { id: string }) {
   return (
     <form ref={form} action={enviar} className="space-y-2" noValidate>
       <input type="hidden" name="id" value={id} />
-      <Label htmlFor="texto">Anotar andamento</Label>
+      <Label htmlFor={`texto-${id}`}>Anotar andamento</Label>
       <Textarea
-        id="texto"
+        id={`texto-${id}`}
         name="texto"
         rows={2}
         maxLength={600}

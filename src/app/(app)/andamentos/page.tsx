@@ -1,19 +1,28 @@
 import { Suspense } from 'react'
 import Link from 'next/link'
 import type { Metadata } from 'next'
-import { Inbox, Mail, PenLine } from 'lucide-react'
+import { ChevronDown, ExternalLink, Inbox } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { CabecalhoPagina } from '@/components/padroes/cabecalho-pagina'
 import { CarregandoLista, EstadoVazio } from '@/components/padroes/estados'
-import { NovoAndamento } from '@/features/andamentos/componentes/acoes-andamento'
+import { LinhaDoTempo } from '@/components/padroes/linha-do-tempo'
+import {
+  AnotarAndamento,
+  NovoAndamento,
+  SituacaoAndamento,
+  VincularAndamento,
+} from '@/features/andamentos/componentes/acoes-andamento'
 import {
   ABAS_ANDAMENTO,
+  autorDoMovimento,
   haQuanto,
   lerAbaAndamento,
   lerSituacaoAndamento,
   ROTULO_ABA,
   ROTULO_TIPO,
+  tituloBloco,
+  tomDoMovimento,
   type TipoAndamento,
 } from '@/features/andamentos/tipos'
 import { contextoClientes } from '@/features/clientes/dados'
@@ -38,6 +47,24 @@ async function Conteudo({ searchParams }: { searchParams: Params }) {
   ])
   const conta = (contagem ?? {}) as Record<string, number>
   const casos = (lista ?? []).filter((c) => (aba === 'a_vincular' ? !c.cliente_id : true))
+  // Histórico de todos os casos da aba de uma vez (cada bloco mostra o seu).
+  const ids = casos.map((c) => c.id)
+  const [{ data: movs }, { data: perfis }] = await Promise.all([
+    ids.length
+      ? supabase
+          .from('andamento_movimentos')
+          .select('id, andamento_id, quando, tipo, pessoa, usuario_id, resumo')
+          .in('andamento_id', ids)
+          .order('quando', { ascending: false })
+          .order('criado_em', { ascending: false })
+          .limit(3000)
+      : Promise.resolve({ data: [] as never[] }),
+    supabase.from('perfis').select('id, nome'),
+  ])
+  const nomes = Object.fromEntries((perfis ?? []).map((p) => [p.id, p.nome]))
+  const historico = new Map<string, NonNullable<typeof movs>>()
+  for (const m of movs ?? [])
+    historico.set(m.andamento_id, [...(historico.get(m.andamento_id) ?? []), m])
   const link = (a: string, s = situacao) =>
     `/andamentos?aba=${a}${s === 'encerrado' ? '&situacao=encerrado' : ''}`
 
@@ -94,44 +121,89 @@ async function Conteudo({ searchParams }: { searchParams: Params }) {
           descricao="Os casos aparecem sozinhos com os e-mails recebidos e enviados pela equipe, ou pelo botão Novo andamento."
         />
       ) : (
-        <ul className="divide-border rounded-cartao border-border bg-card divide-y border">
-          {casos.map((c) => (
-            <li key={c.id} className="flex flex-wrap items-start gap-3 p-4">
-              <div className="min-w-0 flex-1 space-y-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  {aba === 'a_vincular' && (
-                    <Badge tom="neutro">{ROTULO_TIPO[c.tipo as TipoAndamento]}</Badge>
-                  )}
-                  <Link href={`/andamentos/${c.id}`} className="font-medium hover:underline">
-                    {c.titulo}
-                  </Link>
-                </div>
-                <p className="text-muted-foreground text-sm">
-                  {c.cliente_nome ?? (
-                    <span className="text-status-atencao">Sem cliente vinculado</span>
-                  )}
-                  {c.ramo ? ` · ${c.ramo}` : ''}
-                  {c.numero_apolice ? ` ${c.numero_apolice}` : ''}
-                  {c.numero_sinistro ? ` · sinistro ${c.numero_sinistro}` : ''}
-                </p>
-                {c.ultimo_resumo && (
-                  <p className="text-muted-foreground flex items-center gap-1 truncate text-xs">
-                    {c.origem === 'email' ? (
-                      <Mail aria-hidden className="size-3 shrink-0" />
+        <ul className="space-y-3">
+          {casos.map((c, n) => {
+            const cab = tituloBloco(c)
+            const eventos = (historico.get(c.id) ?? []).map((m) => ({
+              id: m.id,
+              quando: m.quando,
+              titulo: m.resumo,
+              autor: autorDoMovimento(m, nomes),
+              tom: tomDoMovimento(m.tipo),
+            }))
+            return (
+              <li key={c.id}>
+                <details
+                  className="group rounded-cartao border-border bg-card border"
+                  open={n === 0 && casos.length <= 3}
+                >
+                  <summary className="flex cursor-pointer list-none flex-wrap items-start gap-3 p-4 [&::-webkit-details-marker]:hidden">
+                    <div className="min-w-0 flex-1 space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        {aba === 'a_vincular' && (
+                          <Badge tom="neutro">{ROTULO_TIPO[c.tipo as TipoAndamento]}</Badge>
+                        )}
+                        <h2 className="text-estrutura font-semibold">{cab.titulo}</h2>
+                        <span className="text-muted-foreground">—</span>
+                        <span className={cn('font-medium', !c.cliente_id && 'text-status-atencao')}>
+                          {cab.cliente}
+                        </span>
+                      </div>
+                      <p className="text-muted-foreground truncate text-sm">{c.titulo}</p>
+                      {c.ultimo_resumo && (
+                        <p className="text-muted-foreground truncate text-xs">
+                          Último: {c.ultimo_resumo}
+                          {c.ultima_pessoa ? ` · ${c.ultima_pessoa}` : ''}
+                        </p>
+                      )}
+                    </div>
+                    <div className="text-muted-foreground flex items-center gap-3 text-xs">
+                      <div className="text-right">
+                        <p>{haQuanto(c.ultimo_movimento_em)}</p>
+                        <p>{c.movimentos} movimento(s)</p>
+                      </div>
+                      <ChevronDown
+                        aria-hidden
+                        className="size-5 transition-transform group-open:rotate-180"
+                      />
+                    </div>
+                  </summary>
+                  <div className="border-border space-y-4 border-t p-4">
+                    <div className="flex flex-wrap items-center gap-2">
+                      {!c.cliente_id && <VincularAndamento id={c.id} />}
+                      <SituacaoAndamento id={c.id} situacao={c.situacao} />
+                      <Button asChild variant="fantasma" size="sm">
+                        <Link href={`/andamentos/${c.id}`}>
+                          <ExternalLink aria-hidden /> Abrir ficha
+                        </Link>
+                      </Button>
+                      {c.cliente_id && (
+                        <Button asChild variant="fantasma" size="sm">
+                          <Link href={`/clientes/${c.cliente_id}`}>Cliente</Link>
+                        </Button>
+                      )}
+                      {c.apolice_id && (
+                        <Button asChild variant="fantasma" size="sm">
+                          <Link href={`/apolices/${c.apolice_id}`}>Apólice</Link>
+                        </Button>
+                      )}
+                      {c.sinistro_id && (
+                        <Button asChild variant="fantasma" size="sm">
+                          <Link href={`/sinistros/${c.sinistro_id}`}>Sinistro</Link>
+                        </Button>
+                      )}
+                    </div>
+                    {c.situacao === 'aberto' && <AnotarAndamento id={c.id} />}
+                    {eventos.length ? (
+                      <LinhaDoTempo eventos={eventos} />
                     ) : (
-                      <PenLine aria-hidden className="size-3 shrink-0" />
+                      <p className="text-muted-foreground text-sm">Sem movimentos ainda.</p>
                     )}
-                    {c.ultimo_resumo}
-                    {c.ultima_pessoa ? ` · ${c.ultima_pessoa}` : ''}
-                  </p>
-                )}
-              </div>
-              <div className="text-muted-foreground text-right text-xs">
-                <p>{haQuanto(c.ultimo_movimento_em)}</p>
-                <p>{c.movimentos} movimento(s)</p>
-              </div>
-            </li>
-          ))}
+                  </div>
+                </details>
+              </li>
+            )
+          })}
         </ul>
       )}
     </div>

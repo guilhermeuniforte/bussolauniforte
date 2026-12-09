@@ -73,3 +73,23 @@ export function haQuanto(iso: string, agora = new Date()): string {
   if (dias === 1) return 'ontem'
   return `há ${dias} dias`
 }
+
+export type CasoResumo = {
+  tipo: string
+  titulo: string
+  cliente_nome: string | null
+  ramo: string | null
+  numero_apolice: string | null
+  numero_sinistro: string | null
+}
+
+/**
+ * Cabeçalho do bloco de cada caso: "Sinistro 123 — Cliente Y", "Endosso RCTR-C 5500… — Cliente Y".
+ * Sem número, usa o assunto; sem cliente, avisa que falta vincular.
+ */
+export function tituloBloco(c: CasoResumo): { titulo: string; cliente: string } {
+  const tipo = ROTULO_TIPO[c.tipo as TipoAndamento] ?? 'Caso'
+  const apolice = [c.ramo, c.numero_apolice].filter(Boolean).join(' ')
+  const ref = c.tipo === 'sinistro' && c.numero_sinistro ? c.numero_sinistro : apolice || c.titulo
+  return { titulo: `${tipo} ${ref}`.trim(), cliente: c.cliente_nome ?? 'Cliente não vinculado' }
+}

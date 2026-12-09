@@ -2,6 +2,12 @@
 
 Cada decisão tem data, o que foi decidido e o motivo. Decisões novas entram no topo.
 
+## 09/12/2026 — Em andamento em blocos
+
+| #    | Decisão                                                                                                                                                                                                                                                                  | Motivo                                                                                    |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------- |
+| D153 | Na tela Em andamento, cada aba mostra um **bloco por caso** ("Sinistro 531… — Cliente Y", "Endosso RCTR-C 5500… — Cliente Y"), que abre ali mesmo com todo o histórico, a caixa de anotar, encerrar/reabrir, vincular e atalhos para ficha, cliente, apólice e sinistro. | Pedido do Guilherme: ver o histórico de cada caso dentro do filtro, sem abrir outra tela. |
+
 ## 09/12/2026 — E-mails automáticos
 
 | #    | Decisão                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | Motivo                                                                                    |
