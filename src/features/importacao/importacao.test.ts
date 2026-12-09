@@ -5,6 +5,7 @@ import {
   data,
   veiculoDoDetalhe,
   formaPagamento,
+  numeroApolice,
   ramoAverbavel,
   type Celula,
 } from './planilha'
@@ -378,5 +379,14 @@ describe('relatório de apólices vigentes (Ramo, sem valores nem % dos corretor
     expect(l.item?.corretores).toEqual([{ corretor_id: 'u-fra', percentual: 50 }])
     expect(l.item?.apolice?.percentual_parceiro).toBe(50)
     expect(l.avisos.join(' ')).toContain('partes iguais')
+  })
+})
+
+describe('número da apólice no relatório da Uniforte', () => {
+  it('tira o "A" e os zeros que o relatório põe na frente', () => {
+    expect(numeroApolice('A0000000005500038425')).toBe('5500038425')
+    expect(numeroApolice('A517720268Q540005029')).toBe('517720268Q540005029')
+    expect(numeroApolice('A0001')).toBe('A0001')
+    expect(numeroApolice('106/2026')).toBe('106/2026')
   })
 })

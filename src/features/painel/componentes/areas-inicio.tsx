@@ -183,7 +183,11 @@ export function AreasInicioVista({ p, pctMeta }: { p: Painel; pctMeta: number | 
           icone={Users}
           linhas={[
             { rotulo: 'Clientes ativos', valor: p.clientes.ativos, href: '/clientes' },
-            { rotulo: 'Aniversariantes da semana', valor: p.clientes.aniversariantes },
+            {
+              rotulo: 'Aniversariantes da semana',
+              valor: p.clientes.aniversariantes,
+              href: '/clientes/aniversariantes?aba=semana',
+            },
             {
               rotulo: 'Sem corretor responsável',
               valor: p.clientes.sem_responsavel,

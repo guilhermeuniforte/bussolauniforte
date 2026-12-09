@@ -145,6 +145,16 @@ function documento(v: Celula, tipoPessoa: string | null): string | null {
   return doc.length === 11 || doc.length === 14 ? doc : null
 }
 
+/**
+ * O relatório da Uniforte exporta o número com "A" e zeros à esquerda até 20 caracteres
+ * (A0000000005500038425). Fica só o número da seguradora (5500038425).
+ */
+export function numeroApolice(n: string): string {
+  const t = n.trim()
+  if (t.length === 20 && /^A[0-9]/.test(t)) return t.replace(/^A0*/, '') || t
+  return t
+}
+
 export function lerPlanilhaUniforte(matriz: Celula[][]): ResultadoLeitura {
   const inicio = matriz.findIndex((l) => l.some((c) => chaveColuna(String(c ?? '')) === 'NAPOLICE'))
   if (inicio < 0) {
@@ -229,7 +239,7 @@ export function lerPlanilhaUniforte(matriz: Celula[][]): ResultadoLeitura {
         observacoes: obs.length ? obs.join('; ') : null,
       },
       produto: texto(g('PRODUTO')),
-      numero: num.slice(0, 60),
+      numero: numeroApolice(num).slice(0, 60),
       classe,
       seguradora: normalizarNome(texto(g('SEGURADORA')) ?? ''),
       inicio: data(g('INICIO')),
@@ -241,7 +251,7 @@ export function lerPlanilhaUniforte(matriz: Celula[][]): ResultadoLeitura {
       comissaoPlanilha: numero(g('COMCORRETOR')),
       corretores,
       formaPagamento: formaPagamento(g('COBRANCA')),
-      parcelas: Math.min(99, Math.max(1, Math.round(numero(g('PARCELAS'))) || 1)),
+      parcelas: Math.min(24, Math.max(1, Math.round(numero(g('PARCELAS'))) || 1)),
       status: temStatus ? normalizarNome(texto(g('STATUS')) ?? '') : 'EMITIDA',
       veiculo: veiculoDoDetalhe(texto(g('DETALHE'))),
       consorcio: /CONSORCIO/.test(classe),

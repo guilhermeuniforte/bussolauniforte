@@ -8,6 +8,7 @@ describe('menu', () => {
       'Tarefas e Agenda',
       'Jarvis',
       'Clientes',
+      'Aniversariantes',
       'Comercial',
       'Renovações',
       'Metas',
@@ -29,6 +30,7 @@ describe('menu', () => {
       'Tarefas e Agenda',
       'Jarvis',
       'Clientes',
+      'Aniversariantes',
       'Comercial',
       'Renovações',
       'Metas',
@@ -64,5 +66,11 @@ describe('menu', () => {
     expect(itemAtivo('/', '/clientes')).toBe(false)
     expect(itemAtivo('/clientes', '/clientes/123')).toBe(true)
     expect(itemAtivo('/clientes', '/clientes-x')).toBe(false)
+  })
+
+  it('o item mais específico vence (Aniversariantes não acende Clientes)', () => {
+    expect(itemAtivo('/clientes/aniversariantes', '/clientes/aniversariantes')).toBe(true)
+    expect(itemAtivo('/clientes', '/clientes/aniversariantes')).toBe(false)
+    expect(itemAtivo('/clientes', '/clientes/123')).toBe(true)
   })
 })
