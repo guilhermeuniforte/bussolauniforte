@@ -245,3 +245,6 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
 - **09/12/2026 — Módulo 25 (Faturamento):** tela de faturas por mês (falta enviar / enviada em
   dd/mm por Fulano / sem movimento), bloco Faturamento no Início com % enviadas, marcação à mão
   e automática pelos e-mails enviados (D149). Migration `faturamento` só na homologação.
+- **09/12/2026 — Módulo 26 (Em andamento):** casos de endosso, renovação, cotação e sinistro com
+  histórico preenchido pelos e-mails recebidos e enviados, anotações, encerrar/reabrir e vincular;
+  linha no bloco Seguros do Início (D150). Migration `em_andamento` só na homologação.

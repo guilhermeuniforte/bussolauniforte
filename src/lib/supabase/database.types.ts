@@ -250,6 +250,109 @@ export type Database = {
           { foreignKeyName: 'corretores_perfil_id_fkey'; columns: ['perfil_id']; isOneToOne: true; referencedRelation: 'perfis'; referencedColumns: ['id'] },
         ]
       }
+      andamentos: {
+        Row: {
+          id: string
+          tipo: string
+          titulo: string
+          cliente_id: string | null
+          apolice_id: string | null
+          sinistro_id: string | null
+          renovacao_id: string | null
+          referencia: string | null
+          situacao: string
+          origem: string
+          ultimo_movimento_em: string
+          encerrado_em: string | null
+          encerrado_por: string | null
+          criado_por: string | null
+          criado_em: string
+          atualizado_em: string
+        }
+        Insert: {
+          id?: string
+          tipo: string
+          titulo: string
+          cliente_id?: string | null
+          apolice_id?: string | null
+          sinistro_id?: string | null
+          renovacao_id?: string | null
+          referencia?: string | null
+          situacao?: string
+          origem?: string
+          ultimo_movimento_em?: string
+          encerrado_em?: string | null
+          encerrado_por?: string | null
+          criado_por?: string | null
+          criado_em?: string
+          atualizado_em?: string
+        }
+        Update: {
+          id?: string
+          tipo?: string
+          titulo?: string
+          cliente_id?: string | null
+          apolice_id?: string | null
+          sinistro_id?: string | null
+          renovacao_id?: string | null
+          referencia?: string | null
+          situacao?: string
+          origem?: string
+          ultimo_movimento_em?: string
+          encerrado_em?: string | null
+          encerrado_por?: string | null
+          criado_por?: string | null
+          criado_em?: string
+          atualizado_em?: string
+        }
+        Relationships: [
+          { foreignKeyName: 'andamentos_cliente_id_fkey'; columns: ['cliente_id']; isOneToOne: false; referencedRelation: 'clientes'; referencedColumns: ['id'] },
+          { foreignKeyName: 'andamentos_apolice_id_fkey'; columns: ['apolice_id']; isOneToOne: false; referencedRelation: 'apolices'; referencedColumns: ['id'] },
+          { foreignKeyName: 'andamentos_sinistro_id_fkey'; columns: ['sinistro_id']; isOneToOne: false; referencedRelation: 'sinistros'; referencedColumns: ['id'] },
+          { foreignKeyName: 'andamentos_renovacao_id_fkey'; columns: ['renovacao_id']; isOneToOne: false; referencedRelation: 'renovacoes'; referencedColumns: ['id'] },
+          { foreignKeyName: 'andamentos_encerrado_por_fkey'; columns: ['encerrado_por']; isOneToOne: false; referencedRelation: 'perfis'; referencedColumns: ['id'] },
+          { foreignKeyName: 'andamentos_criado_por_fkey'; columns: ['criado_por']; isOneToOne: false; referencedRelation: 'perfis'; referencedColumns: ['id'] },
+        ]
+      }
+      andamento_movimentos: {
+        Row: {
+          id: string
+          andamento_id: string
+          quando: string
+          tipo: string
+          pessoa: string | null
+          usuario_id: string | null
+          resumo: string
+          id_externo: string | null
+          criado_em: string
+        }
+        Insert: {
+          id?: string
+          andamento_id: string
+          quando?: string
+          tipo: string
+          pessoa?: string | null
+          usuario_id?: string | null
+          resumo: string
+          id_externo?: string | null
+          criado_em?: string
+        }
+        Update: {
+          id?: string
+          andamento_id?: string
+          quando?: string
+          tipo?: string
+          pessoa?: string | null
+          usuario_id?: string | null
+          resumo?: string
+          id_externo?: string | null
+          criado_em?: string
+        }
+        Relationships: [
+          { foreignKeyName: 'andamento_movimentos_andamento_id_fkey'; columns: ['andamento_id']; isOneToOne: false; referencedRelation: 'andamentos'; referencedColumns: ['id'] },
+          { foreignKeyName: 'andamento_movimentos_usuario_id_fkey'; columns: ['usuario_id']; isOneToOne: false; referencedRelation: 'perfis'; referencedColumns: ['id'] },
+        ]
+      }
       faturas: {
         Row: {
           id: string
@@ -3746,6 +3849,55 @@ export type Database = {
           corretores: string | null
           total: number
         }[]
+      }
+      andamento_registrar_enviado: {
+        Args: { p_usuario: string; p: Json }
+        Returns: string | null
+      }
+      andamentos_listar: {
+        Args: { p_tipo?: string | null; p_situacao?: string | null }
+        Returns: {
+          id: string
+          tipo: string
+          titulo: string
+          situacao: string
+          origem: string
+          referencia: string | null
+          cliente_id: string | null
+          cliente_nome: string | null
+          apolice_id: string | null
+          numero_apolice: string | null
+          ramo: string | null
+          seguradora: string | null
+          sinistro_id: string | null
+          numero_sinistro: string | null
+          renovacao_id: string | null
+          ultimo_movimento_em: string
+          movimentos: number
+          ultimo_resumo: string | null
+          ultima_pessoa: string | null
+          criado_em: string
+        }[]
+      }
+      contar_andamentos: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      andamento_criar: {
+        Args: { p_tipo: string; p_titulo: string; p_referencia?: string | null; p_nota?: string | null }
+        Returns: string
+      }
+      andamento_anotar: {
+        Args: { p_id: string; p_texto: string }
+        Returns: undefined
+      }
+      andamento_situacao: {
+        Args: { p_id: string; p_situacao: string }
+        Returns: undefined
+      }
+      andamento_vincular: {
+        Args: { p_id: string; p_referencia: string }
+        Returns: undefined
       }
       faturas_do_mes: {
         Args: { p_competencia: string }
