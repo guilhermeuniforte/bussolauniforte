@@ -4,6 +4,7 @@ import { Alert } from '@/components/ui/alert'
 import { obterUsuarioAtual } from '@/features/auth/sessao'
 import { PendenciasDocumentos } from '@/features/documentos/componentes/pendencias-documentos'
 import { AreasInicio } from '@/features/painel/componentes/areas-inicio'
+import { AvisoAtivarLembretes } from '@/features/notificacoes/componentes/aviso-ativar-lembretes'
 
 type Parametros = Promise<{ aviso?: string }>
 
@@ -39,6 +40,8 @@ async function Inicio({ searchParams }: { searchParams: Parametros }) {
           {saudacao()}, {primeiroNome}
         </h1>
       </header>
+
+      <AvisoAtivarLembretes />
 
       <Suspense fallback={<CarregandoLista linhas={4} />}>
         <AreasInicio />

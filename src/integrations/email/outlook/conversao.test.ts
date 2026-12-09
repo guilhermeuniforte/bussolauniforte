@@ -3,6 +3,7 @@ import {
   completarComSerie,
   deEventoGraph,
   idParaCompletar,
+  lembreteDoEvento,
   janelaSincronizacao,
   paraEventoGraph,
   type CompromissoSinc,
@@ -152,5 +153,24 @@ describe('ocorrências de eventos recorrentes', () => {
 
   it('sem série encontrada continua como "(sem assunto)"', () => {
     expect(deEventoGraph(completarComSerie(ocorrencia, null)).titulo).toBe('(sem assunto)')
+  })
+})
+
+describe('lembrete vindo do Outlook', () => {
+  it('traz os minutos quando o lembrete está ligado', () => {
+    expect(
+      lembreteDoEvento({ id: 'a', isReminderOn: true, reminderMinutesBeforeStart: 30 }),
+    ).toEqual({
+      lembrete_minutos: 30,
+    })
+  })
+  it('lembrete desligado vira sem lembrete; sem a informação, não mexe', () => {
+    expect(lembreteDoEvento({ id: 'a', isReminderOn: false })).toEqual({ lembrete_minutos: null })
+    expect(lembreteDoEvento({ id: 'a' })).toEqual({})
+  })
+  it('limita a uma semana', () => {
+    expect(
+      lembreteDoEvento({ id: 'a', isReminderOn: true, reminderMinutesBeforeStart: 99999 }),
+    ).toEqual({ lembrete_minutos: 10080 })
   })
 })

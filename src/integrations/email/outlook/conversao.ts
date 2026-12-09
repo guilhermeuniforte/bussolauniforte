@@ -40,6 +40,8 @@ export type EventoGraph = {
   lastModifiedDateTime?: string
   type?: string
   seriesMasterId?: string | null
+  isReminderOn?: boolean
+  reminderMinutesBeforeStart?: number
 }
 
 export type EventoAplicar = {
@@ -55,6 +57,7 @@ export type EventoAplicar = {
   privado?: boolean
   tipo?: string
   cancelado?: boolean
+  lembrete_minutos?: number | null
   modificado_em?: string | null
 }
 
@@ -122,6 +125,8 @@ export const CAMPOS_DA_SERIE = [
   'sensitivity',
   'onlineMeeting',
   'attendees',
+  'isReminderOn',
+  'reminderMinutesBeforeStart',
 ] as const
 
 /**
@@ -145,6 +150,17 @@ export function completarComSerie(e: EventoGraph, serie: Partial<EventoGraph> | 
     }
   }
   return completo
+}
+
+/**
+ * Lembrete do Outlook (minutos antes). Sem a informação no evento, não mexe no lembrete da
+ * Bússola; lembrete desligado no Outlook = sem lembrete.
+ */
+export function lembreteDoEvento(e: EventoGraph): { lembrete_minutos?: number | null } {
+  if (e.isReminderOn === undefined) return {}
+  if (!e.isReminderOn) return { lembrete_minutos: null }
+  const min = Math.round(Number(e.reminderMinutesBeforeStart ?? 15))
+  return { lembrete_minutos: Number.isFinite(min) ? Math.min(Math.max(min, 0), 10080) : 15 }
 }
 
 /** Evento do Outlook → dados para aplicar na Bússola. */
@@ -177,6 +193,7 @@ export function deEventoGraph(e: EventoGraph): EventoAplicar {
     privado,
     tipo: temReuniao ? 'reuniao' : 'evento',
     cancelado: !!e.isCancelled,
+    ...lembreteDoEvento(e),
     modificado_em: e.lastModifiedDateTime ?? null,
   }
 }
