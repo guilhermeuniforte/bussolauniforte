@@ -210,5 +210,9 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
   alinhada).
 - **07/12/2026 — Correção do convite:** link de convite/senha só é validado no clique do botão
   (pré-visualizações gastavam o link, D136).
+- **07/12/2026 — Correção da agenda:** aviso de data no passado em compromisso novo e formulário
+  que não perde os campos em caso de erro (D137).
 - **09/12/2026 — Módulo 22:** tela inicial e menu por áreas (D138); tela "E-mails lidos" e aviso
   diário removidos do sistema (D139). Migration `inicio_por_areas` só na homologação.
+- **09/12/2026 — Módulo 22 e correção da agenda aprovados:** migration `inicio_por_areas`
+  aplicada na produção (versão alinhada).

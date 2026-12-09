@@ -8,14 +8,25 @@ import { obterUsuarioAtual } from '@/features/auth/sessao'
 import { errosPorCampo } from '@/features/auth/esquemas'
 import { criarClienteServidor } from '@/lib/supabase/cliente-servidor'
 import { sincronizarSeConectado } from '@/integrations/email/outlook/sincronizar'
-import { compromissoSchema, intervaloCompromisso, tarefaSchema } from './esquemas'
+import {
+  compromissoSchema,
+  dataMuitoNoPassado,
+  intervaloCompromisso,
+  tarefaSchema,
+} from './esquemas'
 
 /** Leva a mudança ao Outlook do dono logo depois de responder (se ele tiver conectado). */
 const avisarOutlook = (donoId: string | null | undefined) => {
   if (donoId) after(() => sincronizarSeConectado(donoId).catch(() => undefined))
 }
 
-export type EstadoAgenda = { ok?: boolean; erro?: string; campos?: Record<string, string> }
+export type EstadoAgenda = {
+  ok?: boolean
+  erro?: string
+  campos?: Record<string, string>
+  /** Compromisso novo com data bem no passado: pede um segundo clique (provável ano errado). */
+  confirmarPassado?: boolean
+}
 
 function mensagem(codigo?: string) {
   if (codigo === '42501') return 'Sem permissão para este registro.'
@@ -102,6 +113,14 @@ export async function salvarCompromisso(
       campos: { dono_id: 'Escolha a sua agenda.' },
     }
   const { inicio, fim } = intervaloCompromisso(d.data)
+  if (!id && dataMuitoNoPassado(inicio) && formData.get('confirmar_passado') !== '1') {
+    const [ano, mes, dia] = d.data.data.split('-')
+    return {
+      confirmarPassado: true,
+      erro: `A data ${dia}/${mes}/${ano} já passou. Confira o ano: compromissos antigos não aparecem na semana atual nem vão para o Outlook. Se a data estiver certa, clique em Salvar de novo.`,
+      campos: { data: 'Data no passado: confira o ano.' },
+    }
+  }
   const linha = {
     titulo: d.data.titulo,
     tipo: d.data.tipo,

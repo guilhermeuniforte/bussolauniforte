@@ -260,3 +260,8 @@ export function agruparTarefas<
     )
   return grupos
 }
+
+/** Novo compromisso que começa mais de 30 dias atrás: quase sempre é o ano digitado errado. */
+export function dataMuitoNoPassado(inicio: string, agora = new Date()) {
+  return new Date(inicio).getTime() < agora.getTime() - 30 * 86_400_000
+}
