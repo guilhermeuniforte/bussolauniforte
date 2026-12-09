@@ -20,6 +20,7 @@ import { salvarCliente, verificarDocumento, type EstadoForm } from '../acoes'
 import { ESTADOS_CIVIS, ORIGENS_CLIENTE, STATUS_CLIENTE } from '../esquemas'
 
 type Opcao = { id: string; nome: string }
+type OpcaoCorretor = Opcao & { perfil_id: string | null }
 
 /** Campo de texto controlado (para o preenchimento automático), com máscara opcional. */
 function CampoTexto({
@@ -115,11 +116,17 @@ export function FormularioCliente({
   corretores,
   usuarioId,
   ehAdmin,
+  equipe = [],
+  corretoresDoCliente,
 }: {
   cliente?: Cliente
   corretores: Opcao[]
   usuarioId: string
   ehAdmin: boolean
+  /** Cadastro de corretores (Cadastros → Corretores), com ou sem usuário. */
+  equipe?: OpcaoCorretor[]
+  /** Corretores já ligados ao cliente; no cadastro novo, o corretor do próprio usuário. */
+  corretoresDoCliente?: string[]
 }) {
   const router = useRouter()
   const [estado, enviar, enviando] = useActionState<EstadoForm, FormData>(
@@ -523,6 +530,37 @@ export function FormularioCliente({
             />
           </div>
         </div>
+        {equipe.length > 0 && (
+          <fieldset className="space-y-2">
+            <input type="hidden" name="corretores_presentes" value="1" />
+            <legend className="text-sm font-medium">Corretores que atendem o cliente</legend>
+            <p className="text-muted-foreground text-xs">
+              Marque todos. O corretor responsável continua sendo o principal (agenda, metas e
+              painel).
+            </p>
+            <div className="grid gap-x-4 sm:grid-cols-2 lg:grid-cols-3">
+              {equipe.map((c) => (
+                <label key={c.id} className="flex min-h-10 items-center gap-3 text-sm">
+                  <input
+                    type="checkbox"
+                    name="corretores"
+                    value={c.id}
+                    defaultChecked={
+                      corretoresDoCliente
+                        ? corretoresDoCliente.includes(c.id)
+                        : c.perfil_id === usuarioId
+                    }
+                    className="size-5 accent-[var(--menu-ativo)]"
+                  />
+                  <span>
+                    {c.nome}
+                    {!c.perfil_id && <span className="text-muted-foreground"> · sem usuário</span>}
+                  </span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        )}
         <div className="space-y-1.5">
           <Label htmlFor="observacoes">Observações</Label>
           <Textarea

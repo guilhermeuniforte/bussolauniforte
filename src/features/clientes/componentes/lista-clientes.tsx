@@ -24,6 +24,7 @@ export type LinhaCliente = {
   uf: string | null
   status: string
   responsavel: string | null
+  corretores?: string | null
 }
 
 export const TOM_STATUS: Record<StatusCliente, TomStatus> = {
@@ -41,12 +42,15 @@ export function ListaClientes({
   pagina,
   porPagina,
   corretores,
+  equipe = [],
 }: {
   linhas: LinhaCliente[]
   total: number
   pagina: number
   porPagina: number
   corretores: { id: string; nome: string }[]
+  /** Cadastro de corretores (com e sem usuário), para filtrar por qualquer um dos ligados. */
+  equipe?: { id: string; nome: string }[]
 }) {
   const router = useRouter()
   const caminho = usePathname()
@@ -78,6 +82,7 @@ export function ListaClientes({
     params.get('busca') ||
     params.get('status') ||
     params.get('responsavel') ||
+    params.get('corretor') ||
     params.get('origem')
   )
 
@@ -104,7 +109,7 @@ export function ListaClientes({
             />
           )}
         </div>
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-3 lg:flex">
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:flex">
           <select
             aria-label="Situação"
             className={classeSelect}
@@ -119,18 +124,33 @@ export function ListaClientes({
             ))}
           </select>
           <select
-            aria-label="Corretor"
+            aria-label="Responsável"
             className={classeSelect}
             value={params.get('responsavel') ?? ''}
             onChange={(e) => aplicar({ responsavel: e.target.value || null })}
           >
-            <option value="">Corretor: todos</option>
+            <option value="">Responsável: todos</option>
             {corretores.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.nome}
               </option>
             ))}
           </select>
+          {equipe.length > 0 && (
+            <select
+              aria-label="Corretor"
+              className={classeSelect}
+              value={params.get('corretor') ?? ''}
+              onChange={(e) => aplicar({ corretor: e.target.value || null })}
+            >
+              <option value="">Corretor: todos</option>
+              {equipe.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.nome}
+                </option>
+              ))}
+            </select>
+          )}
           <select
             aria-label="Origem"
             className={classeSelect}
@@ -165,7 +185,13 @@ export function ListaClientes({
                 variant="contorno"
                 onClick={() => {
                   setBusca('')
-                  aplicar({ busca: null, status: null, responsavel: null, origem: null })
+                  aplicar({
+                    busca: null,
+                    status: null,
+                    responsavel: null,
+                    corretor: null,
+                    origem: null,
+                  })
                 }}
               >
                 Limpar filtros
@@ -204,7 +230,9 @@ export function ListaClientes({
                   </div>
                   <div className="hidden text-right text-xs sm:block">
                     <p>{c.whatsapp ?? c.telefone ?? ''}</p>
-                    <p className="text-muted-foreground">{c.responsavel ?? 'Sem responsável'}</p>
+                    <p className="text-muted-foreground max-w-56 truncate">
+                      {c.corretores || c.responsavel || 'Sem responsável'}
+                    </p>
                   </div>
                   <Badge tom={TOM_STATUS[c.status as StatusCliente] ?? 'neutro'}>
                     {STATUS_CLIENTE[c.status as StatusCliente] ?? c.status}

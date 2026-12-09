@@ -163,6 +163,14 @@ export const parceiroSchema = z.object({
   observacoes: textoOpcional(1000),
 })
 
+export const corretorSchema = z.object({
+  nome: z.string().trim().min(2, 'Informe o nome.').max(120),
+  email: emailOpcional,
+  telefone: telefoneOpcional,
+  ativo: ativo,
+  observacoes: textoOpcional(1000),
+})
+
 export const regraSchema = z.object({
   produto_id: uuidOpcional,
   seguradora_id: uuidOpcional,
@@ -239,6 +247,7 @@ export type EntidadeCadastro =
   | 'ramos'
   | 'produtos'
   | 'parceiros'
+  | 'corretores'
   | 'regras_comissao'
   | 'tipos_documento'
   | 'modelos_leitura_email'
@@ -249,6 +258,7 @@ export const SCHEMAS = {
   ramos: ramoSchema,
   produtos: produtoSchema,
   parceiros: parceiroSchema,
+  corretores: corretorSchema,
   regras_comissao: regraSchema,
   tipos_documento: tipoDocumentoSchema,
   modelos_leitura_email: modeloLeituraSchema,

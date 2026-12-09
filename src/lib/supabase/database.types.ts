@@ -209,6 +209,53 @@ export type Database = {
           { foreignKeyName: 'clientes_corretor_responsavel_id_fkey'; columns: ['corretor_responsavel_id']; isOneToOne: false; referencedRelation: 'perfis'; referencedColumns: ['id'] },
         ]
       }
+      corretores: {
+        Row: {
+          id: string
+          nome: string
+          email: string | null
+          telefone: string | null
+          perfil_id: string | null
+          ativo: boolean
+          observacoes: string | null
+          criado_em: string
+          atualizado_em: string
+        }
+        Insert: {
+          id?: string
+          nome: string
+          email?: string | null
+          telefone?: string | null
+          perfil_id?: string | null
+          ativo?: boolean
+          observacoes?: string | null
+          criado_em?: string
+          atualizado_em?: string
+        }
+        Update: {
+          id?: string
+          nome?: string
+          email?: string | null
+          telefone?: string | null
+          perfil_id?: string | null
+          ativo?: boolean
+          observacoes?: string | null
+          criado_em?: string
+          atualizado_em?: string
+        }
+        Relationships: [
+          { foreignKeyName: 'corretores_perfil_id_fkey'; columns: ['perfil_id']; isOneToOne: true; referencedRelation: 'perfis'; referencedColumns: ['id'] },
+        ]
+      }
+      cliente_corretores: {
+        Row: { id: string; cliente_id: string; corretor_id: string; criado_em: string }
+        Insert: { id?: string; cliente_id: string; corretor_id: string; criado_em?: string }
+        Update: { id?: string; cliente_id?: string; corretor_id?: string; criado_em?: string }
+        Relationships: [
+          { foreignKeyName: 'cliente_corretores_cliente_id_fkey'; columns: ['cliente_id']; isOneToOne: false; referencedRelation: 'clientes'; referencedColumns: ['id'] },
+          { foreignKeyName: 'cliente_corretores_corretor_id_fkey'; columns: ['corretor_id']; isOneToOne: false; referencedRelation: 'corretores'; referencedColumns: ['id'] },
+        ]
+      }
       contatos_cliente: {
         Row: {
           id: string
@@ -3629,6 +3676,7 @@ export type Database = {
           p_origem?: string
           p_limite?: number
           p_deslocamento?: number
+          p_corretor?: string
         }
         Returns: {
           id: string
@@ -3645,8 +3693,13 @@ export type Database = {
           origem: string | null
           corretor_responsavel_id: string | null
           responsavel: string | null
+          corretores: string | null
           total: number
         }[]
+      }
+      salvar_corretores_cliente: {
+        Args: { p_cliente_id: string; p_corretores: string[] }
+        Returns: undefined
       }
       cliente_por_documento: {
         Args: { p_documento: string }
@@ -3824,6 +3877,7 @@ export type Ramo = Tabelas['ramos']['Row']
 export type Produto = Tabelas['produtos']['Row']
 export type ProdutoRamo = Tabelas['produto_ramos']['Row']
 export type Parceiro = Tabelas['parceiros']['Row']
+export type Corretor = Tabelas['corretores']['Row']
 export type RegraComissao = Tabelas['regras_comissao']['Row']
 export type Cliente = Tabelas['clientes']['Row']
 export type ContatoCliente = Tabelas['contatos_cliente']['Row']
