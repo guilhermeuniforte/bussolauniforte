@@ -1,0 +1,114 @@
+import { Suspense } from 'react'
+import Link from 'next/link'
+import type { Metadata } from 'next'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { CabecalhoPagina } from '@/components/padroes/cabecalho-pagina'
+import { CarregandoLista } from '@/components/padroes/estados'
+import { contextoClientes } from '@/features/clientes/dados'
+import { ListaFaturas } from '@/features/faturamento/componentes/lista-faturas'
+import {
+  competenciaDoMes,
+  lerFiltroFatura,
+  lerMesFatura,
+  navegarMes,
+  percentualEnviadas,
+  resumir,
+  tituloMes,
+  vencimentoDoMes,
+} from '@/features/faturamento/periodo'
+import { formatarData } from '@/lib/formatadores'
+
+export const metadata: Metadata = { title: 'Faturamento' }
+
+type Params = Promise<Record<string, string | string[] | undefined>>
+const texto = (v: string | string[] | undefined) => (typeof v === 'string' ? v : undefined)
+const hojeSP = () =>
+  new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date())
+
+function Numero({ valor, rotulo, tom }: { valor: number | string; rotulo: string; tom?: string }) {
+  return (
+    <div className="rounded-campo bg-muted px-4 py-3">
+      <span className={`block text-2xl font-semibold tabular-nums ${tom ?? ''}`}>{valor}</span>
+      <span className="text-muted-foreground block text-sm">{rotulo}</span>
+    </div>
+  )
+}
+
+async function Conteudo({ searchParams }: { searchParams: Params }) {
+  const p = await searchParams
+  const mes = lerMesFatura(texto(p.mes), hojeSP())
+  const competencia = competenciaDoMes(mes)
+  const { supabase } = await contextoClientes()
+  const { data } = await supabase.rpc('faturas_do_mes', { p_competencia: competencia })
+  const linhas = data ?? []
+  const r = resumir(linhas)
+  const pct = percentualEnviadas(r)
+
+  return (
+    <div className="space-y-5">
+      <nav aria-label="Mês" className="flex flex-wrap items-center gap-2">
+        <Button asChild size="sm" variant="fantasma" aria-label="Mês anterior">
+          <Link href={`/faturamento?mes=${navegarMes(mes, -1)}`}>
+            <ChevronLeft aria-hidden />
+          </Link>
+        </Button>
+        <div className="min-w-48 text-center">
+          <p className="font-medium first-letter:uppercase">Faturas de {tituloMes(mes)}</p>
+          <p className="text-muted-foreground text-xs">
+            Averbações de {tituloMes(competencia.slice(0, 7))} · vencem até{' '}
+            {formatarData(vencimentoDoMes(mes))}
+          </p>
+        </div>
+        <Button asChild size="sm" variant="fantasma" aria-label="Próximo mês">
+          <Link href={`/faturamento?mes=${navegarMes(mes, 1)}`}>
+            <ChevronRight aria-hidden />
+          </Link>
+        </Button>
+      </nav>
+
+      <section aria-label="Resumo" className="space-y-3">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <Numero valor={`${pct}%`} rotulo="enviadas" />
+          <Numero valor={r.enviadas} rotulo="enviadas" />
+          <Numero
+            valor={r.faltam}
+            rotulo="falta enviar"
+            tom={r.faltam > 0 ? 'text-status-atencao' : undefined}
+          />
+          <Numero valor={r.sem_movimento} rotulo="sem movimento" />
+        </div>
+        <div
+          role="progressbar"
+          aria-label="Faturas enviadas"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={pct}
+          className="bg-muted h-2 overflow-hidden rounded-full"
+        >
+          <div className="bg-status-ok h-full rounded-full" style={{ width: `${pct}%` }} />
+        </div>
+      </section>
+
+      <ListaFaturas
+        linhas={linhas}
+        competencia={competencia}
+        filtroInicial={lerFiltroFatura(texto(p.situacao))}
+      />
+    </div>
+  )
+}
+
+export default function PaginaFaturamento({ searchParams }: { searchParams: Params }) {
+  return (
+    <div className="space-y-6">
+      <CabecalhoPagina
+        titulo="Faturamento"
+        descricao="Faturas mensais das apólices de transporte (abertas/averbáveis). O cliente averba no mês e a fatura vence no fim do mês seguinte. E-mails de fatura enviados aos clientes marcam sozinhos."
+      />
+      <Suspense fallback={<CarregandoLista />}>
+        <Conteudo searchParams={searchParams} />
+      </Suspense>
+    </div>
+  )
+}

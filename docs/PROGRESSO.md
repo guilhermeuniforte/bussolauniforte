@@ -242,3 +242,6 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
   RC ambiental, Previdência.
 - **09/12/2026 — Módulo 24 (Aniversariantes):** tela, consulta da data de fundação das empresas
   e ajustes da importação (D147, D148). Migration `aniversariantes` só na homologação.
+- **09/12/2026 — Módulo 25 (Faturamento):** tela de faturas por mês (falta enviar / enviada em
+  dd/mm por Fulano / sem movimento), bloco Faturamento no Início com % enviadas, marcação à mão
+  e automática pelos e-mails enviados (D149). Migration `faturamento` só na homologação.

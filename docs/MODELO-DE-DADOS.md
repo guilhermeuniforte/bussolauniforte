@@ -179,3 +179,14 @@ Funções: `regerar_parcelas()`, `calcular_estorno()` / `registrar_estorno()`, `
 `resolver_linha()`, `desfazer_importacao()`, `buscar_parcelas()`, `buscar_comissoes()`, `extrato_corretor()`,
 `indicadores_financeiro()`, `rotina_financeiro()` (pg_cron 07:05). Gatilhos geram parcelas e comissões ao
 salvar apólice, endosso emitido e averbação, e refazem o rateio quando a divisão muda.
+
+### Faturamento (Módulo 25)
+
+| Tabela    | Colunas principais                                                                                                                                  | Observações                                           |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| `faturas` | apolice_id, competencia (dia 1), situacao (pendente/enviada/dispensada), enviada_em, enviada_por, origem (manual/email), email_assunto, observacoes | uma por apólice e competência; grava só pelas funções |
+
+Funções: `faturas_do_mes(competencia)` (faturas esperadas das apólices abertas/averbáveis vigentes, com a
+marcação), `resumo_faturamento()`, `painel_faturamento()` (Início), `marcar_faturas()` e
+`fatura_registrar_email()` (só a rotina do Outlook). `integracoes_outlook.enviados_delta_link` guarda onde
+parou a leitura dos itens enviados.

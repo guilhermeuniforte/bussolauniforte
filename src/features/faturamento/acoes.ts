@@ -1,0 +1,35 @@
+'use server'
+
+import { revalidatePath } from 'next/cache'
+import { z } from 'zod'
+import { obterUsuarioAtual } from '@/features/auth/sessao'
+import { criarClienteServidor } from '@/lib/supabase/cliente-servidor'
+import { marcarFaturasSchema } from './esquemas'
+
+export type EstadoFatura = { ok?: boolean; erro?: string }
+
+function mensagem(codigo?: string, texto?: string) {
+  if (codigo === '42501') return 'Sem permissão para estas faturas.'
+  if (codigo === '22023' && texto) return texto
+  return 'Não foi possível salvar. Tente de novo.'
+}
+
+/** Marca uma ou várias faturas (enviada, sem movimento ou de volta a pendente). */
+export async function marcarFaturas(
+  entrada: z.input<typeof marcarFaturasSchema>,
+): Promise<EstadoFatura> {
+  await obterUsuarioAtual()
+  const d = marcarFaturasSchema.safeParse(entrada)
+  if (!d.success) return { erro: 'Confira os dados.' }
+  const supabase = await criarClienteServidor()
+  const { error } = await supabase.rpc('marcar_faturas', {
+    p_apolices: d.data.apolices,
+    p_competencia: d.data.competencia,
+    p_situacao: d.data.situacao,
+    p_observacoes: d.data.observacoes ?? null,
+  })
+  if (error) return { erro: mensagem(error.code, error.message) }
+  revalidatePath('/faturamento')
+  revalidatePath('/')
+  return { ok: true }
+}
