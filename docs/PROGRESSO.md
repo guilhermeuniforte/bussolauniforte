@@ -261,3 +261,4 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
 - **09/12/2026 — Módulo 24.1 (Incluir pessoas nos aniversários):** pessoas avulsas e data de
   nascimento nos contatos dos clientes, na tela, no Início e no resumo diário (D154). Migration
   `aniversarios_pessoas` só na homologação.
+- **09/12/2026 — Módulo 24.1 aprovado:** migration `aniversarios_pessoas` na produção (versão alinhada).
