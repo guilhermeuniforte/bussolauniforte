@@ -248,3 +248,6 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
 - **09/12/2026 — Módulo 26 (Em andamento):** casos de endosso, renovação, cotação e sinistro com
   histórico preenchido pelos e-mails recebidos e enviados, anotações, encerrar/reabrir e vincular;
   linha no bloco Seguros do Início (D150). Migration `em_andamento` só na homologação.
+- **09/12/2026 — Módulo 27 (E-mails automáticos):** lembrete da agenda por e-mail, resumo diário
+  às 07:00 e planilha mensal de renovações pelo Gmail bussoladeseguros@gmail.com (D151). Migration
+  `emails_automaticos` só na homologação.
