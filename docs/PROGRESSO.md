@@ -255,4 +255,5 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
   `em_andamento` e `emails_automaticos` na produção (versões alinhadas); lembrete por e-mail passa a
   tentar de novo também quando a chamada não chega à aplicação.
 - **09/12/2026 — Módulo 26.1 (Em andamento em blocos):** um bloco por caso em cada aba, com o
-  histórico e as ações dentro (D153). Sem mudança no banco.
+  histórico e as ações dentro; remover caso ou item do histórico (D153). Migration
+  `andamento_excluir` só na homologação.

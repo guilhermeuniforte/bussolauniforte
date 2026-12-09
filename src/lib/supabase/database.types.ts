@@ -3936,6 +3936,14 @@ export type Database = {
         Args: { p_id: string; p_situacao: string }
         Returns: undefined
       }
+      andamento_excluir: {
+        Args: { p_id: string }
+        Returns: undefined
+      }
+      andamento_excluir_movimento: {
+        Args: { p_id: string }
+        Returns: undefined
+      }
       andamento_vincular: {
         Args: { p_id: string; p_referencia: string }
         Returns: undefined

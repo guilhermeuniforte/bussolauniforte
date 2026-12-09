@@ -9,6 +9,8 @@ import { CarregandoLista, EstadoVazio } from '@/components/padroes/estados'
 import { LinhaDoTempo } from '@/components/padroes/linha-do-tempo'
 import {
   AnotarAndamento,
+  ExcluirAndamento,
+  ExcluirMovimento,
   NovoAndamento,
   SituacaoAndamento,
   VincularAndamento,
@@ -130,6 +132,7 @@ async function Conteudo({ searchParams }: { searchParams: Params }) {
               titulo: m.resumo,
               autor: autorDoMovimento(m, nomes),
               tom: tomDoMovimento(m.tipo),
+              acao: <ExcluirMovimento id={m.id} casoId={c.id} />,
             }))
             return (
               <li key={c.id}>
@@ -172,6 +175,7 @@ async function Conteudo({ searchParams }: { searchParams: Params }) {
                     <div className="flex flex-wrap items-center gap-2">
                       {!c.cliente_id && <VincularAndamento id={c.id} />}
                       <SituacaoAndamento id={c.id} situacao={c.situacao} />
+                      <ExcluirAndamento id={c.id} />
                       <Button asChild variant="fantasma" size="sm">
                         <Link href={`/andamentos/${c.id}`}>
                           <ExternalLink aria-hidden /> Abrir ficha
