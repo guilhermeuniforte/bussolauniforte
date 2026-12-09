@@ -39,6 +39,8 @@ begin
 end;
 $$;
 
+revoke all on function seguranca.normalizar_contato_cliente() from public, anon, authenticated;
+
 create trigger contatos_cliente_normalizar before insert or update on public.contatos_cliente
   for each row execute function seguranca.normalizar_contato_cliente();
 
@@ -78,3 +80,68 @@ $$;
 
 revoke all on function public.email_contexto() from public, anon, authenticated;
 grant execute on function public.email_contexto() to service_role;
+
+-- Busca de clientes: acha por qualquer telefone ou e-mail dos contatos.
+create or replace function public.buscar_clientes(
+  p_termo text default null,
+  p_status text default null,
+  p_responsavel uuid default null,
+  p_origem text default null,
+  p_limite int default 50,
+  p_deslocamento int default 0
+)
+returns table (
+  id uuid, tipo text, nome text, nome_fantasia text, documento text, telefone text, whatsapp text,
+  email text, cidade text, uf text, status text, origem text, corretor_responsavel_id uuid,
+  responsavel text, total bigint
+)
+language sql
+stable
+set search_path = ''
+as $$
+  with termo as (
+    select
+      nullif(lower(trim(coalesce(p_termo, ''))), '') as t,
+      nullif(upper(regexp_replace(coalesce(p_termo, ''), '[^0-9A-Za-z]', '', 'g')), '') as alfa,
+      nullif(regexp_replace(coalesce(p_termo, ''), '\D', '', 'g'), '') as digitos
+  ),
+  filtrados as (
+    select c.*
+    from public.clientes c, termo
+    where (p_status is null or c.status = p_status)
+      and (p_responsavel is null or c.corretor_responsavel_id = p_responsavel)
+      and (p_origem is null or c.origem = p_origem)
+      and (
+        termo.t is null
+        or lower(c.nome) like '%' || termo.t || '%'
+        or lower(coalesce(c.nome_fantasia, '')) like '%' || termo.t || '%'
+        or (length(termo.alfa) >= 3 and c.documento like '%' || termo.alfa || '%')
+        or exists (
+          select 1 from public.contatos_cliente k
+          where k.cliente_id = c.id and (
+            exists (select 1 from unnest(k.emails) x where x like '%' || termo.t || '%')
+            or lower(k.nome) like '%' || termo.t || '%'
+            or (length(termo.digitos) >= 4 and exists (
+                  select 1 from unnest(k.telefones) x
+                   where regexp_replace(x, '\D', '', 'g') like '%' || termo.digitos || '%'))))
+        or (length(termo.alfa) >= 3 and exists (
+              select 1 from public.bens b where b.cliente_id = c.id and b.placa like '%' || termo.alfa || '%'))
+      )
+  )
+  select f.id, f.tipo, f.nome, f.nome_fantasia, f.documento, k.telefone, k.whatsapp, k.email, e.cidade, e.uf,
+         f.status, f.origem, f.corretor_responsavel_id, p.nome, count(*) over ()
+  from filtrados f
+  left join public.perfis p on p.id = f.corretor_responsavel_id
+  left join lateral (
+    -- Todo número serve para ligar e para WhatsApp (D140): o primeiro vai nos dois.
+    select k.telefones[1] as telefone, k.telefones[1] as whatsapp, k.emails[1] as email from public.contatos_cliente k
+    where k.cliente_id = f.id order by k.principal desc, k.criado_em limit 1
+  ) k on true
+  left join lateral (
+    select e.cidade, e.uf from public.enderecos_cliente e
+    where e.cliente_id = f.id order by e.principal desc, e.criado_em limit 1
+  ) e on true
+  order by lower(f.nome)
+  limit least(greatest(p_limite, 1), 200) offset greatest(p_deslocamento, 0);
+$$;
+
