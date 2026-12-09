@@ -353,6 +353,47 @@ export type Database = {
           { foreignKeyName: 'andamento_movimentos_usuario_id_fkey'; columns: ['usuario_id']; isOneToOne: false; referencedRelation: 'perfis'; referencedColumns: ['id'] },
         ]
       }
+      emails_saida: {
+        Row: {
+          id: string
+          tipo: string
+          chave: string
+          compromisso_id: string | null
+          criado_em: string
+          enviado_em: string | null
+          tentativas: number
+          ultima_tentativa_em: string | null
+          destinatarios: number | null
+          erro: string | null
+        }
+        Insert: {
+          id?: string
+          tipo: string
+          chave: string
+          compromisso_id?: string | null
+          criado_em?: string
+          enviado_em?: string | null
+          tentativas?: number
+          ultima_tentativa_em?: string | null
+          destinatarios?: number | null
+          erro?: string | null
+        }
+        Update: {
+          id?: string
+          tipo?: string
+          chave?: string
+          compromisso_id?: string | null
+          criado_em?: string
+          enviado_em?: string | null
+          tentativas?: number
+          ultima_tentativa_em?: string | null
+          destinatarios?: number | null
+          erro?: string | null
+        }
+        Relationships: [
+          { foreignKeyName: 'emails_saida_compromisso_id_fkey'; columns: ['compromisso_id']; isOneToOne: false; referencedRelation: 'compromissos'; referencedColumns: ['id'] },
+        ]
+      }
       faturas: {
         Row: {
           id: string
@@ -3898,6 +3939,42 @@ export type Database = {
       andamento_vincular: {
         Args: { p_id: string; p_referencia: string }
         Returns: undefined
+      }
+      emails_apolices_vencendo: {
+        Args: { p_inicio: string; p_fim: string }
+        Returns: {
+          id: string
+          cliente: string
+          ramo: string
+          seguradora: string
+          numero: string | null
+          inicio_vigencia: string
+          fim_vigencia: string
+          premio_total: number
+          corretores: string | null
+          etapa_renovacao: string | null
+          telefone: string | null
+        }[]
+      }
+      emails_agenda_dia: {
+        Args: { p_usuario: string; p_dia: string }
+        Returns: {
+          id: string
+          titulo: string
+          inicio: string
+          fim: string
+          dia_inteiro: boolean
+          privado: boolean
+          dono: string
+        }[]
+      }
+      emails_compromisso: {
+        Args: { p_id: string }
+        Returns: Json
+      }
+      rotina_emails: {
+        Args: { p_tipo: string }
+        Returns: boolean
       }
       faturas_do_mes: {
         Args: { p_competencia: string }

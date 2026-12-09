@@ -15,6 +15,9 @@ const servidor = z.object({
   MICROSOFT_CLIENT_ID: z.string().min(1),
   MICROSOFT_TENANT_ID: z.string().min(1),
   MICROSOFT_CLIENT_SECRET: z.string().min(1),
+  // E-mails automáticos (Módulo 27): Gmail da corretora com senha de app.
+  GMAIL_USUARIO: z.email(),
+  GMAIL_SENHA_APP: z.string().min(8),
 })
 
 /** Lê e valida as variáveis públicas. Chame dentro de funções, não no topo do módulo. */

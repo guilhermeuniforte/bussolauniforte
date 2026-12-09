@@ -201,3 +201,13 @@ parou a leitura dos itens enviados.
 Funções: `andamentos_listar()`, `contar_andamentos()`, `andamento_criar()`, `andamento_anotar()`,
 `andamento_situacao()`, `andamento_vincular()`; `andamento_registrar_enviado()` (só a rotina do Outlook) e o
 gatilho `emails_processados_andamento` (e-mails recebidos).
+
+### E-mails automáticos (Módulo 27)
+
+| Tabela         | Colunas principais                                                                                                          | Observações                                   |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
+| `emails_saida` | tipo (lembrete/resumo_diario/renovacoes_mensal), chave (única), compromisso_id, enviado_em, tentativas, destinatarios, erro | sem conteúdo; só o admin lê; some com 90 dias |
+
+Funções: `rotina_emails()` (pg_cron `bussola-resumo-diario` 10:00 UTC e `bussola-renovacoes-mensal` dias
+28–31 11:00 UTC), `emails_apolices_vencendo()`, `emails_agenda_dia()`, `emails_compromisso()` (só a chave
+secreta); `rotina_lembretes_agenda()` passou a pôr o lembrete na fila de e-mails.
