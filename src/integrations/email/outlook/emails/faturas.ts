@@ -4,6 +4,7 @@ import {
   anexoDeFatura,
   competenciaDoEmail,
   destinatariosExternos,
+  ehLembrete,
   lerBoleto,
   pareceFatura,
   textoParaBusca,
@@ -94,6 +95,8 @@ export async function registrarFaturasDoEmail(
   if (para.length === 0) return 0
   const assunto = (msg.subject ?? '').trim()
   const corpo = msg.body?.content ?? msg.bodyPreview ?? ''
+  // Lembrete de pagamento da Central não é o envio da fatura.
+  if (ehLembrete(assunto)) return 0
   // Filtro barato antes de baixar anexos: palavra de fatura no assunto ou no começo do texto.
   if (!pareceFatura({ assunto, corpo, anexos: [{ name: 'x.pdf' }] })) return 0
 
@@ -148,7 +151,8 @@ export async function registrarFaturasDoEmail(
       p_usuario: usuarioId,
       p: {
         apolice_id: apoliceId,
-        competencia,
+        // O mês escrito na própria fatura (PDF ou nome do arquivo) vale mais que o do e-mail.
+        competencia: (pdf ? competenciaDoEmail(pdf.nome, pdf.texto) : null) ?? competencia,
         enviado_em: enviadoEm,
         remetente,
         remetente_nome: msg.from?.emailAddress?.name ?? null,
