@@ -6,7 +6,8 @@ import { placaValida, soAlfanumerico, soDigitos } from '@/lib/br/validacoes'
 
 export type Celula = string | number | boolean | Date | null | undefined
 
-export type CorretorPlanilha = { nome: string; percentual: number }
+/** `percentual` null: a planilha não traz a divisão (a conferência divide igual). */
+export type CorretorPlanilha = { nome: string; percentual: number | null }
 
 export type LinhaPlanilha = {
   /** Número da linha no Excel (o cabeçalho é a linha 1). */
@@ -50,8 +51,21 @@ export type LinhaPlanilha = {
 export type ResultadoLeitura =
   { ok: true; linhas: LinhaPlanilha[]; ignoradas: number } | { ok: false; erro: string }
 
-/** Colunas sem as quais a planilha não é a exportação da Uniforte. */
+/**
+ * Colunas sem as quais a planilha não é a exportação da Uniforte. Há dois relatórios: o de produção
+ * (com Classe, prêmios, Status e % de cada corretor) e o de apólices vigentes (com Ramo, sem valores).
+ */
 const OBRIGATORIAS = ['CLIENTE', 'CPFCNPJ', 'NAPOLICE', 'CLASSE', 'SEGURADORA', 'INICIO', 'TERMINO']
+/** Nomes alternativos de coluna (relatório de apólices vigentes). */
+const SINONIMOS: Record<string, string> = { RAMO: 'CLASSE' }
+
+/** Ramos de transporte com fatura mensal: entram como apólice aberta (averbações). */
+const RAMOS_AVERBAVEIS =
+  /RCTR|RCF-?DC|RC-?DC|DESVIO DE CARGA|RC-?V\b|VEICULO TRANSPORTADOR|TRANSPORTE|RCTA|RCT AEREO|RCTF|RCTR-VI|RCA-C/
+
+export function ramoAverbavel(classe: string) {
+  return RAMOS_AVERBAVEIS.test(normalizarNome(classe))
+}
 
 /** "Nº Apólice" → "NAPOLICE": maiúsculas, sem acento, só letras, números e "_". */
 export function chaveColuna(nome: string): string {
@@ -144,6 +158,11 @@ export function lerPlanilhaUniforte(matriz: Celula[][]): ResultadoLeitura {
     const k = chaveColuna(String(c ?? ''))
     if (k && !indice.has(k)) indice.set(k, i)
   })
+  for (const [alt, chave] of Object.entries(SINONIMOS)) {
+    if (!indice.has(chave) && indice.has(alt)) indice.set(chave, indice.get(alt)!)
+  }
+  // Relatório de apólices vigentes: sem coluna de status (todas valem) e sem % dos corretores.
+  const temStatus = indice.has('STATUS')
   const faltam = OBRIGATORIAS.filter((k) => !indice.has(k))
   if (faltam.length) return { ok: false, erro: `Faltam colunas na planilha: ${faltam.join(', ')}.` }
 
@@ -177,8 +196,15 @@ export function lerPlanilhaUniforte(matriz: Celula[][]): ResultadoLeitura {
     const corretores: CorretorPlanilha[] = []
     for (const n of ['1', '2', '3', '4']) {
       const c = texto(g(`CORRETOR${n}`))
+      if (!c) continue
+      if (!indice.has(`CORRETOR${n}_1`)) {
+        if (!corretores.some((x) => normalizarNome(x.nome) === normalizarNome(c))) {
+          corretores.push({ nome: c, percentual: null })
+        }
+        continue
+      }
       const p = numero(g(`CORRETOR${n}_1`))
-      if (c && p > 0) corretores.push({ nome: c, percentual: p })
+      if (p > 0) corretores.push({ nome: c, percentual: p })
     }
     const classe = normalizarNome(texto(g('CLASSE')) ?? '')
     const cep = soDigitos(texto(g('CEP')) ?? '')
@@ -216,7 +242,7 @@ export function lerPlanilhaUniforte(matriz: Celula[][]): ResultadoLeitura {
       corretores,
       formaPagamento: formaPagamento(g('COBRANCA')),
       parcelas: Math.min(99, Math.max(1, Math.round(numero(g('PARCELAS'))) || 1)),
-      status: normalizarNome(texto(g('STATUS')) ?? ''),
+      status: temStatus ? normalizarNome(texto(g('STATUS')) ?? '') : 'EMITIDA',
       veiculo: veiculoDoDetalhe(texto(g('DETALHE'))),
       consorcio: /CONSORCIO/.test(classe),
     })
