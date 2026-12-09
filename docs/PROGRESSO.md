@@ -231,3 +231,6 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
   Guilherme 22) (D144).
 - **09/12/2026 — Correção da agenda (Outlook):** reuniões recorrentes chegavam como "(sem
   assunto)"; agora o assunto vem da série (D145).
+- **09/12/2026 — Correção dos lembretes no app:** lembrete do Outlook trazido para a Bússola,
+  convite para ativar no Início e verificação a cada minuto (D146). Migration `lembretes_outlook`
+  só na homologação.

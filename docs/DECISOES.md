@@ -2,6 +2,12 @@
 
 Cada decisão tem data, o que foi decidido e o motivo. Decisões novas entram no topo.
 
+## 09/12/2026 — Lembretes das reuniões no app
+
+| #    | Decisão                                                                                                                                                                                                                                                                                                                                    | Motivo                                                                                |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------- |
+| D146 | O lembrete marcado no Outlook (minutos antes, ou desligado) passa a valer na Bússola; a verificação dos lembretes roda todo minuto (só chama o envio quando há aviso). No Início, quem usa o app instalado sem notificações vê o convite "Ativar lembretes neste aparelho" (no iPhone sem o app instalado, como instalar); dá para fechar. | As reuniões do Outlook entravam sem lembrete e ninguém tinha ativado as notificações. |
+
 ## 09/12/2026 — Agenda: eventos recorrentes do Outlook sem assunto
 
 | #    | Decisão                                                                                                                                                                                                                                                                                                                                                                | Motivo                                                              |

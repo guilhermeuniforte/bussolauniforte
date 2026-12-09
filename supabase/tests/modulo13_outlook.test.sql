@@ -6,7 +6,7 @@ create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 set local timezone = 'America/Sao_Paulo';
 
-select plan(13);
+select plan(15);
 
 insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-0000-0000-0000000000b4', 'teste.bruno13@exemplo.com', '{"nome":"Bruno Treze"}'),
@@ -54,6 +54,19 @@ select is(public.outlook_aplicar_evento('00000000-0000-0000-0000-0000000000b4', 
   'id_externo', 'EVT-OUT', 'titulo', 'Almoço', 'inicio', now() + interval '2 days', 'fim', now() + interval '2 days 1 hour',
   'dia_inteiro', false, 'privado', true, 'cancelado', false, 'modificado_em', '2026-12-01T10:00:00Z')),
   'sem_mudanca', 'Evento sem mudança no Outlook não mexe em nada');
+
+-- Lembrete marcado no Outlook vem junto; atualização sem a informação mantém o lembrete.
+select public.outlook_aplicar_evento('00000000-0000-0000-0000-0000000000b4', jsonb_build_object(
+  'id_externo', 'EVT-LEM', 'titulo', 'Reunião', 'inicio', now() + interval '3 days', 'fim', now() + interval '3 days 1 hour',
+  'dia_inteiro', false, 'privado', false, 'tipo', 'reuniao', 'cancelado', false, 'lembrete_minutos', 15,
+  'modificado_em', '2026-12-01T10:00:00Z'));
+select results_eq($$ select lembrete_minutos, lembrete_em = inicio - interval '15 minutes' from public.compromissos where id_externo = 'EVT-LEM' $$,
+  $$ values (15, true) $$, 'Lembrete do Outlook vira lembrete do compromisso');
+select public.outlook_aplicar_evento('00000000-0000-0000-0000-0000000000b4', jsonb_build_object(
+  'id_externo', 'EVT-LEM', 'titulo', 'Reunião (nova sala)', 'inicio', now() + interval '3 days', 'fim', now() + interval '3 days 1 hour',
+  'dia_inteiro', false, 'privado', false, 'cancelado', false, 'modificado_em', '2026-12-02T10:00:00Z'));
+select is((select lembrete_minutos from public.compromissos where id_externo = 'EVT-LEM'), 15,
+  'Atualização sem informação de lembrete mantém o lembrete');
 
 -- Apagado no Outlook: o compromisso é cancelado (não some).
 select is(public.outlook_aplicar_evento('00000000-0000-0000-0000-0000000000b4',

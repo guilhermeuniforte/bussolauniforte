@@ -6,26 +6,8 @@ import { BellOff, BellRing, Send } from 'lucide-react'
 import { toast } from 'sonner'
 import { Alert } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
-import { chavePublicaPush, enviarTeste, registrarAparelho, removerAparelho } from '../acoes'
-import { nomeAparelho } from '../esquemas'
-
-type Situacao =
-  'verificando' | 'sem-suporte' | 'instalar-iphone' | 'bloqueado' | 'desativado' | 'ativado'
-
-function chaveParaBytes(base64: string) {
-  const preenchido = (base64 + '='.repeat((4 - (base64.length % 4)) % 4))
-    .replace(/-/g, '+')
-    .replace(/_/g, '/')
-  const bruto = atob(preenchido)
-  return Uint8Array.from(bruto, (c) => c.charCodeAt(0))
-}
-
-async function registro() {
-  return (
-    (await navigator.serviceWorker.getRegistration('/')) ??
-    (await navigator.serviceWorker.register('/sw.js', { scope: '/' }))
-  )
-}
+import { enviarTeste, removerAparelho } from '../acoes'
+import { ativarNoAparelho, situacaoPush, type Situacao } from '../push-cliente'
 
 /**
  * "Ativar notificações neste aparelho". A permissão do navegador só é pedida aqui, quando a
@@ -38,20 +20,7 @@ export function AtivarPush() {
 
   useEffect(() => {
     let cancelado = false
-    async function verificar(): Promise<Situacao> {
-      const suporta =
-        'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window
-      const ios = /iPhone|iPad|iPod/.test(navigator.userAgent)
-      const instalado =
-        window.matchMedia('(display-mode: standalone)').matches ||
-        (navigator as Navigator & { standalone?: boolean }).standalone === true
-      if (!suporta) return ios && !instalado ? 'instalar-iphone' : 'sem-suporte'
-      if (Notification.permission === 'denied') return 'bloqueado'
-      const reg = await navigator.serviceWorker.getRegistration('/')
-      const inscricao = await reg?.pushManager.getSubscription()
-      return inscricao && Notification.permission === 'granted' ? 'ativado' : 'desativado'
-    }
-    verificar()
+    situacaoPush()
       .catch((): Situacao => 'sem-suporte')
       .then((s) => !cancelado && setSituacao(s))
     return () => {
@@ -61,41 +30,12 @@ export function AtivarPush() {
 
   function ativar() {
     iniciar(async () => {
-      try {
-        const chave = await chavePublicaPush()
-        if (!chave) {
-          toast.error('O envio de notificações ainda não está configurado neste ambiente.')
-          return
-        }
-        const permissao = await Notification.requestPermission()
-        if (permissao !== 'granted') {
-          setSituacao(permissao === 'denied' ? 'bloqueado' : 'desativado')
-          return
-        }
-        const reg = await registro()
-        await navigator.serviceWorker.ready
-        const inscricao =
-          (await reg.pushManager.getSubscription()) ??
-          (await reg.pushManager.subscribe({
-            userVisibleOnly: true,
-            applicationServerKey: chaveParaBytes(chave),
-          }))
-        const json = inscricao.toJSON()
-        const r = await registrarAparelho({
-          endpoint: inscricao.endpoint,
-          p256dh: json.keys?.p256dh ?? '',
-          auth: json.keys?.auth ?? '',
-          aparelho: nomeAparelho(navigator.userAgent),
-        })
-        if (r.erro) {
-          toast.error(r.erro)
-          return
-        }
-        setSituacao('ativado')
+      const r = await ativarNoAparelho()
+      setSituacao(r.situacao)
+      if (r.erro) toast.error(r.erro)
+      if (r.situacao === 'ativado') {
         toast.success('Notificações ativadas neste aparelho.')
         router.refresh()
-      } catch {
-        toast.error('Não foi possível ativar neste aparelho.')
       }
     })
   }
