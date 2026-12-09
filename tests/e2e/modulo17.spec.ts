@@ -26,7 +26,6 @@ test('nenhuma tela interna abre sem login', async ({ page }) => {
     '/metas',
     '/relatorios',
     '/jarvis',
-    '/emails',
     '/configuracoes',
     '/admin/usuarios',
     '/tv',

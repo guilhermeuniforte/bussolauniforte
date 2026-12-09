@@ -210,3 +210,5 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
   alinhada).
 - **07/12/2026 — Correção do convite:** link de convite/senha só é validado no clique do botão
   (pré-visualizações gastavam o link, D136).
+- **09/12/2026 — Módulo 22:** tela inicial e menu por áreas (D138); tela "E-mails lidos" e aviso
+  diário removidos do sistema (D139). Migration `inicio_por_areas` só na homologação.
