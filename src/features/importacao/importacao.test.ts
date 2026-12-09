@@ -5,12 +5,14 @@ import {
   data,
   veiculoDoDetalhe,
   formaPagamento,
+  ramoAverbavel,
   type Celula,
 } from './planilha'
 import {
   cepForaDaUf,
   chaveResolucao,
   conferir,
+  dividirIgual,
   sugerirCorretor,
   sugerirPorNome,
   type ContextoImportacao,
@@ -304,5 +306,77 @@ describe('conferência', () => {
       '2026-12-07',
     )
     expect(c.linhas[0].item?.apolice?.seguradora_id).toBe('s-porto')
+  })
+})
+
+describe('relatório de apólices vigentes (Ramo, sem valores nem % dos corretores)', () => {
+  const CAB = [
+    'Cliente',
+    'CpfCnpj',
+    'Ramo',
+    'NºApólice',
+    'Seguradora',
+    'Início',
+    'Término',
+    'Corretor1',
+    'Corretor2',
+    'Corretor3',
+    'Cobrança',
+    'Parcelas',
+  ]
+  const RCTR = [
+    'TRANSPORTES XYZ LTDA',
+    '11222333000181',
+    'RCT RODOVIARIO - RCTR-C',
+    'T-100',
+    'ZURICH MINAS BRASIL',
+    d('2026-05-01'),
+    d('2027-05-01'),
+    'FRANCISCO GOMES',
+    'THIAGO MOREIRA',
+    'FRANCISCO GOMES',
+    'Boleto',
+    1,
+  ]
+
+  it('aceita "Ramo" no lugar de "Classe", considera todas emitidas e lê corretores sem %', () => {
+    const r = lerPlanilhaUniforte([CAB, RCTR])
+    if (!r.ok) throw new Error(r.erro)
+    expect(r.linhas[0]).toMatchObject({ classe: 'RCT RODOVIARIO - RCTR-C', status: 'EMITIDA' })
+    expect(r.linhas[0].corretores).toEqual([
+      { nome: 'FRANCISCO GOMES', percentual: null },
+      { nome: 'THIAGO MOREIRA', percentual: null },
+    ])
+  })
+
+  it('reconhece os ramos de transporte com fatura mensal', () => {
+    expect(ramoAverbavel('RCT RODOVIARIO - RCTR-C')).toBe(true)
+    expect(ramoAverbavel('RC-DC - DESVIO DE CARGA')).toBe(true)
+    expect(ramoAverbavel('RC VEICULO TRANSPORTADOR - RC-V')).toBe(true)
+    expect(ramoAverbavel('TRANSPORTE INTERNACIONAL - IMPORTACAO')).toBe(true)
+    expect(ramoAverbavel('AUTOMOVEL INDIVIDUAL')).toBe(false)
+    expect(ramoAverbavel('RC RISCOS AMBIENTAIS')).toBe(false)
+  })
+
+  it('divide a comissão igual e marca a apólice como aberta', () => {
+    expect(dividirIgual(3)).toEqual([33.33, 33.33, 33.34])
+    const r = lerPlanilhaUniforte([CAB, RCTR])
+    if (!r.ok) throw new Error(r.erro)
+    const ctx: ContextoImportacao = {
+      ...CTX,
+      corretores: [{ id: 'u-fra', nome: 'Francisco' }],
+      dePara: [
+        { tipo: 'ramo', origem: 'RCT RODOVIARIO - RCTR-C', acao: 'mapear', destino_id: 'r-auto' },
+        { tipo: 'corretor', origem: 'FRANCISCO GOMES', acao: 'mapear', destino_id: 'u-fra' },
+        { tipo: 'corretor', origem: 'THIAGO MOREIRA', acao: 'parceiro', destino_id: null },
+      ],
+    }
+    const c = conferir(r.linhas, ctx, {}, {}, '2026-12-09')
+    const l = c.linhas[0]
+    expect(l.situacao).toBe('nova')
+    expect(l.item?.apolice?.tipo).toBe('aberta_averbavel')
+    expect(l.item?.corretores).toEqual([{ corretor_id: 'u-fra', percentual: 50 }])
+    expect(l.item?.apolice?.percentual_parceiro).toBe(50)
+    expect(l.avisos.join(' ')).toContain('partes iguais')
   })
 })

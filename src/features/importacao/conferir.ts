@@ -2,7 +2,7 @@
 // e monta os itens prontos para public.importar_itens. Função pura, roda no navegador.
 
 import type { LinhaPlanilha } from './planilha'
-import { normalizarNome } from './planilha'
+import { normalizarNome, ramoAverbavel } from './planilha'
 
 export type TipoDePara = 'seguradora' | 'ramo' | 'corretor' | 'instituicao'
 export type Resolucao = { acao: 'mapear'; destino_id: string } | { acao: 'parceiro' }
@@ -63,7 +63,7 @@ export type ItemImportacao = {
     ramo_id: string
     parceiro_id: string | null
     numero_apolice: string
-    tipo: 'individual'
+    tipo: 'individual' | 'aberta_averbavel'
     inicio_vigencia: string
     fim_vigencia: string
     premio_liquido: number
@@ -120,6 +120,13 @@ export type Conferencia = {
   linhas: LinhaConferida[]
   pendencias: Pendencia[]
   totais: Record<SituacaoItem, number> & { clientesNovos: number; avisos: number }
+}
+
+/** 100% em n partes iguais com duas casas; a última fica com o arredondamento. */
+export function dividirIgual(n: number): number[] {
+  if (n <= 0) return []
+  const parte = Math.floor((100 / n) * 100) / 100
+  return Array.from({ length: n }, (_, i) => (i === n - 1 ? r2(100 - parte * (n - 1)) : parte))
 }
 
 export const chaveResolucao = (tipo: TipoDePara, origem: string) => `${tipo}:${origem}`
@@ -361,16 +368,24 @@ export function conferir(
     const corretores: ItemImportacao['corretores'] = []
     const semUsuario: string[] = []
     let pendenteCorretor = false
-    for (const c of l.corretores) {
+    // Planilha sem a divisão: parte igual para cada corretor da linha.
+    const partes = dividirIgual(l.corretores.length)
+    if (l.corretores.some((c) => c.percentual === null)) {
+      avisos.push(
+        'Planilha sem a divisão da comissão: dividida em partes iguais entre os corretores.',
+      )
+    }
+    l.corretores.forEach((c, i) => {
+      const percentual = c.percentual ?? partes[i]
       const r = destino.get(chaveResolucao('corretor', normalizarNome(c.nome)))
       if (!r) pendenteCorretor = true
-      else if (r.acao === 'parceiro') semUsuario.push(`${c.nome} ${c.percentual}%`)
+      else if (r.acao === 'parceiro') semUsuario.push(`${c.nome} ${percentual}%`)
       else {
         const igual = corretores.find((x) => x.corretor_id === r.destino_id)
-        if (igual) igual.percentual = r2(igual.percentual + c.percentual)
-        else corretores.push({ corretor_id: r.destino_id, percentual: c.percentual })
+        if (igual) igual.percentual = r2(igual.percentual + percentual)
+        else corretores.push({ corretor_id: r.destino_id, percentual })
       }
-    }
+    })
     if (pendenteCorretor) motivos.push('Corretor da planilha sem correspondente na Bússola.')
     const somaCorretores = r2(corretores.reduce((s, c) => s + c.percentual, 0))
     if (!pendenteCorretor && !corretores.length) {
@@ -488,7 +503,7 @@ export function conferir(
             ramo_id: ramoId!,
             parceiro_id: ctx.parceiroId,
             numero_apolice: l.numero,
-            tipo: 'individual',
+            tipo: ramoAverbavel(l.classe) ? 'aberta_averbavel' : 'individual',
             inicio_vigencia: l.inicio!,
             fim_vigencia: l.fim!,
             premio_liquido: r2(l.premioLiquido),

@@ -53,7 +53,7 @@ export const itemImportacaoSchema = z.discriminatedUnion('tipo', [
       ramo_id: uuid,
       parceiro_id: uuid.nullable(),
       numero_apolice: z.string().trim().min(1).max(60),
-      tipo: z.literal('individual'),
+      tipo: z.enum(['individual', 'aberta_averbavel']),
       inicio_vigencia: dataIso,
       fim_vigencia: dataIso,
       premio_liquido: num.min(0),
