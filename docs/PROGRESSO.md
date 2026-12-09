@@ -266,3 +266,6 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
   e-mail/PDF, valor e vencimento do boleto viram averbação, PDF guardado, botões "Abrir e-mail" e
   "Ver boleto", leitura também da caixa de entrada (Central de Relacionamento) (D152). Migration
   `faturas_pdf` só na homologação.
+- **09/12/2026 — Módulo 25.1 aprovado:** migration `faturas_pdf` na produção (versão alinhada); leitura
+  corrigida para o boleto no fim do PDF (Sura: R$ 536,90); desfeitas as 3 marcações erradas da Kronos e
+  relidos os e-mails desde 01/12.
