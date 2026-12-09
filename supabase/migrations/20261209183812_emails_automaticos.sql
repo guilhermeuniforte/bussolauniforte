@@ -118,11 +118,11 @@ begin
   if v_avisos > 0 then
     perform public.disparar_envio_push();
   end if;
-  -- E-mails novos, ou que falharam há pouco (até 5 tentativas na primeira hora).
+  -- E-mails novos, ou que falharam/não chegaram à aplicação (até 5 tentativas na primeira hora).
   if v_emails > 0 or exists (select 1 from public.emails_saida
-                              where enviado_em is null and tentativas between 1 and 4
+                              where tipo = 'lembrete' and enviado_em is null and tentativas < 5
                                 and criado_em > now() - interval '1 hour'
-                                and (ultima_tentativa_em is null or ultima_tentativa_em < now() - interval '4 minutes')) then
+                                and coalesce(ultima_tentativa_em, criado_em) < now() - interval '3 minutes') then
     perform seguranca.chamar_app('/api/rotinas/emails');
   end if;
   return jsonb_build_object('avisos', v_avisos, 'emails', v_emails);
