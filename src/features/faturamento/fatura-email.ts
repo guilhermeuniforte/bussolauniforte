@@ -40,14 +40,53 @@ export function textoParaBusca(...textos: (string | null | undefined)[]): string
     .slice(0, 120_000)
 }
 
-/** Mês da averbação escrito no e-mail: "FATURAMENTO 10/2026" ou "Averbação do Mês: 10/2026". */
+const MESES_NOME = [
+  'JANEIRO',
+  'FEVEREIRO',
+  'MARCO',
+  'ABRIL',
+  'MAIO',
+  'JUNHO',
+  'JULHO',
+  'AGOSTO',
+  'SETEMBRO',
+  'OUTUBRO',
+  'NOVEMBRO',
+  'DEZEMBRO',
+]
+
+/**
+ * Mês da averbação escrito no e-mail ou na fatura: "FATURAMENTO 10/2026", "Averbação do Mês:
+ * 10/2026", "Competência: 10/2026", "OUTUBRO/26" (texto do PDF) ou "-10-2026-" (nome do arquivo).
+ */
 export function competenciaDoEmail(...textos: string[]): string | null {
   const t = textos.join('\n')
   const m =
     /averba[cç][aã]o\s+(?:do\s+)?m[eê]s\s*:?\s*(0?[1-9]|1[0-2])\s*\/\s*(20\d{2})/i.exec(t) ??
     /faturamento\s+(0?[1-9]|1[0-2])\s*\/\s*(20\d{2})/i.exec(t) ??
     /compet[eê]ncia\s*:?\s*(0?[1-9]|1[0-2])\s*\/\s*(20\d{2})/i.exec(t)
-  return m ? `${m[2]}-${m[1]!.padStart(2, '0')}-01` : null
+  if (m) return `${m[2]}-${m[1]!.padStart(2, '0')}-01`
+  const semAcento = t
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toUpperCase()
+  const nome = new RegExp(`\\b(${MESES_NOME.join('|')})\\s*\\/\\s*(\\d{4}|\\d{2})\\b`).exec(
+    semAcento,
+  )
+  if (nome) {
+    const mes = MESES_NOME.indexOf(nome[1]!) + 1
+    const ano = nome[2]!.length === 2 ? `20${nome[2]}` : nome[2]!
+    return `${ano}-${String(mes).padStart(2, '0')}-01`
+  }
+  const arquivo = /[-_](0[1-9]|1[0-2])[-_](20\d{2})[-_.]/.exec(t)
+  return arquivo ? `${arquivo[2]}-${arquivo[1]}-01` : null
+}
+
+/** Lembrete de pagamento/vencimento não é o envio da fatura (não marca nada). */
+export function ehLembrete(assunto: string): boolean {
+  return /\blembrete\b|\baviso\s+de\s+vencimento\b|\bfatura\s+(?:em\s+aberto|vencida)\b/i.test(
+    assunto,
+  )
 }
 
 const valorBr = (v: string) => Number(v.replace(/\./g, '').replace(',', '.'))

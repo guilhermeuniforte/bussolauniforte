@@ -269,3 +269,6 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
 - **09/12/2026 — Módulo 25.1 aprovado:** migration `faturas_pdf` na produção (versão alinhada); leitura
   corrigida para o boleto no fim do PDF (Sura: R$ 536,90); desfeitas as 3 marcações erradas da Kronos e
   relidos os e-mails desde 01/12.
+- **09/12/2026 — Módulo 25.2 (ajustes da releitura):** lembretes de pagamento não marcam fatura; mês da
+  averbação lido da própria fatura (PDF ou nome do arquivo). Desfeitas as 16 marcações por lembrete e
+  CJ Transportes passada para outubro.

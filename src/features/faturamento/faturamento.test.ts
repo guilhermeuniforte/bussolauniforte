@@ -3,6 +3,7 @@ import {
   anexoDeFatura,
   competenciaDoEmail,
   destinatariosExternos,
+  ehLembrete,
   lerBoleto,
   pareceFatura,
   textoParaBusca,
@@ -138,6 +139,20 @@ describe('e-mail de fatura enviado', () => {
     ).toBe('2026-10-01')
     expect(competenciaDoEmail('Fatura', 'Referente a Averbação do Mês: 9/2026')).toBe('2026-09-01')
     expect(competenciaDoEmail('Boleto', 'sem mês')).toBe(null)
+  })
+  it('mês da fatura pelo PDF da Sura ("OUTUBRO/26") ou pelo nome do arquivo', () => {
+    expect(competenciaDoEmail('Mês e Ano de Competência\n5501001604\nOUTUBRO/26')).toBe(
+      '2026-10-01',
+    )
+    expect(competenciaDoEmail('FATURAEMPRESARIALSAC-00008665-10-2026-FATURACIA.PDF')).toBe(
+      '2026-10-01',
+    )
+    expect(competenciaDoEmail('Março/2027')).toBe('2027-03-01')
+  })
+  it('lembrete de pagamento não é envio de fatura', () => {
+    expect(ehLembrete('LEMBRETE DE PAGAMENTO DA FATURA')).toBe(true)
+    expect(ehLembrete('LEMBRETE DE VENCIMENTO DA FATURA')).toBe(true)
+    expect(ehLembrete('FATURAMENTO 10/2026 – JULIO CESAR')).toBe(false)
   })
   it('linha digitável dá o valor e o vencimento (fator reiniciado em 2025)', () => {
     const b = lerBoleto(
