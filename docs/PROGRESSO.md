@@ -262,3 +262,7 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
   nascimento nos contatos dos clientes, na tela, no Início e no resumo diário (D154). Migration
   `aniversarios_pessoas` só na homologação.
 - **09/12/2026 — Módulo 24.1 aprovado:** migration `aniversarios_pessoas` na produção (versão alinhada).
+- **09/12/2026 — Módulo 25.1 (Faturas lidas do PDF):** fatura marcada só com o nº da apólice no
+  e-mail/PDF, valor e vencimento do boleto viram averbação, PDF guardado, botões "Abrir e-mail" e
+  "Ver boleto", leitura também da caixa de entrada (Central de Relacionamento) (D152). Migration
+  `faturas_pdf` só na homologação.

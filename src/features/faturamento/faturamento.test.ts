@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { anexoDeFatura, destinatariosExternos, numerosNoTexto, pareceFatura } from './fatura-email'
+import {
+  anexoDeFatura,
+  competenciaDoEmail,
+  destinatariosExternos,
+  lerBoleto,
+  pareceFatura,
+  textoParaBusca,
+  vencimentoPeloFator,
+} from './fatura-email'
 import { marcarFaturasSchema } from './esquemas'
 import {
   agruparPorCliente,
@@ -116,14 +124,46 @@ describe('e-mail de fatura enviado', () => {
       false,
     )
   })
-  it('acha números de apólice e deixa datas e valores de fora', () => {
+  it('texto para busca acha o número da apólice escrito de qualquer jeito', () => {
+    const t = textoParaBusca('Apólice: A0000000005501001604', 'Nº 55.0100.1604')
+    expect(t).toContain('5501001604')
+    expect(t).not.toContain('.')
+  })
+  it('mês da averbação vem do e-mail (exemplo real da Central de Relacionamento)', () => {
     expect(
-      numerosNoTexto('Boleto apólice 55.00038425 vencimento 31/12/2026 valor R$ 1.234,56'),
-    ).toEqual(['5500038425'])
-    expect(numerosNoTexto('Fatura 1005500008937.pdf', 'nº 0005400064450')).toEqual([
-      '1005500008937',
-      '5400064450',
-    ])
+      competenciaDoEmail(
+        'FATURAMENTO 10/2026 – JULIO CESAR OLIVEIRA SOUZA RC-DC - DESVIO DE CARGA',
+        '',
+      ),
+    ).toBe('2026-10-01')
+    expect(competenciaDoEmail('Fatura', 'Referente a Averbação do Mês: 9/2026')).toBe('2026-09-01')
+    expect(competenciaDoEmail('Boleto', 'sem mês')).toBe(null)
+  })
+  it('linha digitável dá o valor e o vencimento (fator reiniciado em 2025)', () => {
+    const b = lerBoleto(
+      'Pagável em qualquer banco 34191.79001 01043.510047 91020.150008 1 16560000123456',
+      '2026-12-05',
+    )
+    expect(b.valor).toBe(1234.56)
+    expect(b.vencimento).toBe('2026-12-10')
+    expect(vencimentoPeloFator(1656, '2026-12-05')).toBe('2026-12-10')
+  })
+  it('sem linha digitável, usa os rótulos do boleto e do e-mail', () => {
+    const b = lerBoleto(
+      'Prêmio líquido: R$ 2.000,00  IOF: R$ 147,60  Valor do documento R$ 2.147,60\nData de Vencimento: 10/12/2026',
+      '2026-12-05',
+    )
+    expect(b).toEqual({ valor: 2147.6, vencimento: '2026-12-10', premio_liquido: 2000, iof: 147.6 })
+    expect(lerBoleto('nada aqui', '2026-12-05').valor).toBe(null)
+  })
+  it('assunto "FATURAMENTO" com PDF conta como fatura', () => {
+    expect(
+      pareceFatura({
+        assunto: 'FATURAMENTO 10/2026 – JULIO CESAR',
+        corpo: '',
+        anexos: [{ name: 'FATURAEMPRESARIALSAC-00011267-10-2026-FATURACIA.PDF' }],
+      }),
+    ).toBe(true)
   })
   it('destinatários externos, sem os da corretora e sem repetir', () => {
     expect(

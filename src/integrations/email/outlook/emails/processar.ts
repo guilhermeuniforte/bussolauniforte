@@ -32,7 +32,7 @@ type Mensagem = {
 }
 type Pagina = { value?: Mensagem[]; '@odata.nextLink'?: string; '@odata.deltaLink'?: string }
 type Anexo = { id: string; name: string; contentType?: string; size: number; isInline?: boolean }
-type Pdf = { nome: string; bytes: Buffer; texto: string; hash: string }
+export type Pdf = { nome: string; bytes: Buffer; texto: string; hash: string }
 
 type ApoliceAchada = {
   id: string
@@ -74,7 +74,7 @@ async function textoDoPdf(bytes: Buffer) {
   }
 }
 
-async function baixarPdfs(token: string, msgId: string): Promise<Pdf[]> {
+export async function baixarPdfs(token: string, msgId: string): Promise<Pdf[]> {
   const lista = await graph<{ value: Anexo[] }>(
     token,
     `/me/messages/${encodeURIComponent(msgId)}/attachments?$select=id,name,contentType,size,isInline`,
