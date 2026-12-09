@@ -160,7 +160,7 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
             valor: 'contatos',
             rotulo: 'Contatos',
             contador: contatos.data?.length,
-            conteudo: <ContatosCliente clienteId={id} contatos={contatos.data ?? []} />,
+            conteudo: <ContatosCliente clienteId={id} contatos={contatos.data ?? []} pf={!pj} />,
           },
           {
             valor: 'enderecos',

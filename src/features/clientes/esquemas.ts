@@ -239,16 +239,29 @@ export type DadosCliente = z.infer<typeof clienteSchema>
 // ------------------------------------------------------------------------------------
 // Contato, bem, vínculo, anotação
 // ------------------------------------------------------------------------------------
-export const contatoClienteSchema = z.object({
-  cliente_id: z.uuid(),
-  nome: z.string().trim().min(2, 'Informe o nome.').max(120),
-  cargo: textoOpcional(80),
-  email: emailOpcional,
-  telefone: telefoneOpcional,
-  whatsapp: telefoneOpcional,
-  principal: z.preprocess((v) => v === 'on' || v === true, z.boolean()),
-  observacoes: textoOpcional(1000),
-})
+/** Lista vinda de vários campos com o mesmo nome; vazios saem. */
+const lista = <T extends z.ZodType>(item: T, max: number, msg: string) =>
+  z.preprocess(
+    (v) =>
+      (Array.isArray(v) ? v : v == null || v === '' ? [] : [v]).filter(
+        (x) => String(x ?? '').trim() !== '',
+      ),
+    z.array(item).max(max, msg),
+  )
+
+/** Contato do cliente: vários telefones (telefone e WhatsApp juntos) e vários e-mails. */
+export const contatoClienteSchema = z
+  .object({
+    cliente_id: z.uuid(),
+    nome: z.string().trim().min(2, 'Informe o nome.').max(120),
+    cargo: textoOpcional(80),
+    telefones: lista(telefoneOpcional.pipe(z.string()), 10, 'No máximo 10 telefones.'),
+    emails: lista(emailOpcional.pipe(z.string()), 10, 'No máximo 10 e-mails.'),
+    principal: z.preprocess((v) => v === 'on' || v === true, z.boolean()),
+    observacoes: textoOpcional(1000),
+  })
+  // As colunas antigas são preenchidas pelo banco com o primeiro item da lista.
+  .transform((d) => ({ ...d, telefone: null, email: null, whatsapp: null }))
 
 export const TIPOS_ENDERECO = {
   principal: 'Principal',

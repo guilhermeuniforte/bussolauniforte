@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  contatoClienteSchema,
   bemSchema,
   clienteRapidoSchema,
   clienteSchema,
@@ -198,5 +199,31 @@ describe('endereço e dados da Receita', () => {
       ],
     })
     expect(r.success).toBe(true)
+  })
+})
+
+describe('contato do cliente: vários telefones e e-mails', () => {
+  const base = { cliente_id: '00000000-0000-4000-8000-000000000001', nome: 'Maria' }
+  it('aceita listas e descarta campos vazios', () => {
+    const r = contatoClienteSchema.safeParse({
+      ...base,
+      telefones: ['(31) 99999-0000', '', '(31) 3333-0000'],
+      emails: ['Maria@Exemplo.com', ''],
+    })
+    expect(r.success).toBe(true)
+    if (r.success) {
+      expect(r.data.telefones).toEqual(['(31) 99999-0000', '(31) 3333-0000'])
+      expect(r.data.emails).toEqual(['maria@exemplo.com'])
+      // Colunas antigas vão nulas: o banco preenche com o primeiro item.
+      expect(r.data).toMatchObject({ telefone: null, email: null, whatsapp: null })
+    }
+  })
+  it('recusa telefone ou e-mail inválido', () => {
+    expect(contatoClienteSchema.safeParse({ ...base, telefones: ['123'] }).success).toBe(false)
+    expect(contatoClienteSchema.safeParse({ ...base, emails: ['sem-arroba'] }).success).toBe(false)
+  })
+  it('um valor só (campo único) vira lista', () => {
+    const r = contatoClienteSchema.safeParse({ ...base, telefones: '(31) 99999-0000' })
+    expect(r.success && r.data.telefones).toEqual(['(31) 99999-0000'])
   })
 })
