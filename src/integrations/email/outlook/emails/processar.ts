@@ -63,18 +63,21 @@ export type ResultadoEmails = {
   pendentes: number
 }
 
-async function textoDoPdf(bytes: Buffer) {
+/** Texto do PDF. Documentos: as 6 primeiras páginas; faturas: até 30 (o boleto costuma vir no fim). */
+async function textoDoPdf(bytes: Buffer, maxPaginas = 6) {
   try {
     const { extractText, getDocumentProxy } = await import('unpdf')
     const pdf = await getDocumentProxy(new Uint8Array(bytes))
-    const { text } = await extractText(pdf, { mergePages: true, pages: [1, 2, 3, 4, 5, 6] })
-    return text.slice(0, 60_000)
+    const total = Math.min(pdf.numPages, maxPaginas)
+    const pages = Array.from({ length: total }, (_, i) => i + 1)
+    const { text } = await extractText(pdf, { mergePages: true, pages })
+    return text.slice(0, maxPaginas > 6 ? 200_000 : 60_000)
   } catch {
     return '' // PDF escaneado ou protegido: segue sem o texto (o PDF ainda é guardado)
   }
 }
 
-export async function baixarPdfs(token: string, msgId: string): Promise<Pdf[]> {
+export async function baixarPdfs(token: string, msgId: string, maxPaginas = 6): Promise<Pdf[]> {
   const lista = await graph<{ value: Anexo[] }>(
     token,
     `/me/messages/${encodeURIComponent(msgId)}/attachments?$select=id,name,contentType,size,isInline`,
@@ -97,7 +100,7 @@ export async function baixarPdfs(token: string, msgId: string): Promise<Pdf[]> {
     resultado.push({
       nome: a.name.replace(/[\\/:*?"<>|]+/g, '-').slice(0, 180) || 'anexo.pdf',
       bytes,
-      texto: await textoDoPdf(bytes),
+      texto: await textoDoPdf(bytes, maxPaginas),
       hash: createHash('sha256').update(bytes).digest('hex'),
     })
   }

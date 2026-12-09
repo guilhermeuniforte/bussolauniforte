@@ -103,7 +103,7 @@ export async function registrarFaturasDoEmail(
   ).catch(() => null)
   const anexos = lista?.value ?? []
   if (!pareceFatura({ assunto, corpo, anexos })) return 0
-  const pdfs = anexos.some(anexoDeFatura) ? await baixarPdfs(token, msg.id) : []
+  const pdfs = anexos.some(anexoDeFatura) ? await baixarPdfs(token, msg.id, 30) : []
 
   const enviadoEm = msg.sentDateTime ?? msg.receivedDateTime ?? new Date().toISOString()
   const competencia = competenciaDoEmail(assunto, corpo)

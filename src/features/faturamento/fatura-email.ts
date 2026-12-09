@@ -81,9 +81,13 @@ export type Boleto = {
 }
 
 /**
- * Lê valor e vencimento de uma fatura/boleto em texto (PDF ou corpo do e-mail).
+ * Lê valor e vencimento de uma fatura/boleto em texto (PDF ou corpo do e-mail). O valor é
+ * sempre o do BOLETO quando ele existe:
  * 1º a linha digitável (47 dígitos: os 10 últimos são o valor em centavos e os 4 antes, o fator
- * de vencimento); depois os rótulos ("Valor do documento", "Total a pagar", "Vencimento"...).
+ *    de vencimento);
+ * 2º "Valor Documento" / "Valor Cobrado" do boleto;
+ * 3º "Total a pagar" / "Valor total" da fatura — fica o MAIOR valor logo depois do rótulo, porque
+ *    alguns PDFs (ex.: Sura) põem IOF e total lado a lado depois dos rótulos.
  */
 export function lerBoleto(texto: string, referencia: string): Boleto {
   const r: Boleto = { valor: null, vencimento: null, premio_liquido: null, iof: null }
@@ -97,13 +101,26 @@ export function lerBoleto(texto: string, referencia: string): Boleto {
     r.vencimento = vencimentoPeloFator(Number(dig.slice(33, 37)), referencia)
   }
   const dinheiro = String.raw`(?:R\$\s*)?(\d{1,3}(?:\.\d{3})*,\d{2})`
-  if (r.valor === null) {
-    const m = new RegExp(
-      String.raw`(?:valor\s+(?:do\s+)?documento|valor\s+cobrado|total\s+a\s+pagar|valor\s+a\s+pagar|valor\s+total|pr[eê]mio\s+total|valor\s+da\s+fatura)\s*:?\s*${dinheiro}`,
-      'i',
-    ).exec(texto)
-    if (m) r.valor = valorBr(m[1]!)
+  /** Maior valor em dinheiro nos ~160 caracteres depois de um dos rótulos. */
+  const depoisDe = (rotulos: string) => {
+    let maior: number | null = null
+    for (const m of texto.matchAll(new RegExp(rotulos, 'gi'))) {
+      const trecho = texto.slice(m.index! + m[0].length, m.index! + m[0].length + 160)
+      for (const v of trecho.matchAll(new RegExp(dinheiro, 'g'))) {
+        const n = valorBr(v[1]!)
+        if (n > 0 && (maior === null || n > maior)) maior = n
+      }
+    }
+    return maior
   }
+  if (r.valor === null)
+    r.valor = depoisDe(
+      String.raw`\(=\)\s*valor\s+(?:do\s+)?documento|\(=\)\s*valor\s+cobrado|valor\s+do\s+documento`,
+    )
+  if (r.valor === null)
+    r.valor = depoisDe(
+      String.raw`total\s+a\s+pagar|valor\s+a\s+pagar|valor\s+total|pr[eê]mio\s+total|valor\s+da\s+fatura|valor\s+cobrado|valor\s+documento`,
+    )
   if (r.vencimento === null) {
     const v = /vencimento\s*:?\s*(\d{1,2})\/(\d{1,2})\/(\d{4})/i.exec(texto)
     if (v) r.vencimento = dataBr(v[1]!, v[2]!, v[3]!)

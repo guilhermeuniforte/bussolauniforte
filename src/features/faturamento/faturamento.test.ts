@@ -156,6 +156,18 @@ describe('e-mail de fatura enviado', () => {
     expect(b).toEqual({ valor: 2147.6, vencimento: '2026-12-10', premio_liquido: 2000, iof: 147.6 })
     expect(lerBoleto('nada aqui', '2026-12-05').valor).toBe(null)
   })
+  it('fatura com IOF e total lado a lado (modelo Sura): fica o total, não o IOF', () => {
+    const t = 'Custo Apólice:\nIOF:\nTotal a Pagar:\n 36,90\n 536,90\nR$\n 500,00'
+    expect(lerBoleto(t, '2026-12-05').valor).toBe(536.9)
+  })
+  it('valor do boleto vence o da fatura', () => {
+    const t =
+      'Total a Pagar: 99,00\n(=)Valor Documento\n 536,90\n34191.09263 91780.562004 08052.300004 9 16560000053690'
+    expect(lerBoleto(t, '2026-12-05')).toMatchObject({ valor: 536.9, vencimento: '2026-12-10' })
+    expect(lerBoleto('Total a Pagar: 99,00\n(=)Valor Documento\n 536,90', '2026-12-05').valor).toBe(
+      536.9,
+    )
+  })
   it('assunto "FATURAMENTO" com PDF conta como fatura', () => {
     expect(
       pareceFatura({
