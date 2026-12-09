@@ -15,6 +15,7 @@ import {
   Users,
   Wallet,
   type LucideIcon,
+  Cake,
 } from 'lucide-react'
 
 export type ItemMenu = {
@@ -57,6 +58,12 @@ export const SECOES_MENU: SecaoMenu[] = [
         href: '/clientes',
         icone: Users,
         palavras: ['carteira', 'empresas', 'pessoas', 'vínculos'],
+      },
+      {
+        rotulo: 'Aniversariantes',
+        href: '/clientes/aniversariantes',
+        icone: Cake,
+        palavras: ['aniversário', 'parabéns', 'fundação', 'nascimento'],
       },
     ],
   },
@@ -150,6 +157,11 @@ export const ATALHOS_CELULAR = ['/', '/clientes', '/apolices', '/renovacoes']
 export const TODOS_ITENS: ItemMenu[] = [...SECOES_MENU.flatMap((s) => s.itens), ITEM_CONFIGURACOES]
 
 /** Item ativo: "/" só na raiz; os demais pelo começo do caminho. */
+const casa = (href: string, caminho: string) =>
+  href === '/' ? caminho === '/' : caminho === href || caminho.startsWith(`${href}/`)
+
+/** Item do menu ativo no caminho atual; se outro item mais específico também casar, ele vence. */
 export function itemAtivo(href: string, caminho: string) {
-  return href === '/' ? caminho === '/' : caminho === href || caminho.startsWith(`${href}/`)
+  if (!casa(href, caminho)) return false
+  return !TODOS_ITENS.some((i) => i.href.length > href.length && casa(i.href, caminho))
 }

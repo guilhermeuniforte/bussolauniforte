@@ -102,6 +102,7 @@ export type Database = {
           cnh_numero: string | null
           cnh_categoria: string | null
           cnh_validade: string | null
+          cnpj_consultado_em: string | null
           inscricao_estadual: string | null
           renda_mensal: number | null
           faturamento_anual: number | null
@@ -141,6 +142,7 @@ export type Database = {
           cnh_numero?: string | null
           cnh_categoria?: string | null
           cnh_validade?: string | null
+          cnpj_consultado_em?: string | null
           inscricao_estadual?: string | null
           renda_mensal?: number | null
           faturamento_anual?: number | null
@@ -180,6 +182,7 @@ export type Database = {
           cnh_numero?: string | null
           cnh_categoria?: string | null
           cnh_validade?: string | null
+          cnpj_consultado_em?: string | null
           inscricao_estadual?: string | null
           renda_mensal?: number | null
           faturamento_anual?: number | null
@@ -3696,6 +3699,33 @@ export type Database = {
           corretores: string | null
           total: number
         }[]
+      }
+      aniversariantes: {
+        Args: { p_inicio: string; p_fim: string }
+        Returns: {
+          id: string
+          tipo: string
+          nome: string
+          nome_fantasia: string | null
+          data_original: string
+          dia: string
+          anos: number
+          telefone: string | null
+          email: string | null
+          corretores: string | null
+        }[]
+      }
+      empresas_sem_fundacao: {
+        Args: { p_limite?: number }
+        Returns: { id: string; documento: string }[]
+      }
+      gravar_fundacao: {
+        Args: { p_cliente: string; p_data: string | null }
+        Returns: undefined
+      }
+      rotina_datas_fundacao: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
       }
       salvar_corretores_cliente: {
         Args: { p_cliente_id: string; p_corretores: string[] }

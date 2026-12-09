@@ -236,3 +236,9 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
   só na homologação.
 - **09/12/2026 — Correção dos lembretes aprovada:** migration `lembretes_outlook` na produção
   (versão alinhada); reuniões futuras do Outlook relidas para trazer o lembrete.
+- **09/12/2026 — Carga de apólices:** 764 das 782 linhas do relatório de vigentes da Uniforte
+  importadas na produção (335 abertas de transporte); ficaram 14 consórcios sem valor da carta,
+  1 apólice de seguradora sem cadastro ("MARILIA") e 3 repetidas. Ramos novos: RC-V, RCTA-C,
+  RC ambiental, Previdência.
+- **09/12/2026 — Módulo 24 (Aniversariantes):** tela, consulta da data de fundação das empresas
+  e ajustes da importação (D147, D148). Migration `aniversariantes` só na homologação.

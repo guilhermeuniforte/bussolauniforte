@@ -2,6 +2,13 @@
 
 Cada decisão tem data, o que foi decidido e o motivo. Decisões novas entram no topo.
 
+## 09/12/2026 — Aniversariantes
+
+| #    | Decisão                                                                                                                                                                                                                                                                                                                                                                                                                                        | Motivo                                                                                       |
+| ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| D147 | Tela Clientes → Aniversariantes (hoje, próximos 7 dias, mês com navegação). Pessoa: data de nascimento; empresa: data de fundação (mesmo campo, já rotulado "Data de fundação" no cadastro PJ). 29/02 cai em 28/02 nos anos não bissextos. Empresas sem a data são consultadas na Receita (BrasilAPI/CNPJ.ws, grátis) por uma rotina a cada 10 min, 15 por vez, só preenchendo o que está vazio; tenta de novo depois de 30 dias se não achar. | Pedido do Guilherme: ver aniversários do dia, semana e mês, incluindo fundação das empresas. |
+| D148 | Importação do relatório da Uniforte: número da apólice sem o "A" e os zeros que o relatório põe na frente; no máximo 24 parcelas; o "Detalhe" só vira bem (veículo) em ramos de veículo.                                                                                                                                                                                                                                                       | Achado na carga das 784 apólices de 09/12/2026.                                              |
+
 ## 09/12/2026 — Lembretes das reuniões no app
 
 | #    | Decisão                                                                                                                                                                                                                                                                                                                                    | Motivo                                                                                |

@@ -520,7 +520,11 @@ export function conferir(
               ),
           },
           corretores,
-          veiculo: l.veiculo,
+          // Detalhe vira bem só em ramos de veículo (em outros ramos é descrição do risco).
+          veiculo:
+            l.veiculo && (l.veiculo.placa || /AUTO|MOTO|CAMINH|FRANQUIA/.test(l.classe))
+              ? l.veiculo
+              : null,
         }
       }
     }
