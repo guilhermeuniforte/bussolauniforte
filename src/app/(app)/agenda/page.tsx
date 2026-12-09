@@ -4,9 +4,9 @@ import { CabecalhoPagina } from '@/components/padroes/cabecalho-pagina'
 import { CarregandoLista } from '@/components/padroes/estados'
 import { contextoClientes, listarCorretores } from '@/features/clientes/dados'
 import { NavegacaoAgenda } from '@/features/agenda/componentes/navegacao-agenda'
-import { SemanaAgenda } from '@/features/agenda/componentes/semana'
+import { AgendaPeriodo } from '@/features/agenda/componentes/agenda-periodo'
 import { compromissosDoPeriodo } from '@/features/agenda/dados'
-import { diasDaSemana, hojeIso, somarDias } from '@/features/agenda/esquemas'
+import { diasDaVisao, hojeIso, lerVisao, somarDias } from '@/features/agenda/esquemas'
 
 export const metadata: Metadata = { title: 'Agenda' }
 
@@ -15,11 +15,11 @@ type Params = Promise<Record<string, string | string[] | undefined>>
 async function Conteudo({ searchParams }: { searchParams: Params }) {
   const p = await searchParams
   const hoje = hojeIso()
-  const base =
-    typeof p.semana === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(p.semana) ? p.semana : hoje
-  const dias = diasDaSemana(base)
+  const { visao, data } = lerVisao(p, hoje)
+  const dias = diasDaVisao(visao, data)
+  const ultimo = dias[dias.length - 1]
   const inicio = `${dias[0]}T00:00:00-03:00`
-  const fim = `${somarDias(dias[6], 1)}T00:00:00-03:00`
+  const fim = `${somarDias(ultimo, 1)}T00:00:00-03:00`
   const { supabase, perfil } = await contextoClientes()
   const [{ compromissos, ocupado }, pessoas, tarefas] = await Promise.all([
     compromissosDoPeriodo(supabase, inicio, fim),
@@ -29,10 +29,12 @@ async function Conteudo({ searchParams }: { searchParams: Params }) {
       .select('id, titulo, prazo, hora, responsavel_id, status')
       .in('status', ['aberta', 'em_andamento'])
       .gte('prazo', dias[0])
-      .lte('prazo', dias[6]),
+      .lte('prazo', ultimo),
   ])
   return (
-    <SemanaAgenda
+    <AgendaPeriodo
+      visao={visao}
+      data={data}
       dias={dias}
       hoje={hoje}
       compromissos={compromissos}
