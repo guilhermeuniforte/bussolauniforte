@@ -265,3 +265,77 @@ export function agruparTarefas<
 export function dataMuitoNoPassado(inicio: string, agora = new Date()) {
   return new Date(inicio).getTime() < agora.getTime() - 30 * 86_400_000
 }
+
+// ------------------------------------------------------------------------------------
+// Visões da agenda: dia, semana e mês (D141)
+// ------------------------------------------------------------------------------------
+export const VISOES_AGENDA = { dia: 'Dia', semana: 'Semana', mes: 'Mês' } as const
+export type VisaoAgenda = keyof typeof VISOES_AGENDA
+
+export const NOMES_MES = [
+  'Janeiro',
+  'Fevereiro',
+  'Março',
+  'Abril',
+  'Maio',
+  'Junho',
+  'Julho',
+  'Agosto',
+  'Setembro',
+  'Outubro',
+  'Novembro',
+  'Dezembro',
+]
+
+const dataValida = (v: unknown): v is string =>
+  typeof v === 'string' &&
+  /^\d{4}-\d{2}-\d{2}$/.test(v) &&
+  !Number.isNaN(Date.parse(`${v}T12:00:00Z`))
+
+/** Lê visão e data da URL (aceita o antigo ?semana=). */
+export function lerVisao(p: Record<string, string | string[] | undefined>, hoje: string) {
+  const visao: VisaoAgenda = p.visao === 'dia' || p.visao === 'mes' ? p.visao : 'semana'
+  const data = dataValida(p.data) ? p.data : dataValida(p.semana) ? p.semana : hoje
+  return { visao, data }
+}
+
+/** Mesmo dia em outro mês/ano, ajustando o fim do mês (31/01 → 28/02). */
+export function trocarMesAno(iso: string, ano: number, mes: number) {
+  const ultimo = new Date(Date.UTC(ano, mes, 0)).getUTCDate() // mes 1–12
+  const dia = Math.min(Number(iso.slice(8, 10)), ultimo)
+  return `${ano}-${String(mes).padStart(2, '0')}-${String(dia).padStart(2, '0')}`
+}
+
+/** Dias mostrados na visão. No mês: semanas inteiras (segunda a domingo) que cobrem o mês. */
+export function diasDaVisao(visao: VisaoAgenda, data: string) {
+  if (visao === 'dia') return [data]
+  if (visao === 'semana') return diasDaSemana(data)
+  const primeiro = `${data.slice(0, 8)}01`
+  const fimMes = trocarMesAno(
+    `${data.slice(0, 8)}31`,
+    Number(data.slice(0, 4)),
+    Number(data.slice(5, 7)),
+  )
+  const ini = inicioDaSemana(primeiro)
+  const dias: string[] = []
+  for (let d = ini; d <= fimMes || dias.length % 7 !== 0; d = somarDias(d, 1)) dias.push(d)
+  return dias
+}
+
+/** Data da página anterior/seguinte na visão. */
+export function navegarVisao(visao: VisaoAgenda, data: string, passo: 1 | -1) {
+  if (visao === 'dia') return somarDias(data, passo)
+  if (visao === 'semana') return somarDias(data, 7 * passo)
+  const ano = Number(data.slice(0, 4))
+  const mes = Number(data.slice(5, 7)) + passo
+  return trocarMesAno(data, mes < 1 ? ano - 1 : mes > 12 ? ano + 1 : ano, ((mes + 11) % 12) + 1)
+}
+
+/** Título do período: "09/12/2026", "07/12 a 13/12/2026" ou "Dezembro de 2026". */
+export function tituloVisao(visao: VisaoAgenda, data: string) {
+  const f = (d: string) => `${d.slice(8, 10)}/${d.slice(5, 7)}`
+  if (visao === 'dia') return `${f(data)}/${data.slice(0, 4)}`
+  if (visao === 'mes') return `${NOMES_MES[Number(data.slice(5, 7)) - 1]} de ${data.slice(0, 4)}`
+  const dias = diasDaSemana(data)
+  return `${f(dias[0])} a ${f(dias[6])}/${dias[6].slice(0, 4)}`
+}

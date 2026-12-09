@@ -2,6 +2,12 @@
 
 Cada decisão tem data, o que foi decidido e o motivo. Decisões novas entram no topo.
 
+## 09/12/2026 — Agenda por dia, semana e mês
+
+| #    | Decisão                                                                                                                                                                                                                                                                                                                                                 | Motivo               |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- |
+| D141 | A agenda tem três visões, **Dia**, **Semana** (padrão) e **Mês**, e menus suspensos de **mês** e **ano** (do ano atual −3 a +3). O endereço guarda a visão e a data (`?visao=mes&data=aaaa-mm-dd`). No mês, cada dia mostra até 3 compromissos e "+N mais"; clicar no número abre o dia. No celular, o mês mostra só um ponto nos dias com compromisso. | Pedido do Guilherme. |
+
 ## 09/12/2026 — Contatos do cliente com vários telefones e e-mails
 
 | #    | Decisão                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | Motivo                                                             |

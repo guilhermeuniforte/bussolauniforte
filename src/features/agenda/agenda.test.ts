@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import {
+  diasDaVisao,
+  lerVisao,
+  navegarVisao,
+  tituloVisao,
+  trocarMesAno,
   dataMuitoNoPassado,
   agruparTarefas,
   compromissoSchema,
@@ -111,5 +116,44 @@ describe('datas', () => {
       hoje,
     )
     expect(g.get('hoje')!.map((t) => t.id)).toEqual(['c', 'a', 'b'])
+  })
+})
+
+describe('visões da agenda', () => {
+  it('lê visão e data da URL, com o padrão semana/hoje e o antigo ?semana=', () => {
+    expect(lerVisao({}, '2026-12-09')).toEqual({ visao: 'semana', data: '2026-12-09' })
+    expect(lerVisao({ visao: 'mes', data: '2027-01-15' }, '2026-12-09')).toEqual({
+      visao: 'mes',
+      data: '2027-01-15',
+    })
+    expect(lerVisao({ semana: '2026-11-02' }, '2026-12-09')).toEqual({
+      visao: 'semana',
+      data: '2026-11-02',
+    })
+    expect(lerVisao({ visao: 'x', data: 'lixo' }, '2026-12-09')).toEqual({
+      visao: 'semana',
+      data: '2026-12-09',
+    })
+  })
+  it('monta os dias de cada visão', () => {
+    expect(diasDaVisao('dia', '2026-12-09')).toEqual(['2026-12-09'])
+    expect(diasDaVisao('semana', '2026-12-09')[0]).toBe('2026-12-07')
+    const mes = diasDaVisao('mes', '2026-12-09')
+    expect(mes[0]).toBe('2026-11-30') // segunda antes do dia 1º
+    expect(mes.at(-1)).toBe('2027-01-03') // domingo depois do dia 31
+    expect(mes.length % 7).toBe(0)
+    expect(diasDaVisao('mes', '2027-02-10')).toHaveLength(28) // fevereiro de 2027 começa numa segunda
+  })
+  it('navega por dia, semana e mês (fim de mês ajustado)', () => {
+    expect(navegarVisao('dia', '2026-12-31', 1)).toBe('2027-01-01')
+    expect(navegarVisao('semana', '2026-12-09', -1)).toBe('2026-12-02')
+    expect(navegarVisao('mes', '2027-01-31', 1)).toBe('2027-02-28')
+    expect(navegarVisao('mes', '2027-01-15', -1)).toBe('2026-12-15')
+    expect(trocarMesAno('2028-02-29', 2027, 2)).toBe('2027-02-28')
+  })
+  it('dá o título do período', () => {
+    expect(tituloVisao('dia', '2026-12-09')).toBe('09/12/2026')
+    expect(tituloVisao('semana', '2026-12-09')).toBe('07/12 a 13/12/2026')
+    expect(tituloVisao('mes', '2026-12-09')).toBe('Dezembro de 2026')
   })
 })
