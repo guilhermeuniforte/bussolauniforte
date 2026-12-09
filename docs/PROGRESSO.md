@@ -225,3 +225,7 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
   endereços e contatos movidos para as abas Endereços e Contatos (D143).
 - **09/12/2026 — Módulo 23:** cadastro de corretores (com e sem usuário) e vários corretores por
   cliente (D142). Migration `corretores_do_cliente` só na homologação.
+- **09/12/2026 — Módulo 23 aprovado:** migration `corretores_do_cliente` aplicada na produção
+  (versão alinhada); 10 corretores de fora cadastrados; 396 clientes ligados aos corretores das
+  apólices (581 vínculos) e responsável principal ajustado (Francisco 237, Marco Túlio 153,
+  Guilherme 22) (D144).
