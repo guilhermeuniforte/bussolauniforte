@@ -251,3 +251,6 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
 - **09/12/2026 — Módulo 27 (E-mails automáticos):** lembrete da agenda por e-mail, resumo diário
   às 07:00 e planilha mensal de renovações pelo Gmail bussoladeseguros@gmail.com (D151). Migration
   `emails_automaticos` só na homologação.
+- **09/12/2026 — Módulos 24, 25, 26 e 27 aprovados:** migrations `aniversariantes`, `faturamento`,
+  `em_andamento` e `emails_automaticos` na produção (versões alinhadas); lembrete por e-mail passa a
+  tentar de novo também quando a chamada não chega à aplicação.
