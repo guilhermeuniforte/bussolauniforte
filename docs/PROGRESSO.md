@@ -257,3 +257,4 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
 - **09/12/2026 — Módulo 26.1 (Em andamento em blocos):** um bloco por caso em cada aba, com o
   histórico e as ações dentro; remover caso ou item do histórico (D153). Migration
   `andamento_excluir` só na homologação.
+- **09/12/2026 — Módulo 26.1 aprovado:** migration `andamento_excluir` na produção (versão alinhada).
