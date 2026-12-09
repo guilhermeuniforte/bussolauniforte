@@ -250,6 +250,50 @@ export type Database = {
           { foreignKeyName: 'corretores_perfil_id_fkey'; columns: ['perfil_id']; isOneToOne: true; referencedRelation: 'perfis'; referencedColumns: ['id'] },
         ]
       }
+      faturas: {
+        Row: {
+          id: string
+          apolice_id: string
+          competencia: string
+          situacao: string
+          enviada_em: string | null
+          enviada_por: string | null
+          origem: string
+          email_assunto: string | null
+          observacoes: string | null
+          criado_em: string
+          atualizado_em: string
+        }
+        Insert: {
+          id?: string
+          apolice_id: string
+          competencia: string
+          situacao: string
+          enviada_em?: string | null
+          enviada_por?: string | null
+          origem?: string
+          email_assunto?: string | null
+          observacoes?: string | null
+          criado_em?: string
+          atualizado_em?: string
+        }
+        Update: {
+          id?: string
+          apolice_id?: string
+          competencia?: string
+          situacao?: string
+          enviada_em?: string | null
+          enviada_por?: string | null
+          origem?: string
+          email_assunto?: string | null
+          observacoes?: string | null
+          criado_em?: string
+          atualizado_em?: string
+        }
+        Relationships: [
+          { foreignKeyName: 'faturas_apolice_id_fkey'; columns: ['apolice_id']; isOneToOne: false; referencedRelation: 'apolices'; referencedColumns: ['id'] },
+        ]
+      }
       cliente_corretores: {
         Row: { id: string; cliente_id: string; corretor_id: string; criado_em: string }
         Insert: { id?: string; cliente_id: string; corretor_id: string; criado_em?: string }
@@ -2508,6 +2552,7 @@ export type Database = {
           emails_ativo: boolean
           emails_desde: string | null
           emails_delta_link: string | null
+          enviados_delta_link: string | null
           emails_ultima_leitura: string | null
         }
         Insert: {
@@ -2524,6 +2569,7 @@ export type Database = {
           emails_ativo?: boolean
           emails_desde?: string | null
           emails_delta_link?: string | null
+          enviados_delta_link?: string | null
           emails_ultima_leitura?: string | null
         }
         Update: {
@@ -2540,6 +2586,7 @@ export type Database = {
           emails_ativo?: boolean
           emails_desde?: string | null
           emails_delta_link?: string | null
+          enviados_delta_link?: string | null
           emails_ultima_leitura?: string | null
         }
         Relationships: []
@@ -3699,6 +3746,47 @@ export type Database = {
           corretores: string | null
           total: number
         }[]
+      }
+      faturas_do_mes: {
+        Args: { p_competencia: string }
+        Returns: {
+          apolice_id: string
+          cliente_id: string
+          cliente_nome: string
+          numero_apolice: string | null
+          seguradora: string
+          ramo: string
+          corretores: string | null
+          vencimento: string
+          situacao: string
+          enviada_em: string | null
+          enviada_por: string | null
+          origem: string | null
+          email_assunto: string | null
+          observacoes: string | null
+        }[]
+      }
+      resumo_faturamento: {
+        Args: { p_competencia: string }
+        Returns: Json
+      }
+      painel_faturamento: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      marcar_faturas: {
+        Args: { p_apolices: string[]; p_competencia: string; p_situacao: string; p_observacoes?: string | null }
+        Returns: number
+      }
+      fatura_registrar_email: {
+        Args: {
+          p_usuario: string
+          p_destinatarios: string[]
+          p_numeros: string[]
+          p_enviado_em: string
+          p_assunto: string
+        }
+        Returns: number
       }
       aniversariantes: {
         Args: { p_inicio: string; p_fim: string }

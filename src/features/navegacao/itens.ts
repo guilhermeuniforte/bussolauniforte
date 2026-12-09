@@ -16,6 +16,7 @@ import {
   Wallet,
   type LucideIcon,
   Cake,
+  FileCheck2,
 } from 'lucide-react'
 
 export type ItemMenu = {
@@ -99,6 +100,12 @@ export const SECOES_MENU: SecaoMenu[] = [
         href: '/sinistros',
         icone: ShieldAlert,
         palavras: ['sinistro', 'indenização', 'checklist', 'regulação', 'vistoria'],
+      },
+      {
+        rotulo: 'Faturamento',
+        href: '/faturamento',
+        icone: FileCheck2,
+        palavras: ['faturas', 'boletos', 'averbação', 'transporte', 'cobrança'],
       },
       {
         rotulo: 'Documentos',
