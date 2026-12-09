@@ -259,6 +259,7 @@ export const contatoClienteSchema = z
     emails: lista(emailOpcional.pipe(z.string()), 10, 'No máximo 10 e-mails.'),
     principal: z.preprocess((v) => v === 'on' || v === true, z.boolean()),
     observacoes: textoOpcional(1000),
+    data_nascimento: dataOpcional,
   })
   // As colunas antigas são preenchidas pelo banco com o primeiro item da lista.
   .transform((d) => ({ ...d, telefone: null, email: null, whatsapp: null }))
@@ -429,3 +430,15 @@ export function lerCorretoresDoForm(formData: FormData): string[] | null {
     .filter((v): v is string => typeof v === 'string' && z.uuid().safeParse(v).success)
   return [...new Set(ids)]
 }
+
+// ------------------------------------------------------------------------------------
+// Pessoas incluídas nos aniversários (Módulo 24.1)
+// ------------------------------------------------------------------------------------
+export const pessoaAniversarioSchema = z.object({
+  nome: z.string().trim().min(2, 'Informe o nome.').max(120),
+  data_nascimento: dataOpcional.refine((v) => !!v, 'Informe a data de nascimento.'),
+  telefone: telefoneOpcional,
+  email: emailOpcional,
+  relacao: textoOpcional(120),
+  observacoes: textoOpcional(500),
+})

@@ -258,3 +258,6 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
   histórico e as ações dentro; remover caso ou item do histórico (D153). Migration
   `andamento_excluir` só na homologação.
 - **09/12/2026 — Módulo 26.1 aprovado:** migration `andamento_excluir` na produção (versão alinhada).
+- **09/12/2026 — Módulo 24.1 (Incluir pessoas nos aniversários):** pessoas avulsas e data de
+  nascimento nos contatos dos clientes, na tela, no Início e no resumo diário (D154). Migration
+  `aniversarios_pessoas` só na homologação.

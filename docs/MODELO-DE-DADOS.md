@@ -211,3 +211,12 @@ gatilho `emails_processados_andamento` (e-mails recebidos).
 Funções: `rotina_emails()` (pg_cron `bussola-resumo-diario` 10:00 UTC e `bussola-renovacoes-mensal` dias
 28–31 11:00 UTC), `emails_apolices_vencendo()`, `emails_agenda_dia()`, `emails_compromisso()` (só a chave
 secreta); `rotina_lembretes_agenda()` passou a pôr o lembrete na fila de e-mails.
+
+### Aniversários (Módulos 24 e 24.1)
+
+| Tabela                | Colunas principais                                                                  | Observações                  |
+| --------------------- | ----------------------------------------------------------------------------------- | ---------------------------- |
+| `pessoas_aniversario` | nome, data_nascimento, telefone, email, relacao, cliente_id (opcional), observacoes | pessoas que não são clientes |
+| `contatos_cliente`    | + data_nascimento                                                                   | aniversário dos contatos     |
+
+`aniversariantes(inicio, fim)` devolve também origem (cliente/contato/pessoa), vinculo e cliente_id.

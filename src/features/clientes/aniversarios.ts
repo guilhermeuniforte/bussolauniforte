@@ -1,6 +1,6 @@
 // Aniversariantes (Módulo 24): períodos da tela e textos. Funções puras, para testar.
 
-export const ABAS_ANIVERSARIO = ['hoje', 'semana', 'mes'] as const
+export const ABAS_ANIVERSARIO = ['hoje', 'semana', 'mes', 'pessoas'] as const
 export type AbaAniversario = (typeof ABAS_ANIVERSARIO)[number]
 
 const MESES = [
@@ -92,4 +92,17 @@ export function rotuloDia(iso: string) {
   const d = new Date(`${iso}T12:00:00Z`)
   const semana = new Intl.DateTimeFormat('pt-BR', { weekday: 'long', timeZone: 'UTC' }).format(d)
   return `${semana}, ${iso.slice(8, 10)}/${iso.slice(5, 7)}`
+}
+
+/** Para onde leva o nome na lista: o cliente (ou a empresa do contato/pessoa), se houver. */
+export function linkAniversario(a: { origem: string; id: string; cliente_id: string | null }) {
+  if (a.origem === 'cliente') return `/clientes/${a.id}`
+  return a.cliente_id ? `/clientes/${a.cliente_id}` : null
+}
+
+/** Rótulo curto da origem: contato de cliente ou pessoa incluída à mão. */
+export function rotuloOrigem(origem: string): string | null {
+  if (origem === 'contato') return 'Contato de cliente'
+  if (origem === 'pessoa') return 'Incluída à mão'
+  return null
 }
