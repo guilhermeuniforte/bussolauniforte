@@ -5,7 +5,7 @@ describe('menu', () => {
   it('tem todos os itens, agrupados por área (D138)', () => {
     expect(TODOS_ITENS.map((i) => i.rotulo)).toEqual([
       'Início',
-      'Tarefas e Agenda',
+      'Agenda',
       'Jarvis',
       'Clientes',
       'Aniversariantes',
@@ -29,7 +29,7 @@ describe('menu', () => {
     const disponiveis = TODOS_ITENS.filter((i) => !i.emBreveModulo).map((i) => i.rotulo)
     expect(disponiveis).toEqual([
       'Início',
-      'Tarefas e Agenda',
+      'Agenda',
       'Jarvis',
       'Clientes',
       'Aniversariantes',

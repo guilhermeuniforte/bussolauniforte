@@ -298,5 +298,7 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
 - **11/12/2026 — Módulo 29A:** menu lateral no celular (☰), painel de perfil com foto, tema,
   notificações, instalar e compartilhar; saudação; apólices e aniversários mais claros. Migration
   `perfil_foto` só na homologação; pgTAP 3/3.
+- **11/12/2026 — Módulo 29A publicado; 29B (Agenda):** nome "Agenda", compromissos iguais
+  unificados e tarefa com várias pessoas. Migration `tarefa_participantes` só na homologação; pgTAP 3/3.
 - **11/12/2026 — Módulo 29C:** Em andamento em lista com status e janela de histórico; "Últimas
   enviadas" no Faturamento. Sem migration.

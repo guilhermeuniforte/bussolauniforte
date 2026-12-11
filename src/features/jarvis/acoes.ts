@@ -527,7 +527,9 @@ export async function confirmarTarefa(formData: FormData): Promise<EstadoConfirm
   })
   if (!d.success) return { erro: 'Confira os campos.', campos: errosPorCampo(d.error) }
   const supabase = await criarClienteServidor()
-  const { error } = await supabase.from('tarefas').insert(d.data)
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- o Jarvis não inclui outras pessoas
+  const { participantes, ...dados } = d.data
+  const { error } = await supabase.from('tarefas').insert(dados)
   if (error) return { erro: 'Não foi possível criar a tarefa. Tente de novo.' }
   revalidatePath('/agenda', 'layout')
   revalidatePath('/')

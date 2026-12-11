@@ -55,6 +55,8 @@ export type LinhaTarefa = {
   autor: { id: string; nome: string } | null
   clientes: { id: string; nome: string } | null
   compromissos: { id: string; titulo: string } | null
+  /** Outras pessoas da tarefa, além do responsável (Módulo 29B). */
+  tarefa_participantes?: { usuario_id: string }[]
 }
 
 /** Ligações fixas para uma tarefa nova (ex.: criada na ficha de um cliente ou numa reunião). */
@@ -69,6 +71,47 @@ export type VinculoTarefa = Partial<{
 }>
 
 const br = (v: string | null | undefined) => (v ? formatarData(v) : '')
+
+/** Outras pessoas da tarefa: cada uma vê a tarefa na própria agenda e é avisada. */
+function OutrasPessoas({
+  corretores,
+  iniciais,
+}: {
+  corretores: { id: string; nome: string }[]
+  iniciais: string[]
+}) {
+  const [marcados, setMarcados] = useState<string[]>(iniciais)
+  return (
+    <fieldset className="space-y-2">
+      <legend className="text-sm font-medium">Outras pessoas (opcional)</legend>
+      <input type="hidden" name="participantes" value={JSON.stringify(marcados)} />
+      <div className="flex flex-wrap gap-2">
+        {corretores.map((c) => {
+          const marcado = marcados.includes(c.id)
+          return (
+            <label
+              key={c.id}
+              className={cn(
+                'border-border flex min-h-9 cursor-pointer items-center gap-2 rounded-full border px-3 text-sm',
+                marcado && 'bg-menu-ativo text-menu-ativo-texto border-transparent',
+              )}
+            >
+              <input
+                type="checkbox"
+                className="sr-only"
+                checked={marcado}
+                onChange={() =>
+                  setMarcados((a) => (marcado ? a.filter((x) => x !== c.id) : [...a, c.id]))
+                }
+              />
+              {c.nome.split(' ')[0]}
+            </label>
+          )
+        })}
+      </div>
+    </fieldset>
+  )
+}
 
 function FormularioTarefa({
   tarefa,
@@ -122,6 +165,10 @@ function FormularioTarefa({
         />
         {e.titulo && <p className="text-status-erro text-sm">{e.titulo}</p>}
       </div>
+      <OutrasPessoas
+        corretores={corretores}
+        iniciais={(tarefa?.tarefa_participantes ?? []).map((p) => p.usuario_id)}
+      />
       <div className="grid gap-4 sm:grid-cols-2">
         <CampoSelecao
           nome="responsavel_id"
@@ -367,7 +414,13 @@ function ItemTarefa({
             </span>
           )}
           {t.clientes && <span>{t.clientes.nome}</span>}
-          {mostrarResponsavel && t.responsavel && <span>→ {t.responsavel.nome.split(' ')[0]}</span>}
+          {mostrarResponsavel && t.responsavel && (
+            <span>
+              → {t.responsavel.nome.split(' ')[0]}
+              {(t.tarefa_participantes?.length ?? 0) > 0 &&
+                ` + ${t.tarefa_participantes!.length} pessoa${t.tarefa_participantes!.length > 1 ? 's' : ''}`}
+            </span>
+          )}
           {t.status === 'em_andamento' && <span>Em andamento</span>}
           {t.status === 'cancelada' && <span>Cancelada</span>}
         </p>

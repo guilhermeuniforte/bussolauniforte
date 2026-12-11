@@ -45,6 +45,8 @@ export type ItemAgenda = {
   dono: { id: string; nome: string } | null
   clientes: { id: string; nome: string } | null
   compromisso_participantes: { usuario_id: string }[]
+  /** Donos e participantes de todas as cópias (compromissos iguais unificados, Módulo 29B). */
+  pessoas: string[]
 }
 export type BlocoOcupado = {
   chave: string
@@ -61,6 +63,8 @@ export type TarefaDoDia = {
   hora: string | null
   responsavel_id: string
   status: string
+  /** Responsável e as outras pessoas da tarefa. */
+  pessoas: string[]
 }
 
 const NOMES_DIA = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom']
@@ -92,13 +96,20 @@ function CartaoCompromisso({
   mostrarDono,
   compacto,
   grande,
+  nomes,
 }: {
   c: ItemAgenda
   dia: string
   mostrarDono: boolean
   compacto?: boolean
   grande?: boolean
+  nomes?: Map<string, string>
 }) {
+  const nomesPessoas = c.pessoas
+    .map((id) => nomes?.get(id) ?? (id === c.dono_id ? c.dono?.nome : undefined))
+    .filter((n): n is string => !!n)
+    .map((n) => n.split(' ')[0])
+    .join(', ')
   return (
     <Link
       href={`/agenda/${c.id}`}
@@ -125,10 +136,15 @@ function CartaoCompromisso({
             <span className="line-clamp-2">{c.titulo}</span>
           </span>
           <span className="text-muted-foreground mt-0.5 flex flex-wrap items-center gap-x-1.5">
-            {mostrarDono && c.dono && <span>{c.dono.nome.split(' ')[0]}</span>}
-            {c.compromisso_participantes.length > 0 && (
+            {mostrarDono && nomesPessoas && (
               <span className="inline-flex items-center gap-0.5">
-                <Users className="size-3" aria-hidden />+{c.compromisso_participantes.length}
+                {c.pessoas.length > 1 && <Users className="size-3" aria-hidden />}
+                {nomesPessoas}
+              </span>
+            )}
+            {!mostrarDono && c.pessoas.length > 1 && (
+              <span className="inline-flex items-center gap-0.5">
+                <Users className="size-3" aria-hidden />+{c.pessoas.length - 1}
               </span>
             )}
             {c.link && <Video className="size-3" aria-label="Online" />}
@@ -191,14 +207,10 @@ export function AgendaPeriodo({
 
   const daPessoa = (dono: string, participantes: string[] = []) =>
     pessoa === 'todos' || dono === pessoa || participantes.includes(pessoa)
-  const visiveis = compromissos.filter((c) =>
-    daPessoa(
-      c.dono_id,
-      c.compromisso_participantes.map((p) => p.usuario_id),
-    ),
-  )
+  const nomes = new Map(pessoas.map((p) => [p.id, p.nome]))
+  const visiveis = compromissos.filter((c) => daPessoa(c.dono_id, c.pessoas))
   const blocos = ocupado.filter((o) => daPessoa(o.dono_id))
-  const tarefasVisiveis = tarefas.filter((t) => pessoa === 'todos' || t.responsavel_id === pessoa)
+  const tarefasVisiveis = tarefas.filter((t) => pessoa === 'todos' || t.pessoas.includes(pessoa))
 
   const doDia = (dia: string) =>
     visiveis
@@ -444,6 +456,7 @@ export function AgendaPeriodo({
                         dia={dia}
                         mostrarDono={pessoa === 'todos'}
                         grande={visao === 'dia'}
+                        nomes={nomes}
                       />
                     </li>
                   ))}
