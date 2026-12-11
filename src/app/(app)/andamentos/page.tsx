@@ -1,8 +1,7 @@
 import { Suspense } from 'react'
 import Link from 'next/link'
 import type { Metadata } from 'next'
-import { ChevronDown, ExternalLink, Inbox } from 'lucide-react'
-import { Badge } from '@/components/ui/badge'
+import { ExternalLink, Inbox } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { CabecalhoPagina } from '@/components/padroes/cabecalho-pagina'
 import { CarregandoLista, EstadoVazio } from '@/components/padroes/estados'
@@ -22,11 +21,13 @@ import {
   lerAbaAndamento,
   lerSituacaoAndamento,
   ROTULO_ABA,
-  ROTULO_TIPO,
+  solicitanteDoCaso,
+  statusDoCaso,
   tituloBloco,
   tomDoMovimento,
   type TipoAndamento,
 } from '@/features/andamentos/tipos'
+import { TabelaCasos, type LinhaCaso } from '@/features/andamentos/componentes/tabela-casos'
 import { contextoClientes } from '@/features/clientes/dados'
 import { cn } from '@/lib/utils'
 
@@ -70,8 +71,96 @@ async function Conteudo({ searchParams }: { searchParams: Params }) {
   const link = (a: string, s = situacao) =>
     `/andamentos?aba=${a}${s === 'encerrado' ? '&situacao=encerrado' : ''}`
 
+  const contaTipo = (t: TipoAndamento) => conta[t] ?? 0
+  const linhas: LinhaCaso[] = []
+  const janelas: Record<string, React.ReactNode> = {}
+  for (const c of casos) {
+    const cab = tituloBloco(c)
+    const movsCaso = historico.get(c.id) ?? []
+    // Descrição: tipo + ramo/número (ou nº do sinistro) e o assunto, quando acrescenta algo.
+    const descricao = cab.titulo.includes(c.titulo) ? cab.titulo : `${cab.titulo} — ${c.titulo}`
+    linhas.push({
+      id: c.id,
+      cliente: cab.cliente,
+      semCliente: !c.cliente_id,
+      descricao,
+      detalhe: c.ultimo_resumo,
+      solicitante: solicitanteDoCaso(movsCaso, nomes),
+      quando: haQuanto(c.ultimo_movimento_em),
+      status: statusDoCaso(c.situacao, movsCaso[0]?.tipo),
+      busca: [cab.cliente, cab.titulo, c.titulo, c.numero_apolice, c.numero_sinistro]
+        .filter(Boolean)
+        .join(' '),
+    })
+    const eventos = movsCaso.map((m) => ({
+      id: m.id,
+      quando: m.quando,
+      titulo: m.resumo,
+      autor: autorDoMovimento(m, nomes),
+      tom: tomDoMovimento(m.tipo),
+      acao: <ExcluirMovimento id={m.id} casoId={c.id} />,
+    }))
+    janelas[c.id] = (
+      <div className="space-y-4">
+        <div className="flex flex-wrap items-center gap-2">
+          {!c.cliente_id && <VincularAndamento id={c.id} />}
+          <SituacaoAndamento id={c.id} situacao={c.situacao} />
+          <ExcluirAndamento id={c.id} />
+          <Button asChild variant="fantasma" size="sm">
+            <Link href={`/andamentos/${c.id}`}>
+              <ExternalLink aria-hidden /> Abrir ficha
+            </Link>
+          </Button>
+          {c.cliente_id && (
+            <Button asChild variant="fantasma" size="sm">
+              <Link href={`/clientes/${c.cliente_id}`}>Cliente</Link>
+            </Button>
+          )}
+          {c.apolice_id && (
+            <Button asChild variant="fantasma" size="sm">
+              <Link href={`/apolices/${c.apolice_id}`}>Apólice</Link>
+            </Button>
+          )}
+          {c.sinistro_id && (
+            <Button asChild variant="fantasma" size="sm">
+              <Link href={`/sinistros/${c.sinistro_id}`}>Sinistro</Link>
+            </Button>
+          )}
+        </div>
+        {c.situacao === 'aberto' && <AnotarAndamento id={c.id} />}
+        <h3 className="text-sm font-semibold">Histórico ({c.movimentos})</h3>
+        {eventos.length ? (
+          <LinhaDoTempo eventos={eventos} />
+        ) : (
+          <p className="text-muted-foreground text-sm">Sem movimentos ainda.</p>
+        )}
+      </div>
+    )
+  }
+
   return (
     <div className="space-y-5">
+      <section
+        aria-label="Casos abertos por tipo"
+        className="grid grid-cols-2 gap-3 lg:grid-cols-4"
+      >
+        {(['cotacao', 'endosso', 'renovacao', 'sinistro'] as const).map((t) => (
+          <Link
+            key={t}
+            href={link(t, 'aberto')}
+            className={cn(
+              'rounded-cartao border-border bg-card hover:bg-muted block border p-4 transition-colors',
+              aba === t && 'ring-azul-violeta ring-2',
+            )}
+          >
+            <span className="text-muted-foreground block text-sm">{ROTULO_ABA[t]}</span>
+            <span className="text-estrutura block text-3xl font-semibold tabular-nums">
+              {contaTipo(t)}
+            </span>
+          </Link>
+        ))}
+      </section>
+
       <nav aria-label="Tipo" className="flex flex-wrap items-center gap-2">
         {ABAS_ANDAMENTO.map((a) => (
           <Button
@@ -123,92 +212,7 @@ async function Conteudo({ searchParams }: { searchParams: Params }) {
           descricao="Os casos aparecem sozinhos com os e-mails recebidos e enviados pela equipe, ou pelo botão Novo andamento."
         />
       ) : (
-        <ul className="space-y-3">
-          {casos.map((c, n) => {
-            const cab = tituloBloco(c)
-            const eventos = (historico.get(c.id) ?? []).map((m) => ({
-              id: m.id,
-              quando: m.quando,
-              titulo: m.resumo,
-              autor: autorDoMovimento(m, nomes),
-              tom: tomDoMovimento(m.tipo),
-              acao: <ExcluirMovimento id={m.id} casoId={c.id} />,
-            }))
-            return (
-              <li key={c.id}>
-                <details
-                  className="group rounded-cartao border-border bg-card border"
-                  open={n === 0 && casos.length <= 3}
-                >
-                  <summary className="flex cursor-pointer list-none flex-wrap items-start gap-3 p-4 [&::-webkit-details-marker]:hidden">
-                    <div className="min-w-0 flex-1 space-y-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        {aba === 'a_vincular' && (
-                          <Badge tom="neutro">{ROTULO_TIPO[c.tipo as TipoAndamento]}</Badge>
-                        )}
-                        <h2 className="text-estrutura font-semibold">{cab.titulo}</h2>
-                        <span className="text-muted-foreground">—</span>
-                        <span className={cn('font-medium', !c.cliente_id && 'text-status-atencao')}>
-                          {cab.cliente}
-                        </span>
-                      </div>
-                      <p className="text-muted-foreground truncate text-sm">{c.titulo}</p>
-                      {c.ultimo_resumo && (
-                        <p className="text-muted-foreground truncate text-xs">
-                          Último: {c.ultimo_resumo}
-                          {c.ultima_pessoa ? ` · ${c.ultima_pessoa}` : ''}
-                        </p>
-                      )}
-                    </div>
-                    <div className="text-muted-foreground flex items-center gap-3 text-xs">
-                      <div className="text-right">
-                        <p>{haQuanto(c.ultimo_movimento_em)}</p>
-                        <p>{c.movimentos} movimento(s)</p>
-                      </div>
-                      <ChevronDown
-                        aria-hidden
-                        className="size-5 transition-transform group-open:rotate-180"
-                      />
-                    </div>
-                  </summary>
-                  <div className="border-border space-y-4 border-t p-4">
-                    <div className="flex flex-wrap items-center gap-2">
-                      {!c.cliente_id && <VincularAndamento id={c.id} />}
-                      <SituacaoAndamento id={c.id} situacao={c.situacao} />
-                      <ExcluirAndamento id={c.id} />
-                      <Button asChild variant="fantasma" size="sm">
-                        <Link href={`/andamentos/${c.id}`}>
-                          <ExternalLink aria-hidden /> Abrir ficha
-                        </Link>
-                      </Button>
-                      {c.cliente_id && (
-                        <Button asChild variant="fantasma" size="sm">
-                          <Link href={`/clientes/${c.cliente_id}`}>Cliente</Link>
-                        </Button>
-                      )}
-                      {c.apolice_id && (
-                        <Button asChild variant="fantasma" size="sm">
-                          <Link href={`/apolices/${c.apolice_id}`}>Apólice</Link>
-                        </Button>
-                      )}
-                      {c.sinistro_id && (
-                        <Button asChild variant="fantasma" size="sm">
-                          <Link href={`/sinistros/${c.sinistro_id}`}>Sinistro</Link>
-                        </Button>
-                      )}
-                    </div>
-                    {c.situacao === 'aberto' && <AnotarAndamento id={c.id} />}
-                    {eventos.length ? (
-                      <LinhaDoTempo eventos={eventos} />
-                    ) : (
-                      <p className="text-muted-foreground text-sm">Sem movimentos ainda.</p>
-                    )}
-                  </div>
-                </details>
-              </li>
-            )
-          })}
-        </ul>
+        <TabelaCasos linhas={linhas} janelas={janelas} />
       )}
     </div>
   )

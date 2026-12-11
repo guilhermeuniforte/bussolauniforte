@@ -8,6 +8,7 @@ import { CarregandoLista } from '@/components/padroes/estados'
 import { contextoClientes } from '@/features/clientes/dados'
 import { ListaFaturas } from '@/features/faturamento/componentes/lista-faturas'
 import { NaoIdentificadas } from '@/features/faturamento/componentes/nao-identificadas'
+import { UltimasEnviadas } from '@/features/faturamento/componentes/ultimas-enviadas'
 import {
   competenciaDoMes,
   lerFiltroFatura,
@@ -41,12 +42,23 @@ async function Conteudo({ searchParams }: { searchParams: Params }) {
   const p = await searchParams
   const mes = lerMesFatura(texto(p.mes), hojeSP())
   const competencia = competenciaDoMes(mes)
-  const { supabase } = await contextoClientes()
-  const [{ data }, { data: naoIdentificadas }, { data: aguardando }] = await Promise.all([
-    supabase.rpc('faturas_do_mes', { p_competencia: competencia }),
-    supabase.rpc('faturas_nao_identificadas', { p_mes: `${mes}-01` }),
-    supabase.rpc('faturas_fila_aguardando'),
-  ])
+  const { supabase, perfil } = await contextoClientes()
+  const [{ data }, { data: naoIdentificadas }, { data: aguardando }, { data: ultimas }] =
+    await Promise.all([
+      supabase.rpc('faturas_do_mes', { p_competencia: competencia }),
+      supabase.rpc('faturas_nao_identificadas', { p_mes: `${mes}-01` }),
+      supabase.rpc('faturas_fila_aguardando'),
+      // Últimas enviadas (Módulo 29C): as 5 mais recentes, de qualquer mês.
+      supabase
+        .from('faturas')
+        .select(
+          'id, enviada_em, valor, email_links, enviada_por_nome, competencia, apolices(numero_apolice, clientes(nome), seguradoras(nome), ramos(nome)), perfis!faturas_enviada_por_fkey(nome)',
+        )
+        .eq('situacao', 'enviada')
+        .not('enviada_em', 'is', null)
+        .order('enviada_em', { ascending: false })
+        .limit(5),
+    ])
   const linhas = data ?? []
   const r = resumir(linhas)
   const pct = percentualEnviadas(r)
@@ -101,6 +113,29 @@ async function Conteudo({ searchParams }: { searchParams: Params }) {
           <div className="bg-status-ok h-full rounded-full" style={{ width: `${pct}%` }} />
         </div>
       </section>
+
+      <UltimasEnviadas
+        itens={(ultimas ?? []).map((f) => {
+          const a = f.apolices as unknown as {
+            numero_apolice: string | null
+            clientes: { nome: string } | null
+            seguradoras: { nome: string } | null
+            ramos: { nome: string } | null
+          } | null
+          const links = (f.email_links ?? {}) as Record<string, string>
+          return {
+            id: f.id,
+            cliente: a?.clientes?.nome ?? '—',
+            apolice: [a?.ramos?.nome, a?.numero_apolice, a?.seguradoras?.nome]
+              .filter(Boolean)
+              .join(' · '),
+            valor: f.valor,
+            enviadaEm: f.enviada_em!,
+            por: (f.perfis as unknown as { nome: string } | null)?.nome ?? f.enviada_por_nome,
+            link: links[perfil.id] ?? null,
+          }
+        })}
+      />
 
       <NaoIdentificadas emails={naoIdentificadas ?? []} aguardando={aguardando ?? 0} />
 
