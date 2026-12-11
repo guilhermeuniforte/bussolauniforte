@@ -11,10 +11,11 @@ import { infoIndicador, formatarValorMeta } from '@/features/metas/componentes/f
 import { sincronizarSeConectado } from '@/integrations/email/outlook/sincronizar'
 import { formatarData, formatarMoeda } from '@/lib/formatadores'
 import { criarClienteServidor } from '@/lib/supabase/cliente-servidor'
-import { historicoSchema, perguntarIA, type HistoricoJarvis } from './ia'
+import { historicoSchema, perguntarIA, situacaoIA, type HistoricoJarvis } from './ia'
 import {
   EXEMPLOS,
   aplicarAtalho,
+  deveUsarIA,
   hojeSP,
   interpretar,
   normalizar,
@@ -662,15 +663,22 @@ export async function perguntarJarvis(
 ): Promise<Resposta> {
   const texto = String(frase ?? '').slice(0, 2000)
   const h = historicoSchema.safeParse(historico)
-  const regras = await executarComando(texto, { semRegistro: true })
-  if (regras.tipo !== 'nao_entendi') return regras
+  const supabase = await criarClienteServidor()
+  const iaPode = (await situacaoIA(supabase)).pode
+  // Com a IA ligada, pergunta sobre algo específico vai direto para ela (Módulo 15.2); comando
+  // curto e direto continua pelas regras, sem custo.
+  const direto = iaPode && deveUsarIA(texto, interpretar(texto, hojeSP()))
+  const regras = direto ? null : await executarComando(texto, { semRegistro: true })
+  if (regras && regras.tipo !== 'nao_entendi') return regras
 
   const r = await perguntarIA(texto, h.success ? h.data : [], (f) =>
     executarComando(f, { semRegistro: true }),
   )
   if (!r.ok) {
+    const base = regras ?? (await executarComando(texto, { semRegistro: true }))
+    if (base.tipo !== 'nao_entendi') return base
     if (texto.trim()) await registrarNaoEntendida(texto)
-    return r.motivo === 'desligada' ? regras : { ...regras, aviso: r.mensagem }
+    return r.motivo === 'desligada' ? base : { ...base, aviso: r.mensagem }
   }
   const p = r.proposta
   if (p?.tipo === 'tarefa')

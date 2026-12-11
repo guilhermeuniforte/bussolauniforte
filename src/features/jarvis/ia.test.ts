@@ -28,7 +28,7 @@ vi.mock('@/lib/supabase/cliente-servidor', () => ({
 }))
 
 import { custoUsd } from '@/integrations/ia/anthropic'
-import { configIA } from '@/integrations/ia/config'
+import { configIA, lerValorReais } from '@/integrations/ia/config'
 import { historicoDasTrocas } from './historico'
 import { criarFerramentas } from './ia-ferramentas'
 import { paraTexto, perguntarIA } from './ia'
@@ -73,6 +73,15 @@ describe('Jarvis com IA (Módulo 15.1)', () => {
     process.env.IA_FORNECEDOR = 'anthropic'
     process.env.IA_API_KEY = ''
     expect(configIA().disponivel).toBe(false)
+    expect(configIA().diagnostico).toEqual({ fornecedor: true, chave: false, teto: true })
+  })
+
+  it('aceita fornecedor com maiúscula e teto com vírgula ou R$', () => {
+    process.env.IA_FORNECEDOR = 'Anthropic'
+    process.env.IA_TETO_MENSAL_BRL = '300,00'
+    expect(configIA()).toMatchObject({ disponivel: true, tetoBrl: 300 })
+    expect(lerValorReais('R$ 1.500,50')).toBe(1500.5)
+    expect(lerValorReais('abc')).toBe(0)
   })
 
   it('as ferramentas viram JSON Schema e abrir_tela só aceita telas do sistema', () => {
