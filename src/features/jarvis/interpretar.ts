@@ -499,3 +499,24 @@ export const EXEMPLOS = [
   'Sinistros em andamento',
   'Abrir financeiro',
 ]
+
+// ------------------------------------------------------------------------------------
+// Com a IA ligada (Módulo 15.2): comando curto e direto vai pelas regras (sem custo); pergunta
+// sobre algo específico vai para a IA, mesmo que tenha uma palavra de comando ("o sinistro da TRG").
+// ------------------------------------------------------------------------------------
+
+const MARCAS_DE_PERGUNTA =
+  /\b(o que|oque|qual|quais|quem|como|quando|onde|por que|porque|quanto|quantos|quantas|sobre|me fal[ae]|fale|falar|resum[aeo]|resumir|explic[ae]|detalh[ea]|tudo d[aoe]|situacao d[aoe]|andamento d[aoe]|status d[aoe]|compar[ae]|analis[ae]|existe|tem algum|tem alguma)\b/
+
+/** Comandos que as regras resolvem bem e de graça; o resto (com a IA ligada) vai para a IA. */
+export function deveUsarIA(frase: string, intencao: Intencao): boolean {
+  const n = normalizar(frase).toLowerCase()
+  if (!n) return false
+  if (intencao.tipo === 'desconhecido') return true
+  if (intencao.tipo === 'ajuda') return false
+  if (frase.includes('?') || MARCAS_DE_PERGUNTA.test(n)) return true
+  // Tarefa/compromisso/abrir tela: as regras já extraem título, data e hora.
+  if (['criar_tarefa', 'criar_compromisso', 'navegar'].includes(intencao.tipo)) return false
+  // Comando de lista curto ("sinistros abertos", "renovações do mês"): regras.
+  return n.split(' ').length > 6
+}

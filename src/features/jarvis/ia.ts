@@ -56,6 +56,7 @@ export async function situacaoIA(supabase: Supabase) {
     tetoBrl: env.tetoBrl,
     gastoBrl,
     pode: env.disponivel && !!cfg?.ligada && gastoBrl < env.tetoBrl,
+    diagnostico: env.diagnostico,
   }
 }
 

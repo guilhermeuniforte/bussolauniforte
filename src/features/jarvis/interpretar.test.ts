@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  deveUsarIA,
   acharData,
   acharHora,
   acharPeriodo,
@@ -134,5 +135,22 @@ describe('atalhos', () => {
     ]
     expect(aplicarAtalho('minha MANHÃ!', atalhos)).toMatchObject({ frase: 'agenda de hoje' })
     expect(aplicarAtalho('outra coisa', atalhos).atalho).toBeNull()
+  })
+})
+
+describe('roteamento regras × IA (Módulo 15.2)', () => {
+  const ia = (f: string) => deveUsarIA(f, interpretar(f, '2026-12-11'))
+  it('pergunta sobre algo específico vai para a IA', () => {
+    expect(ia('me fale o que você sabe sobre o sinistro da TRG')).toBe(true)
+    expect(ia('quais apólices da Allianz vencem em janeiro?')).toBe(true)
+    expect(ia('como está a renovação da Rammer')).toBe(true)
+    expect(ia('xpto qualquer coisa')).toBe(true)
+  })
+  it('comando curto e direto fica nas regras (sem custo)', () => {
+    expect(ia('sinistros abertos')).toBe(false)
+    expect(ia('renovações do mês')).toBe(false)
+    expect(ia('minhas tarefas de hoje')).toBe(false)
+    expect(ia('criar tarefa ligar para o cliente amanhã às 10h')).toBe(false)
+    expect(ia('ajuda')).toBe(false)
   })
 })

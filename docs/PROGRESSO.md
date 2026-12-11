@@ -292,3 +292,5 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
   com ferramentas de consulta (clientes, apólices, renovações, faturas, em andamento e os comandos
   prontos) e propostas de tarefa/compromisso para confirmar; conversa com contexto; teto mensal e
   registro de custo; Configurações → Jarvis. Migration `jarvis_ia` só na homologação; pgTAP 6/6.
+- **11/12/2026 — Módulo 15.1 publicado; 15.2:** pergunta específica vai direto para a IA (D161);
+  teto com vírgula aceito e diagnóstico das variáveis em Configurações → Jarvis. Sem migration.

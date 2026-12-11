@@ -26,9 +26,19 @@ async function Conteudo() {
     <div className="space-y-6">
       {!s.chaveCadastrada && (
         <Alert tom="atencao">
-          A chave da IA não está cadastrada (ou falta o teto). Na Vercel, crie IA_FORNECEDOR =
-          anthropic, IA_API_KEY e IA_TETO_MENSAL_BRL e publique de novo. Enquanto isso, o Jarvis usa
-          só os comandos.
+          <p>
+            A IA ainda não está pronta. Confira na Vercel (Production) e faça o Redeploy depois de
+            mudar:
+          </p>
+          <ul className="mt-2 list-disc pl-5">
+            <li>
+              IA_FORNECEDOR = anthropic: {s.diagnostico.fornecedor ? 'ok' : 'falta ou valor errado'}
+            </li>
+            <li>IA_API_KEY: {s.diagnostico.chave ? 'ok' : 'não encontrada'}</li>
+            <li>
+              IA_TETO_MENSAL_BRL (ex.: 300): {s.diagnostico.teto ? 'ok' : 'falta ou valor zero'}
+            </li>
+          </ul>
         </Alert>
       )}
       {s.chaveCadastrada && s.gastoBrl >= s.tetoBrl && (
