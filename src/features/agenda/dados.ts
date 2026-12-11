@@ -4,7 +4,7 @@ import type { criarClienteServidor } from '@/lib/supabase/cliente-servidor'
 type Cliente = Awaited<ReturnType<typeof criarClienteServidor>>
 
 const CAMPOS_TAREFA =
-  '*, responsavel:perfis!tarefas_responsavel_id_fkey(id, nome), autor:perfis!tarefas_criado_por_fkey(id, nome), clientes(id, nome), compromissos(id, titulo)'
+  '*, responsavel:perfis!tarefas_responsavel_id_fkey(id, nome), autor:perfis!tarefas_criado_por_fkey(id, nome), clientes(id, nome), compromissos(id, titulo), tarefa_participantes(usuario_id)'
 
 export async function listarTarefas(
   supabase: Cliente,
@@ -19,7 +19,18 @@ export async function listarTarefas(
   },
 ) {
   let q = supabase.from('tarefas').select(CAMPOS_TAREFA).limit(1000)
-  if (f.responsavel) q = q.eq('responsavel_id', f.responsavel)
+  // Responsável ou uma das outras pessoas da tarefa (Módulo 29B).
+  if (f.responsavel) {
+    const { data: comigo } = await supabase
+      .from('tarefa_participantes')
+      .select('tarefa_id')
+      .eq('usuario_id', f.responsavel)
+      .limit(1000)
+    const ids = (comigo ?? []).map((x) => x.tarefa_id)
+    q = ids.length
+      ? q.or(`responsavel_id.eq.${f.responsavel},id.in.(${ids.join(',')})`)
+      : q.eq('responsavel_id', f.responsavel)
+  }
   if (f.criadoPor) q = q.eq('criado_por', f.criadoPor)
   if (f.cliente) q = q.eq('cliente_id', f.cliente)
   if (f.compromisso) q = q.eq('compromisso_id', f.compromisso)

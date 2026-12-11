@@ -39,7 +39,7 @@ export const SECOES_MENU: SecaoMenu[] = [
     itens: [
       { rotulo: 'Início', href: '/', icone: LayoutDashboard, palavras: ['meu dia', 'resumo'] },
       {
-        rotulo: 'Tarefas e Agenda',
+        rotulo: 'Agenda',
         href: '/agenda',
         icone: CalendarCheck,
         palavras: ['tarefas', 'compromisso', 'reunião', 'ata', 'calendário'],

@@ -92,6 +92,7 @@ export const tarefaSchema = z
     compromisso_id: uuidOpcional,
     recorrencia: z.enum(chaves(RECORRENCIAS)),
     recorrencia_ate: dataOpcional,
+    participantes: listaUuid,
   })
   .superRefine((d, ctx) => {
     if (d.recorrencia !== 'nenhuma' && !d.prazo)
@@ -338,4 +339,68 @@ export function tituloVisao(visao: VisaoAgenda, data: string) {
   if (visao === 'mes') return `${NOMES_MES[Number(data.slice(5, 7)) - 1]} de ${data.slice(0, 4)}`
   const dias = diasDaSemana(data)
   return `${f(dias[0])} a ${f(dias[6])}/${dias[6].slice(0, 4)}`
+}
+
+// ------------------------------------------------------------------------------------
+// Compromissos iguais (Módulo 29B): o mesmo evento chega do Outlook de cada pessoa. Mesmo título,
+// início e fim viram um só, com todas as pessoas. Particular não se junta com nada.
+// ------------------------------------------------------------------------------------
+
+type BaseUnificar = {
+  id: string
+  titulo: string
+  inicio: string
+  fim: string
+  dia_inteiro: boolean
+  privado: boolean
+  cancelado: boolean
+  dono_id: string
+  compromisso_participantes: { usuario_id: string }[]
+}
+
+export function chaveCompromisso(
+  c: Pick<BaseUnificar, 'titulo' | 'inicio' | 'fim' | 'dia_inteiro'>,
+) {
+  const titulo = c.titulo
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim()
+  const t = (iso: string) => new Date(iso).toISOString().slice(0, 16)
+  return `${titulo}|${t(c.inicio)}|${t(c.fim)}|${c.dia_inteiro ? 1 : 0}`
+}
+
+/**
+ * Junta os compromissos iguais. Fica a cópia de quem está olhando (se houver), com `pessoas`
+ * = todos os donos e participantes, sem repetir. Cancelado só fica cancelado se todas as cópias
+ * estiverem.
+ */
+export function unificarCompromissos<T extends BaseUnificar>(
+  itens: T[],
+  usuarioId: string,
+): (T & { pessoas: string[] })[] {
+  const grupos = new Map<string, T[]>()
+  const saida: (T & { pessoas: string[] })[] = []
+  for (const c of itens) {
+    if (c.privado) {
+      saida.push({ ...c, pessoas: [c.dono_id] })
+      continue
+    }
+    const k = chaveCompromisso(c)
+    grupos.set(k, [...(grupos.get(k) ?? []), c])
+  }
+  for (const copias of grupos.values()) {
+    const ativas = copias.filter((c) => !c.cancelado)
+    const base =
+      (ativas.length ? ativas : copias).find((c) => c.dono_id === usuarioId) ??
+      (ativas[0] ?? copias[0])!
+    const pessoas = [
+      ...new Set(
+        copias.flatMap((c) => [c.dono_id, ...c.compromisso_participantes.map((p) => p.usuario_id)]),
+      ),
+    ]
+    saida.push({ ...base, cancelado: ativas.length === 0, pessoas })
+  }
+  return saida.sort((a, b) => a.inicio.localeCompare(b.inicio))
 }

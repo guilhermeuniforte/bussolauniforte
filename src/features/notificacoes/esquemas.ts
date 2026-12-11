@@ -4,7 +4,7 @@ import { z } from 'zod'
 export const TIPOS_NOTIFICACAO = {
   renovacao: { rotulo: 'Renovações', disponivel: true },
   parcela: { rotulo: 'Parcelas em atraso', disponivel: true },
-  tarefa: { rotulo: 'Tarefas e agenda', disponivel: true },
+  tarefa: { rotulo: 'Agenda (tarefas e compromissos)', disponivel: true },
   cotacao: { rotulo: 'Cotações e follow-up', disponivel: true },
   sinistro: { rotulo: 'Sinistros', disponivel: false },
 } as const
