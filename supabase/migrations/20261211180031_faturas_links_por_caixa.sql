@@ -59,7 +59,12 @@ declare
   v_iof numeric := nullif(p ->> 'iof', '')::numeric;
   v_venc date := nullif(p ->> 'vencimento', '')::date;
   v_doc uuid := nullif(p ->> 'documento_id', '')::uuid;
-  v_links jsonb := case when jsonb_typeof(p -> 'email_links') = 'object' then p -> 'email_links' else '{}'::jsonb end;
+  -- Sem a lista de caixas, o link é o da caixa de quem leu (p_usuario).
+  v_links jsonb := case when jsonb_typeof(p -> 'email_links') = 'object' and p -> 'email_links' <> '{}'::jsonb
+                        then p -> 'email_links'
+                        when nullif(p ->> 'email_link', '') is not null
+                        then jsonb_build_object(p_usuario::text, left(p ->> 'email_link', 2000))
+                        else '{}'::jsonb end;
   f public.faturas;
   v_averb uuid;
   v_res text;
