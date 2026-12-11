@@ -139,7 +139,10 @@ export async function lerFaturaDoEmail(
   token: string,
   usuarioId: string,
   msg: MensagemFatura,
+  links: Record<string, string> = {},
 ): Promise<{ achadas: number; marcadas: number }> {
+  // Link do e-mail em cada caixa que o recebeu (o do Outlook só abre na caixa do dono).
+  const emailLinks = { ...links, ...(msg.webLink ? { [usuarioId]: msg.webLink } : {}) }
   const nada = { achadas: 0, marcadas: 0 }
   if (!msg.hasAttachments) return nada
   const remetente = (msg.from?.emailAddress?.address ?? '').toLowerCase()
@@ -205,6 +208,7 @@ export async function lerFaturaDoEmail(
         remetente_nome: msg.from?.emailAddress?.name ?? null,
         assunto: assunto || '(sem assunto)',
         email_link: msg.webLink ?? null,
+        email_links: emailLinks,
         documento_id: documentoId,
         valor: boleto.valor,
         vencimento: boleto.vencimento,
@@ -294,7 +298,12 @@ export async function varrerCaixas(
   prazo: number,
   cursor: string | null,
 ): Promise<{ novas: number; cursor: string | null }> {
-  const desde = inicioVarredura(dataSP(new Date().toISOString()))
+  // "desde:aaaa-mm-dd": varredura pedida à mão a partir dessa data (ex.: buscar desde setembro).
+  const pedido = /^desde:(\d{4}-\d{2}-\d{2})$/.exec(cursor ?? '')
+  if (pedido) cursor = null
+  const desde = pedido
+    ? `${pedido[1]}T03:00:00Z`
+    : inicioVarredura(dataSP(new Date().toISOString()))
   const pastas = [
     ['entrada', 'inbox'],
     ['enviados', 'sentitems'],
@@ -342,7 +351,10 @@ export type ResultadoFila = {
  * Rotina da fila (a cada 5 minutos): varredura diária de cada caixa e leitura dos e-mails da
  * fila, do mais antigo ao mais novo, enquanto houver tempo.
  */
-export async function processarFilaFaturas(prazo = Date.now() + 50_000): Promise<ResultadoFila> {
+export async function processarFilaFaturas(
+  prazo = Date.now() + 50_000,
+  desde: string | null = null,
+): Promise<ResultadoFila> {
   const db = criarClienteServico()
   const res: ResultadoFila = {
     varridas: 0,
@@ -388,7 +400,13 @@ export async function processarFilaFaturas(prazo = Date.now() + 50_000): Promise
           { cabecalhos: { Prefer: 'outlook.body-content-type="text"' } },
         )
         if (!msg) throw new Error('E-mail não encontrado na caixa.')
-        const r = await lerFaturaDoEmail(db, token, item.usuario_id, msg)
+        const r = await lerFaturaDoEmail(
+          db,
+          token,
+          item.usuario_id,
+          msg,
+          (item.links ?? {}) as Record<string, string>,
+        )
         res.lidas++
         res.marcadas += r.marcadas
         if (r.achadas === 0) res.sem_apolice++
@@ -411,14 +429,24 @@ export async function processarFilaFaturas(prazo = Date.now() + 50_000): Promise
     }
   }
 
-  // 2) Varredura diária no tempo que sobrar, continuando de onde parou.
+  // 2) Varredura diária no tempo que sobrar, continuando de onde parou. Varredura pedida à mão
+  // (desde uma data): marca todas as caixas para recomeçar dessa data.
+  if (desde) {
+    await db
+      .from('integracoes_outlook')
+      .update({ faturas_varredura_cursor: `desde:${desde}` })
+      .eq('ativo', true)
+      .eq('emails_ativo', true)
+  }
   const hoje = `${dataSP(new Date().toISOString())}T03:00:00Z`
   const { data: caixas } = await db
     .from('integracoes_outlook')
     .select('usuario_id, faturas_varredura_cursor')
     .eq('ativo', true)
     .eq('emails_ativo', true)
-    .or(`faturas_varredura_em.is.null,faturas_varredura_em.lt.${hoje}`)
+    .or(
+      `faturas_varredura_em.is.null,faturas_varredura_em.lt.${hoje},faturas_varredura_cursor.not.is.null`,
+    )
   const prazoVarredura = prazo - 3_000
   for (const c of caixas ?? []) {
     if (Date.now() >= prazoVarredura) break

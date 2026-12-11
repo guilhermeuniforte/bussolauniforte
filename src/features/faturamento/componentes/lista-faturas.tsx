@@ -42,6 +42,7 @@ export type LinhaFatura = {
   origem: string | null
   email_assunto: string | null
   email_link: string | null
+  email_caixas: string | null
   valor: number | null
   vencimento_boleto: string | null
   versao_id: string | null
@@ -227,19 +228,25 @@ export function ListaFaturas({
                       </div>
                       <div className="flex flex-col items-start gap-1">
                         <Situacao l={l} />
-                        {(l.email_link || l.versao_id) && (
-                          <div className="flex flex-wrap gap-1">
-                            {l.email_link && (
+                        {(l.email_link || l.email_caixas || l.versao_id) && (
+                          <div className="flex flex-wrap items-center gap-1">
+                            {l.email_link ? (
                               <Button asChild size="sm" variant="contorno">
                                 <a
                                   href={l.email_link}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  title="Abre no Outlook (na caixa de quem recebeu ou enviou)"
+                                  title="Abre o e-mail no seu Outlook"
                                 >
                                   <ExternalLink aria-hidden /> Abrir e-mail
                                 </a>
                               </Button>
+                            ) : (
+                              l.email_caixas && (
+                                <span className="text-muted-foreground text-xs">
+                                  E-mail na caixa de {l.email_caixas}
+                                </span>
+                              )
                             )}
                             {l.versao_id && <VerBoleto versaoId={l.versao_id} />}
                           </div>
