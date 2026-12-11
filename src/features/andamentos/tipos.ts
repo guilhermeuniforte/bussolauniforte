@@ -93,3 +93,33 @@ export function tituloBloco(c: CasoResumo): { titulo: string; cliente: string } 
   const ref = c.tipo === 'sinistro' && c.numero_sinistro ? c.numero_sinistro : apolice || c.titulo
   return { titulo: `${tipo} ${ref}`.trim(), cliente: c.cliente_nome ?? 'Cliente não vinculado' }
 }
+
+// ---------------------------------------------------------------- Lista (Módulo 29C)
+
+export type StatusCaso = { rotulo: string; tom: 'neutro' | 'atencao' | 'ok' | 'destaque' }
+
+/**
+ * Status pelo último movimento: e-mail nosso por último → aguardando o cliente ou a seguradora;
+ * resposta deles (ou anotação) por último → a bola está com a equipe.
+ */
+export function statusDoCaso(situacao: string, ultimoTipo: string | null | undefined): StatusCaso {
+  if (situacao === 'encerrado') return { rotulo: 'Encerrado', tom: 'ok' }
+  if (ultimoTipo === 'enviado') return { rotulo: 'Aguard. retorno', tom: 'atencao' }
+  if (!ultimoTipo) return { rotulo: 'Novo', tom: 'neutro' }
+  return { rotulo: 'Em andamento', tom: 'destaque' }
+}
+
+/**
+ * Quem pediu/cuida: quem enviou o primeiro e-mail; se o caso começou por um e-mail recebido, a
+ * caixa que recebeu; senão, quem anotou primeiro.
+ */
+export function solicitanteDoCaso(
+  movimentosDoMaisNovo: { tipo: string; usuario_id: string | null }[],
+  nomes: Record<string, string>,
+): string | null {
+  const doMaisVelho = [...movimentosDoMaisNovo].reverse()
+  const quem =
+    doMaisVelho.find((m) => m.tipo === 'enviado' && m.usuario_id) ??
+    doMaisVelho.find((m) => m.usuario_id)
+  return quem?.usuario_id ? (primeiroNome(nomes[quem.usuario_id]) ?? null) : null
+}

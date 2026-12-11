@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { novoAndamentoSchema, notaAndamentoSchema, vincularAndamentoSchema } from './esquemas'
 import {
+  solicitanteDoCaso,
+  statusDoCaso,
   autorDoMovimento,
   haQuanto,
   lerAbaAndamento,
@@ -100,5 +102,30 @@ describe('bloco de cada caso', () => {
       titulo: 'Cotação RE: Documentos',
       cliente: 'Cliente não vinculado',
     })
+  })
+})
+
+describe('lista do Em andamento (Módulo 29C)', () => {
+  it('status pelo último movimento', () => {
+    expect(statusDoCaso('aberto', 'enviado')).toEqual({ rotulo: 'Aguard. retorno', tom: 'atencao' })
+    expect(statusDoCaso('aberto', 'recebido').rotulo).toBe('Em andamento')
+    expect(statusDoCaso('aberto', 'nota').rotulo).toBe('Em andamento')
+    expect(statusDoCaso('aberto', null).rotulo).toBe('Novo')
+    expect(statusDoCaso('encerrado', 'enviado').rotulo).toBe('Encerrado')
+  })
+  it('solicitante: quem enviou primeiro; senão, a caixa que recebeu', () => {
+    const nomes = { u1: 'Marco Túlio', u2: 'Francisco Gomes' }
+    expect(
+      solicitanteDoCaso(
+        [
+          { tipo: 'recebido', usuario_id: 'u2' },
+          { tipo: 'enviado', usuario_id: 'u1' },
+          { tipo: 'recebido', usuario_id: 'u2' },
+        ],
+        nomes,
+      ),
+    ).toBe('Marco')
+    expect(solicitanteDoCaso([{ tipo: 'recebido', usuario_id: 'u2' }], nomes)).toBe('Francisco')
+    expect(solicitanteDoCaso([], nomes)).toBeNull()
   })
 })
