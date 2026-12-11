@@ -288,3 +288,7 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
   varredura pedida à mão desde uma data (`/api/rotinas/faturas?desde=`); link do e-mail guardado por
   caixa (`faturas.email_links`, `faturas_fila.links`): "Abrir e-mail" abre a cópia de quem está olhando
   e, se não estiver na caixa dele, a tela diz em que caixa está. Migration `faturas_links_por_caixa`.
+- **11/12/2026 — Módulo 15.1 (Jarvis com IA):** IA da Anthropic depois dos comandos por regras,
+  com ferramentas de consulta (clientes, apólices, renovações, faturas, em andamento e os comandos
+  prontos) e propostas de tarefa/compromisso para confirmar; conversa com contexto; teto mensal e
+  registro de custo; Configurações → Jarvis. Migration `jarvis_ia` só na homologação; pgTAP 6/6.

@@ -11,6 +11,7 @@ import { infoIndicador, formatarValorMeta } from '@/features/metas/componentes/f
 import { sincronizarSeConectado } from '@/integrations/email/outlook/sincronizar'
 import { formatarData, formatarMoeda } from '@/lib/formatadores'
 import { criarClienteServidor } from '@/lib/supabase/cliente-servidor'
+import { historicoSchema, perguntarIA, type HistoricoJarvis } from './ia'
 import {
   EXEMPLOS,
   aplicarAtalho,
@@ -37,7 +38,15 @@ export type Resposta =
       vazio: string
       verTudo?: string
     }
-  | { tipo: 'texto'; entendi: string; texto: string; itens?: ItemResposta[]; verTudo?: string }
+  | {
+      tipo: 'texto'
+      entendi: string
+      texto: string
+      itens?: ItemResposta[]
+      verTudo?: string
+      /** Resposta escrita pela IA (Módulo 15.1). */
+      ia?: boolean
+    }
   | { tipo: 'navegar'; entendi: string; href: string }
   | {
       tipo: 'confirmar_tarefa'
@@ -50,7 +59,7 @@ export type Resposta =
       dados: { titulo: string; tipo: string; data: string | null; hora: string | null }
     }
   | { tipo: 'ajuda'; entendi: string; exemplos: string[] }
-  | { tipo: 'nao_entendi'; entendi: string; sugestoes: string[] }
+  | { tipo: 'nao_entendi'; entendi: string; sugestoes: string[]; aviso?: string }
 
 const ETAPAS_ABERTAS_RENOVACAO = ['a_iniciar', 'em_cotacao', 'proposta_enviada']
 const ETAPAS_FINAIS_SINISTRO = ['indenizado', 'negado', 'encerrado']
@@ -76,7 +85,10 @@ function meses(de: string, ate: string) {
 }
 
 /** Interpreta e executa um comando do Jarvis com a sessão de quem pediu (o RLS vale). */
-export async function executarComando(frase: string): Promise<Resposta> {
+export async function executarComando(
+  frase: string,
+  opcoes: { semRegistro?: boolean } = {},
+): Promise<Resposta> {
   const perfil = await obterUsuarioAtual()
   const texto = frase.slice(0, 300)
   const supabase = await criarClienteServidor()
@@ -431,10 +443,8 @@ export async function executarComando(frase: string): Promise<Resposta> {
             entendi: `Não reconheci um comando, mas encontrei isto para “${texto.trim()}”`,
           }
       }
-      await supabase.rpc('jarvis_registrar_nao_entendida', {
-        p_frase: texto.trim(),
-        p_normalizada: normalizar(texto),
-      })
+      // Com a IA ligada, quem decide se registra é perguntarJarvis (só se a IA também falhar).
+      if (!opcoes.semRegistro) await registrarNaoEntendida(texto)
       return {
         tipo: 'nao_entendi',
         entendi: 'Não entendi',
@@ -442,6 +452,14 @@ export async function executarComando(frase: string): Promise<Resposta> {
       }
     }
   }
+}
+
+async function registrarNaoEntendida(texto: string) {
+  const supabase = await criarClienteServidor()
+  await supabase.rpc('jarvis_registrar_nao_entendida', {
+    p_frase: texto.trim(),
+    p_normalizada: normalizar(texto),
+  })
 }
 
 async function buscar(
@@ -631,4 +649,42 @@ export async function descartarNaoEntendida(id: string): Promise<EstadoAtalho> {
   await supabase.from('jarvis_nao_entendidas').delete().eq('id', id)
   revalidatePath('/jarvis/treinar')
   return { ok: true }
+}
+
+/**
+ * Pergunta ao Jarvis (Módulo 15.1): primeiro os comandos por regras (sem custo); se não entender,
+ * e a IA estiver ligada e abaixo do teto, a IA responde consultando o sistema com a sessão de
+ * quem perguntou. Criar tarefa/compromisso volta como confirmação, nunca grava sozinho.
+ */
+export async function perguntarJarvis(
+  frase: string,
+  historico: HistoricoJarvis = [],
+): Promise<Resposta> {
+  const texto = String(frase ?? '').slice(0, 2000)
+  const h = historicoSchema.safeParse(historico)
+  const regras = await executarComando(texto, { semRegistro: true })
+  if (regras.tipo !== 'nao_entendi') return regras
+
+  const r = await perguntarIA(texto, h.success ? h.data : [], (f) =>
+    executarComando(f, { semRegistro: true }),
+  )
+  if (!r.ok) {
+    if (texto.trim()) await registrarNaoEntendida(texto)
+    return r.motivo === 'desligada' ? regras : { ...regras, aviso: r.mensagem }
+  }
+  const p = r.proposta
+  if (p?.tipo === 'tarefa')
+    return {
+      tipo: 'confirmar_tarefa',
+      entendi: r.texto,
+      dados: { titulo: p.titulo, prazo: p.prazo, hora: p.hora },
+    }
+  if (p?.tipo === 'compromisso')
+    return {
+      tipo: 'confirmar_compromisso',
+      entendi: r.texto,
+      dados: { titulo: p.titulo, tipo: p.tipoCompromisso, data: p.data, hora: p.hora },
+    }
+  if (p?.tipo === 'abrir') return { tipo: 'navegar', entendi: r.texto, href: p.href }
+  return { tipo: 'texto', entendi: 'Resposta do Jarvis', texto: r.texto, ia: true }
 }

@@ -8,6 +8,7 @@ import {
   FileSpreadsheet,
   Palette,
   ShieldAlert,
+  Sparkles,
   UserRound,
   Users,
 } from 'lucide-react'
@@ -83,6 +84,12 @@ async function Conteudo() {
         />
         {admin && (
           <>
+            <Atalho
+              href="/configuracoes/jarvis"
+              titulo="Jarvis: inteligência artificial"
+              texto="Ligar a IA, modelo e gasto do mês"
+              icone={Sparkles}
+            />
             <Atalho
               href="/admin/usuarios"
               titulo="Usuários"

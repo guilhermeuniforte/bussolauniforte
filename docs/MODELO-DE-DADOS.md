@@ -239,3 +239,12 @@ secreta); `rotina_lembretes_agenda()` passou a pôr o lembrete na fila de e-mail
 Funções: `fatura_fila_enfileirar()`, `fatura_fila_proximos()`, `fatura_fila_concluir()` (só a rotina),
 `faturas_nao_identificadas(p_mes)`, `faturas_fila_aguardando()`, `fatura_fila_dispensar()`,
 `rotina_faturas_fila()` (pg_cron `bussola-faturas-fila`, a cada 5 min).
+
+### Módulo 15.1 — Jarvis com IA
+
+| Tabela      | Campos principais                                                                 | Observações                                                              |
+| ----------- | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| `ia_config` | ligada, modelo (claude-sonnet-5-5 / claude-haiku-5-5), cotacao_dolar              | uma linha; usuários leem; admin altera por `ia_salvar_config()`          |
+| `ia_uso`    | usuario_id, criado_em, modelo, tokens_entrada, tokens_saida, custo_usd, custo_brl | sem texto de perguntas/respostas; admin lê tudo, cada um o seu; 13 meses |
+
+Funções: `ia_registrar_uso()`, `ia_gasto_mes()`, `ia_resumo_mes()` (admin), `ia_salvar_config()` (admin).

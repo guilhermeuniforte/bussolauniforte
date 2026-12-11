@@ -3,7 +3,17 @@
 import { useEffect, useRef, useState, useTransition } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { ArrowRight, Bot, Check, GraduationCap, Loader2, Mic, MicOff, Send } from 'lucide-react'
+import {
+  ArrowRight,
+  Bot,
+  Check,
+  GraduationCap,
+  Loader2,
+  Mic,
+  MicOff,
+  Send,
+  Sparkles,
+} from 'lucide-react'
 import { toast } from 'sonner'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -12,7 +22,8 @@ import { Label } from '@/components/ui/label'
 import { CampoMascara } from '@/components/padroes/campo-mascara'
 import { formatarData } from '@/lib/formatadores'
 import { cn } from '@/lib/utils'
-import { confirmarCompromisso, confirmarTarefa, executarComando, type Resposta } from '../acoes'
+import { confirmarCompromisso, confirmarTarefa, perguntarJarvis, type Resposta } from '../acoes'
+import { historicoDasTrocas } from '../historico'
 
 type Troca = { id: number; frase: string; resposta: Resposta | null }
 
@@ -43,7 +54,12 @@ function Lista({
   const itens = r.itens ?? []
   return (
     <div className="space-y-2">
-      {r.texto && <p className="text-sm">{r.texto}</p>}
+      {r.texto && <p className="text-sm whitespace-pre-line">{r.texto}</p>}
+      {r.tipo === 'texto' && r.ia && (
+        <p className="text-muted-foreground flex items-center gap-1 text-xs">
+          <Sparkles className="size-3" aria-hidden /> Respondido com IA, consultando o sistema
+        </p>
+      )}
       {r.tipo === 'lista' && itens.length === 0 && (
         <p className="text-muted-foreground text-sm">{r.vazio}</p>
       )}
@@ -245,6 +261,10 @@ export function PainelJarvis({
   const reconhecimento = useRef<Reconhecimento | null>(null)
   const contador = useRef(0)
   const inicial = useRef(fraseInicial)
+  const trocasRef = useRef<Troca[]>([])
+  useEffect(() => {
+    trocasRef.current = trocas
+  }, [trocas])
 
   function enviar(frase: string) {
     const f = frase.trim()
@@ -254,7 +274,8 @@ export function PainelJarvis({
     setTexto('')
     iniciar(async () => {
       try {
-        const r = await executarComando(f)
+        // Conversa com contexto: as últimas trocas vão junto (só ficam nesta tela).
+        const r = await perguntarJarvis(f, historicoDasTrocas(trocasRef.current))
         setTrocas((t) => t.map((x) => (x.id === id ? { ...x, resposta: r } : x)))
         if (r.tipo === 'navegar') {
           aoNavegar?.()
@@ -363,7 +384,9 @@ export function PainelJarvis({
                   />
                 ) : (
                   <>
-                    <p className="text-estrutura text-sm font-semibold">{t.resposta.entendi}</p>
+                    <p className="text-estrutura text-sm font-semibold whitespace-pre-line">
+                      {t.resposta.entendi}
+                    </p>
                     {(t.resposta.tipo === 'lista' || t.resposta.tipo === 'texto') && (
                       <Lista r={t.resposta} aoIr={() => aoNavegar?.()} />
                     )}
@@ -384,6 +407,9 @@ export function PainelJarvis({
                     )}
                     {(t.resposta.tipo === 'ajuda' || t.resposta.tipo === 'nao_entendi') && (
                       <div className="space-y-2">
+                        {t.resposta.tipo === 'nao_entendi' && t.resposta.aviso && (
+                          <p className="text-status-atencao text-sm">{t.resposta.aviso}</p>
+                        )}
                         {t.resposta.tipo === 'nao_entendi' && (
                           <p className="text-sm">
                             Ainda não sei fazer isso. Tente um destes, ou{' '}
