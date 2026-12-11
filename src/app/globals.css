@@ -107,16 +107,6 @@ body {
   font-size: 0.7em;
 }
 
-/* Espaço da barra inferior do celular + área segura do iPhone. */
-.pb-barra-celular {
-  padding-bottom: calc(5rem + env(safe-area-inset-bottom));
-}
-@media (min-width: 768px) {
-  .pb-barra-celular {
-    padding-bottom: 2rem;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

@@ -1,7 +1,7 @@
 import 'server-only'
 import { criarClienteServidor } from '@/lib/supabase/cliente-servidor'
 import { criarClienteServico } from '@/lib/supabase/cliente-servico'
-import { BUCKET_DOCUMENTOS, type UrlAssinada } from './index'
+import { BUCKET_AVATARES, BUCKET_DOCUMENTOS, VALIDADE_AVATAR, type UrlAssinada } from './index'
 
 /**
  * URL temporária de um arquivo. Usa a sessão do usuário: se ele não puder ver o cliente do
@@ -24,4 +24,14 @@ export async function urlAssinada(
 export async function removerArquivos(caminhos: string[]) {
   if (!caminhos.length) return
   await criarClienteServico().storage.from(BUCKET_DOCUMENTOS).remove(caminhos)
+}
+
+/** URL temporária (1 dia) da foto do perfil; sem foto ou sem acesso → null. */
+export async function urlAvatar(caminho: string | null | undefined): Promise<string | null> {
+  if (!caminho) return null
+  const supabase = await criarClienteServidor()
+  const { data } = await supabase.storage
+    .from(BUCKET_AVATARES)
+    .createSignedUrl(caminho, VALIDADE_AVATAR)
+  return data?.signedUrl ?? null
 }

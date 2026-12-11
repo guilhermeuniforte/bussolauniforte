@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ATALHOS_CELULAR, itemAtivo, SECOES_MENU, TODOS_ITENS } from './itens'
+import { itemAtivo, SECOES_MENU, TODOS_ITENS } from './itens'
 
 describe('menu', () => {
   it('tem todos os itens, agrupados por área (D138)', () => {
@@ -58,11 +58,6 @@ describe('menu', () => {
       'Crédito e Consórcio',
       'Gestão',
     ])
-  })
-
-  it('os atalhos do celular existem no menu', () => {
-    const hrefs = SECOES_MENU.flatMap((s) => s.itens).map((i) => i.href)
-    ATALHOS_CELULAR.forEach((h) => expect(hrefs).toContain(h))
   })
 
   it('marca o item ativo pelo caminho', () => {

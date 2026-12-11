@@ -51,15 +51,25 @@ export function LinhasApolices({
               <FileText className="size-5" aria-hidden />
             </span>
             <div className="min-w-0 flex-1">
-              <p className="truncate font-medium">
-                {a.ramo} · {a.seguradora}
+              {/* Hierarquia: cliente (destaque) → ramo → seguradora (menor). */}
+              {mostrarCliente && (
+                <p className="text-foreground truncate text-base font-semibold">{a.cliente_nome}</p>
+              )}
+              <p
+                className={
+                  mostrarCliente
+                    ? 'text-estrutura truncate text-sm font-medium'
+                    : 'text-foreground truncate font-semibold'
+                }
+              >
+                {a.ramo}
                 {a.produto ? (
                   <span className="text-muted-foreground font-normal"> · {a.produto}</span>
                 ) : null}
               </p>
               <p className="text-muted-foreground truncate text-xs">
                 {[
-                  mostrarCliente ? a.cliente_nome : null,
+                  a.seguradora,
                   a.numero_apolice
                     ? `Apólice ${a.numero_apolice}`
                     : a.numero_proposta

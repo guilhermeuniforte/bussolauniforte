@@ -14,6 +14,7 @@ import {
   navegarMes,
   periodoAniversarios,
   rotuloAnos,
+  tipoComemoracao,
   rotuloDia,
   rotuloOrigem,
   tituloMes,
@@ -128,13 +129,21 @@ async function Conteudo({ searchParams }: { searchParams: Params }) {
                       key={`${c.origem}-${c.id}`}
                       className="flex flex-wrap items-center gap-3 p-3"
                     >
-                      {c.tipo === 'pj' ? (
-                        <Building2 aria-hidden className="text-muted-foreground size-5" />
-                      ) : c.origem === 'cliente' ? (
-                        <Cake aria-hidden className="text-muted-foreground size-5" />
-                      ) : (
-                        <UserRound aria-hidden className="text-muted-foreground size-5" />
-                      )}
+                      <span
+                        className={
+                          c.tipo === 'pj'
+                            ? 'bg-laranja/12 text-laranja flex size-10 shrink-0 items-center justify-center rounded-full'
+                            : 'bg-status-ok/12 text-status-ok flex size-10 shrink-0 items-center justify-center rounded-full'
+                        }
+                      >
+                        {c.tipo === 'pj' ? (
+                          <Building2 aria-hidden className="size-5" />
+                        ) : c.origem === 'cliente' ? (
+                          <Cake aria-hidden className="size-5" />
+                        ) : (
+                          <UserRound aria-hidden className="size-5" />
+                        )}
+                      </span>
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
                           {link ? (
@@ -144,10 +153,15 @@ async function Conteudo({ searchParams }: { searchParams: Params }) {
                           ) : (
                             <span className="font-medium">{c.nome}</span>
                           )}
+                          <Badge tom={tipoComemoracao(c.tipo).tom}>
+                            {tipoComemoracao(c.tipo).rotulo}
+                          </Badge>
                           {origem && <Badge tom="neutro">{origem}</Badge>}
                         </div>
                         <p className="text-muted-foreground text-sm">
-                          {rotuloAnos(c.tipo, c.anos)}
+                          <span className="text-foreground font-medium">
+                            {rotuloAnos(c.tipo, c.anos)}
+                          </span>
                           {c.vinculo ? ` · ${c.vinculo}` : ''}
                           {c.corretores ? ` · ${c.corretores}` : ''}
                           {c.telefone ? ` · ${c.telefone}` : ''}

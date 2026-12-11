@@ -7,6 +7,7 @@ import {
   navegarMes,
   periodoAniversarios,
   rotuloAnos,
+  tipoComemoracao,
   rotuloDia,
   tituloMes,
 } from './aniversarios'
@@ -41,9 +42,11 @@ describe('aniversariantes', () => {
   })
 
   it('textos de idade e fundação', () => {
-    expect(rotuloAnos('pf', 45)).toBe('45 anos')
-    expect(rotuloAnos('pf', 1)).toBe('1 ano')
-    expect(rotuloAnos('pj', 12)).toBe('12 anos de fundação')
+    expect(rotuloAnos('pf', 45)).toBe('Faz 45 anos de idade')
+    expect(rotuloAnos('pf', 1)).toBe('Faz 1 ano de idade')
+    expect(rotuloAnos('pj', 12)).toBe('Faz 12 anos de fundação')
+    expect(tipoComemoracao('pj')).toEqual({ rotulo: 'Fundação', tom: 'destaque' })
+    expect(tipoComemoracao('pf')).toEqual({ rotulo: 'Aniversário', tom: 'ok' })
     expect(rotuloAnos('pj', 0)).toBe('Fundada este ano')
     expect(rotuloDia('2026-12-14')).toBe('segunda-feira, 14/12')
   })

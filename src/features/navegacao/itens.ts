@@ -165,9 +165,6 @@ export const ITEM_CONFIGURACOES: ItemMenu = {
   palavras: ['usuários', 'perfil', 'tema'],
 }
 
-/** Atalhos da barra inferior do celular (o resto fica em "Mais"). */
-export const ATALHOS_CELULAR = ['/', '/clientes', '/apolices', '/renovacoes']
-
 export const TODOS_ITENS: ItemMenu[] = [...SECOES_MENU.flatMap((s) => s.itens), ITEM_CONFIGURACOES]
 
 /** Item ativo: "/" só na raiz; os demais pelo começo do caminho. */

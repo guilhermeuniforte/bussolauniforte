@@ -37,3 +37,17 @@ export async function salvarTema(tema: Tema): Promise<{ erro?: string }> {
   const { error } = await supabase.from('perfis').update({ tema }).eq('id', perfil.id)
   return error ? { erro: 'Não foi possível salvar o tema.' } : {}
 }
+
+/** Grava (ou tira, com null) a foto do perfil. O arquivo já foi enviado pelo navegador. */
+export async function definirFoto(caminho: string | null): Promise<{ erro?: string }> {
+  const perfil = await obterUsuarioAtual()
+  if (caminho !== null && !new RegExp(`^${perfil.id}/foto-\\d+\\.jpg$`).test(caminho))
+    return { erro: 'Foto inválida.' }
+  const supabase = await criarClienteServidor()
+  const { error } = await supabase.rpc('perfil_definir_foto', {
+    p_caminho: caminho as unknown as string,
+  })
+  if (error) return { erro: 'Não foi possível salvar a foto.' }
+  revalidatePath('/', 'layout')
+  return {}
+}

@@ -1,13 +1,12 @@
 import { Toaster } from '@/components/ui/toaster'
 import { SincronizarTema } from '@/features/tema/sincronizar-tema'
 import { ehTema } from '@/features/tema/tema'
-import { BarraCelular } from './barra-celular'
 import { Cabecalho, type UsuarioCabecalho } from './cabecalho'
 import { MenuLateral } from './menu-lateral'
 
 /**
  * Casca das telas logadas:
- * - celular (até 767 px): cabeçalho + barra inferior com "Mais";
+ * - celular (até 767 px): cabeçalho com o botão ☰, que abre o menu na lateral;
  * - tablet (768–1279 px): menu lateral só com ícones;
  * - notebook (≥ 1280 px): menu lateral com nomes, que pode ser recolhido.
  */
@@ -32,11 +31,13 @@ export function CascaApp({
       <MenuLateral recolhidoInicial={menuRecolhido} />
       <div className="flex min-w-0 flex-1 flex-col">
         <Cabecalho usuario={{ ...usuario, tema }} />
-        <main id="conteudo" className="pb-barra-celular flex-1 px-4 py-6 md:px-6 lg:px-8">
+        <main
+          id="conteudo"
+          className="flex-1 px-4 pt-6 pb-[calc(2rem+env(safe-area-inset-bottom))] md:px-6 lg:px-8"
+        >
           <div className="mx-auto w-full max-w-7xl">{children}</div>
         </main>
       </div>
-      <BarraCelular />
       <Toaster />
       <SincronizarTema tema={tema} />
     </div>

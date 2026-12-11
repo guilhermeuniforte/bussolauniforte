@@ -69,14 +69,21 @@ export function periodoAniversarios(aba: AbaAniversario, hoje: string, mes: stri
   return { inicio: `${mes}-01`, fim: `${mes}-${doisDigitos(ultimo)}` }
 }
 
-/** "45 anos" para pessoa; "12 anos de fundação" para empresa; "Fundada este ano" / "Nasceu este ano". */
+/** Pessoa: "Faz 45 anos de idade"; empresa: "Faz 12 anos de fundação" (e os casos de este ano). */
 export function rotuloAnos(tipo: string, anos: number) {
   if (tipo === 'pj') {
     if (anos <= 0) return 'Fundada este ano'
-    return `${anos} ${anos === 1 ? 'ano' : 'anos'} de fundação`
+    return `Faz ${anos} ${anos === 1 ? 'ano' : 'anos'} de fundação`
   }
   if (anos <= 0) return 'Nasceu este ano'
-  return `${anos} ${anos === 1 ? 'ano' : 'anos'}`
+  return `Faz ${anos} ${anos === 1 ? 'ano' : 'anos'} de idade`
+}
+
+/** Selo que separa os dois casos na lista (Módulo 29A). */
+export function tipoComemoracao(tipo: string): { rotulo: string; tom: 'destaque' | 'ok' } {
+  return tipo === 'pj'
+    ? { rotulo: 'Fundação', tom: 'destaque' }
+    : { rotulo: 'Aniversário', tom: 'ok' }
 }
 
 /** Link do WhatsApp (Brasil) a partir do telefone; null se não parecer celular válido. */
