@@ -72,7 +72,7 @@ export default function PaginaTarefas({ searchParams }: { searchParams: Params }
   return (
     <div className="space-y-6">
       <CabecalhoPagina
-        titulo="Agenda e tarefas"
+        titulo="Agenda"
         descricao="Tarefas de todos: crie para você ou para um colega."
       />
       <NavegacaoAgenda />

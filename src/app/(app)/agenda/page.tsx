@@ -6,7 +6,13 @@ import { contextoClientes, listarCorretores } from '@/features/clientes/dados'
 import { NavegacaoAgenda } from '@/features/agenda/componentes/navegacao-agenda'
 import { AgendaPeriodo } from '@/features/agenda/componentes/agenda-periodo'
 import { compromissosDoPeriodo } from '@/features/agenda/dados'
-import { diasDaVisao, hojeIso, lerVisao, somarDias } from '@/features/agenda/esquemas'
+import {
+  diasDaVisao,
+  hojeIso,
+  lerVisao,
+  somarDias,
+  unificarCompromissos,
+} from '@/features/agenda/esquemas'
 
 export const metadata: Metadata = { title: 'Agenda' }
 
@@ -26,7 +32,7 @@ async function Conteudo({ searchParams }: { searchParams: Params }) {
     listarCorretores(supabase),
     supabase
       .from('tarefas')
-      .select('id, titulo, prazo, hora, responsavel_id, status')
+      .select('id, titulo, prazo, hora, responsavel_id, status, tarefa_participantes(usuario_id)')
       .in('status', ['aberta', 'em_andamento'])
       .gte('prazo', dias[0])
       .lte('prazo', ultimo),
@@ -37,9 +43,15 @@ async function Conteudo({ searchParams }: { searchParams: Params }) {
       data={data}
       dias={dias}
       hoje={hoje}
-      compromissos={compromissos}
+      compromissos={unificarCompromissos(compromissos, perfil.id)}
       ocupado={ocupado}
-      tarefas={tarefas.data ?? []}
+      tarefas={(tarefas.data ?? []).map((t) => ({
+        ...t,
+        pessoas: [
+          t.responsavel_id,
+          ...(t.tarefa_participantes ?? []).map((x: { usuario_id: string }) => x.usuario_id),
+        ],
+      }))}
       pessoas={pessoas}
       usuarioId={perfil.id}
     />
@@ -50,8 +62,8 @@ export default function PaginaAgenda({ searchParams }: { searchParams: Params })
   return (
     <div className="space-y-6">
       <CabecalhoPagina
-        titulo="Agenda e tarefas"
-        descricao="Compromissos de todos. Os particulares aparecem só para o dono; os outros veem “Ocupado”."
+        titulo="Agenda"
+        descricao="Compromissos e tarefas de todos. O mesmo compromisso em várias agendas aparece uma vez, com todas as pessoas. Os particulares aparecem só para o dono."
       />
       <NavegacaoAgenda />
       <Suspense fallback={<CarregandoLista />}>

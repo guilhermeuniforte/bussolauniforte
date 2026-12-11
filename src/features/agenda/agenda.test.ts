@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  unificarCompromissos,
   diasDaVisao,
   lerVisao,
   navegarVisao,
@@ -155,5 +156,48 @@ describe('visões da agenda', () => {
     expect(tituloVisao('dia', '2026-12-09')).toBe('09/12/2026')
     expect(tituloVisao('semana', '2026-12-09')).toBe('07/12 a 13/12/2026')
     expect(tituloVisao('mes', '2026-12-09')).toBe('Dezembro de 2026')
+  })
+})
+
+describe('compromissos iguais (Módulo 29B)', () => {
+  const base = {
+    titulo: 'DNAz – Programa de Sucessão Allianz',
+    inicio: '2026-12-10T12:00:00+00:00',
+    fim: '2026-12-10T14:00:00+00:00',
+    dia_inteiro: false,
+    privado: false,
+    cancelado: false,
+    compromisso_participantes: [] as { usuario_id: string }[],
+  }
+  it('o mesmo evento de duas agendas aparece uma vez, com as duas pessoas', () => {
+    const r = unificarCompromissos(
+      [
+        { ...base, id: 'a', dono_id: 'guilherme' },
+        { ...base, id: 'b', dono_id: 'marco', titulo: 'DNAZ - Programa de Sucessão  Allianz' },
+      ],
+      'marco',
+    )
+    expect(r).toHaveLength(1)
+    expect(r[0]).toMatchObject({ id: 'b', pessoas: ['guilherme', 'marco'] })
+  })
+  it('horário diferente, particular ou só um cancelado: não junta errado', () => {
+    const r = unificarCompromissos(
+      [
+        { ...base, id: 'a', dono_id: 'g' },
+        { ...base, id: 'b', dono_id: 'm', fim: '2026-12-10T15:00:00+00:00' },
+        { ...base, id: 'c', dono_id: 'f', privado: true },
+      ],
+      'g',
+    )
+    expect(r.map((x) => x.id).sort()).toEqual(['a', 'b', 'c'])
+    const c = unificarCompromissos(
+      [
+        { ...base, id: 'a', dono_id: 'g', cancelado: true },
+        { ...base, id: 'b', dono_id: 'm' },
+      ],
+      'g',
+    )
+    expect(c).toHaveLength(1)
+    expect(c[0]).toMatchObject({ id: 'b', cancelado: false, pessoas: ['g', 'm'] })
   })
 })

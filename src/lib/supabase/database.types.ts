@@ -2408,6 +2408,39 @@ export type Database = {
             referencedColumns: ['id']
           },]
       }
+      tarefa_participantes: {
+        Row: {
+          criado_em: string
+          tarefa_id: string
+          usuario_id: string
+        }
+        Insert: {
+          criado_em?: string
+          tarefa_id: string
+          usuario_id: string
+        }
+        Update: {
+          criado_em?: string
+          tarefa_id?: string
+          usuario_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'tarefa_participantes_tarefa_id_fkey'
+            columns: ['tarefa_id']
+            isOneToOne: false
+            referencedRelation: 'tarefas'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'tarefa_participantes_usuario_id_fkey'
+            columns: ['usuario_id']
+            isOneToOne: false
+            referencedRelation: 'perfis'
+            referencedColumns: ['id']
+          },
+        ]
+      }
       tarefas: {
         Row: {
           id: string

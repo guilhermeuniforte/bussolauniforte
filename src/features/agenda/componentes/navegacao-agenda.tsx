@@ -12,7 +12,7 @@ const ABAS = [
 export function NavegacaoAgenda() {
   const caminho = usePathname()
   return (
-    <nav aria-label="Agenda e tarefas" className="-mx-1 overflow-x-auto pb-1">
+    <nav aria-label="Agenda" className="-mx-1 overflow-x-auto pb-1">
       <ul className="flex w-max gap-2 px-1">
         {ABAS.map((a) => {
           const ativa = a.exata

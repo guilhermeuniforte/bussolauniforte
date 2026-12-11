@@ -51,12 +51,32 @@ export async function salvarTarefa(
   const d = tarefaSchema.safeParse(Object.fromEntries(formData))
   if (!d.success) return { erro: 'Confira os campos destacados.', campos: errosPorCampo(d.error) }
   const supabase = await criarClienteServidor()
-  const { error } = id
-    ? await supabase.from('tarefas').update(d.data).eq('id', id)
-    : await supabase.from('tarefas').insert(d.data)
-  if (error) return { erro: mensagem(error.code) }
-  atualizar(d.data.cliente_id)
-  if (d.data.compromisso_id) revalidatePath(`/agenda/${d.data.compromisso_id}`)
+  const { participantes: outras, ...dados } = d.data
+  const { data: salva, error } = id
+    ? await supabase.from('tarefas').update(dados).eq('id', id).select('id').maybeSingle()
+    : await supabase.from('tarefas').insert(dados).select('id').single()
+  if (error || !salva) return { erro: mensagem(error?.code ?? '42501') }
+  // Outras pessoas (Módulo 29B): o responsável não entra na lista.
+  const participantes = [...new Set(outras)].filter((u) => u !== dados.responsavel_id)
+  const { data: atuais } = await supabase
+    .from('tarefa_participantes')
+    .select('usuario_id')
+    .eq('tarefa_id', salva.id)
+  const atuaisIds = (atuais ?? []).map((a) => a.usuario_id)
+  const sair = atuaisIds.filter((u) => !participantes.includes(u))
+  const entrar = participantes.filter((u) => !atuaisIds.includes(u))
+  if (sair.length)
+    await supabase
+      .from('tarefa_participantes')
+      .delete()
+      .eq('tarefa_id', salva.id)
+      .in('usuario_id', sair)
+  if (entrar.length)
+    await supabase
+      .from('tarefa_participantes')
+      .insert(entrar.map((usuario_id) => ({ tarefa_id: salva.id, usuario_id })))
+  atualizar(dados.cliente_id)
+  if (dados.compromisso_id) revalidatePath(`/agenda/${dados.compromisso_id}`)
   return { ok: true }
 }
 
