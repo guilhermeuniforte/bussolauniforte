@@ -294,3 +294,4 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
   registro de custo; Configurações → Jarvis. Migration `jarvis_ia` só na homologação; pgTAP 6/6.
 - **11/12/2026 — Módulo 15.1 publicado; 15.2:** pergunta específica vai direto para a IA (D161);
   teto com vírgula aceito e diagnóstico das variáveis em Configurações → Jarvis. Sem migration.
+- **11/12/2026 — Faturamento a partir de junho/26** (D157 ajustada). Sem migration.
