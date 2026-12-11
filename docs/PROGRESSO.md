@@ -285,4 +285,6 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
   uma rodada e recomeçava sempre, tomando o tempo da fila. Agora a fila é lida primeiro e a
   varredura continua de onde parou (`integracoes_outlook.faturas_varredura_cursor`).
 - **11/12/2026 — Módulo 25.3.2:** faturas só da Central de Relacionamento e do Faturamento (D159);
-  varredura pedida à mão desde uma data (`/api/rotinas/faturas?desde=`), sem migration.
+  varredura pedida à mão desde uma data (`/api/rotinas/faturas?desde=`); link do e-mail guardado por
+  caixa (`faturas.email_links`, `faturas_fila.links`): "Abrir e-mail" abre a cópia de quem está olhando
+  e, se não estiver na caixa dele, a tela diz em que caixa está. Migration `faturas_links_por_caixa`.

@@ -455,6 +455,7 @@ export type Database = {
           averbacao_id: string | null
           documento_id: string | null
           email_link: string | null
+          email_links: Json
           criado_em: string
           atualizado_em: string
         }
@@ -474,6 +475,7 @@ export type Database = {
           averbacao_id?: string | null
           documento_id?: string | null
           email_link?: string | null
+          email_links?: Json
           criado_em?: string
           atualizado_em?: string
         }
@@ -493,6 +495,7 @@ export type Database = {
           averbacao_id?: string | null
           documento_id?: string | null
           email_link?: string | null
+          email_links?: Json
           criado_em?: string
           atualizado_em?: string
         }
@@ -509,6 +512,7 @@ export type Database = {
           enviado_em: string
           faturas_marcadas: number
           id: string
+          links: Json
           mensagem_id: string
           pasta: string
           processado_em: string | null
@@ -529,6 +533,7 @@ export type Database = {
           enviado_em: string
           faturas_marcadas?: number
           id?: string
+          links?: Json
           mensagem_id: string
           pasta: string
           processado_em?: string | null
@@ -548,6 +553,7 @@ export type Database = {
           enviado_em?: string
           faturas_marcadas?: number
           id?: string
+          links?: Json
           mensagem_id?: string
           pasta?: string
           processado_em?: string | null
@@ -4184,6 +4190,7 @@ export type Database = {
           enviado_em: string
           faturas_marcadas: number
           id: string
+          links: Json
           mensagem_id: string
           pasta: string
           processado_em: string | null
@@ -4210,6 +4217,7 @@ export type Database = {
         Args: { p_mes: string }
         Returns: {
           assunto: string
+          email_caixas: string | null
           email_link: string | null
           enviado_em: string
           id: string
@@ -4237,6 +4245,7 @@ export type Database = {
           email_assunto: string | null
           observacoes: string | null
           email_link: string | null
+          email_caixas: string | null
           valor: number | null
           vencimento_boleto: string | null
           versao_id: string | null

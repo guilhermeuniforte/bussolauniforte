@@ -139,7 +139,10 @@ export async function lerFaturaDoEmail(
   token: string,
   usuarioId: string,
   msg: MensagemFatura,
+  links: Record<string, string> = {},
 ): Promise<{ achadas: number; marcadas: number }> {
+  // Link do e-mail em cada caixa que o recebeu (o do Outlook só abre na caixa do dono).
+  const emailLinks = { ...links, ...(msg.webLink ? { [usuarioId]: msg.webLink } : {}) }
   const nada = { achadas: 0, marcadas: 0 }
   if (!msg.hasAttachments) return nada
   const remetente = (msg.from?.emailAddress?.address ?? '').toLowerCase()
@@ -205,6 +208,7 @@ export async function lerFaturaDoEmail(
         remetente_nome: msg.from?.emailAddress?.name ?? null,
         assunto: assunto || '(sem assunto)',
         email_link: msg.webLink ?? null,
+        email_links: emailLinks,
         documento_id: documentoId,
         valor: boleto.valor,
         vencimento: boleto.vencimento,
@@ -396,7 +400,13 @@ export async function processarFilaFaturas(
           { cabecalhos: { Prefer: 'outlook.body-content-type="text"' } },
         )
         if (!msg) throw new Error('E-mail não encontrado na caixa.')
-        const r = await lerFaturaDoEmail(db, token, item.usuario_id, msg)
+        const r = await lerFaturaDoEmail(
+          db,
+          token,
+          item.usuario_id,
+          msg,
+          (item.links ?? {}) as Record<string, string>,
+        )
         res.lidas++
         res.marcadas += r.marcadas
         if (r.achadas === 0) res.sem_apolice++

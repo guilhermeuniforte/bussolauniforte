@@ -15,6 +15,7 @@ export type EmailNaoIdentificado = {
   remetente_nome: string | null
   enviado_em: string
   email_link: string | null
+  email_caixas: string | null
   situacao: string
   ultimo_erro: string | null
 }
@@ -78,12 +79,18 @@ export function NaoIdentificadas({
                     {e.situacao === 'erro' && e.ultimo_erro ? ` · ${e.ultimo_erro}` : ''}
                   </p>
                 </div>
-                {e.email_link && (
+                {e.email_link ? (
                   <Button asChild size="sm" variant="contorno">
                     <a href={e.email_link} target="_blank" rel="noreferrer">
                       <ExternalLink aria-hidden /> Abrir e-mail
                     </a>
                   </Button>
+                ) : (
+                  e.email_caixas && (
+                    <span className="text-muted-foreground text-xs">
+                      Na caixa de {e.email_caixas}
+                    </span>
+                  )
                 )}
                 <Dispensar id={e.id} />
               </li>
