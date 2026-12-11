@@ -13,7 +13,12 @@ export async function POST(request: Request) {
   if (!db) return naoAutorizado()
   const iniciado = new Date().toISOString()
   try {
-    const r = await processarFilaFaturas(Date.now() + 50_000)
+    // ?desde=aaaa-mm-dd: varredura pedida à mão (ex.: buscar as faturas desde setembro).
+    const desde = new URL(request.url).searchParams.get('desde')
+    const r = await processarFilaFaturas(
+      Date.now() + 50_000,
+      desde && /^\d{4}-\d{2}-\d{2}$/.test(desde) ? desde : null,
+    )
     // Só registra rodada que fez algo (são 288 por dia).
     if (r.varridas || r.lidas || r.erros) {
       await db.from('rotinas_execucoes').insert({

@@ -258,6 +258,16 @@ describe('fila de faturas (Módulo 25.3)', () => {
   it('fica de fora: sem anexo, de fora da corretora, só interno ou lembrete', () => {
     expect(ehCandidataFatura({ ...base, temAnexo: false }, dom)).toBe(false)
     expect(ehCandidataFatura({ ...base, remetente: 'cobranca@sompo.com.br' }, dom)).toBe(false)
+    // Só a Central de Relacionamento e o Faturamento mandam faturas (D159).
+    expect(
+      ehCandidataFatura({ ...base, remetente: 'marco.tulio@uniforteseguros.com.br' }, dom),
+    ).toBe(false)
+    expect(
+      ehCandidataFatura(
+        { ...base, remetente: 'CentralDeRelacionamento@uniforteseguros.com.br' },
+        dom,
+      ),
+    ).toBe(true)
     expect(
       ehCandidataFatura({ ...base, destinatarios: ['marco.tulio@uniforteseguros.com.br'] }, dom),
     ).toBe(false)

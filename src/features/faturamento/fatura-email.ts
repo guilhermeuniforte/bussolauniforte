@@ -193,13 +193,19 @@ export type CandidataFatura = {
   temAnexo: boolean
 }
 
+/** Quem manda as faturas aos clientes (decisão de 11/12/2026, D159). */
+export const REMETENTES_FATURA = [
+  'centralderelacionamento@uniforteseguros.com.br',
+  'faturamento@uniforteseguros.com.br',
+]
+
 /**
- * Vale pôr na fila? Filtro barato, sem baixar nada: alguém da corretora mandou ao cliente
- * (destinatário de fora), com anexo e palavra de fatura, e não é lembrete de pagamento.
+ * Vale pôr na fila? Filtro barato, sem baixar nada: a Central de Relacionamento ou o Faturamento
+ * mandou ao cliente (destinatário de fora), com anexo e palavra de fatura, e não é lembrete.
  */
 export function ehCandidataFatura(e: CandidataFatura, dominio: string): boolean {
   if (!e.temAnexo) return false
-  if (!e.remetente.toLowerCase().endsWith(`@${dominio}`)) return false
+  if (!REMETENTES_FATURA.includes(e.remetente.trim().toLowerCase())) return false
   if (destinatariosExternos(e.destinatarios, dominio).length === 0) return false
   if (ehLembrete(e.assunto)) return false
   return pareceFatura({ assunto: e.assunto, corpo: e.corpo, anexos: [{ name: 'x.pdf' }] })
