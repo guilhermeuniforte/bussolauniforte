@@ -125,3 +125,22 @@ export async function rodarRotinaAgora(): Promise<EstadoRenovacao & { resumo?: s
     resumo: `${r.renovacoes_criadas ?? 0} renovação(ões) criada(s) e ${r.avisos ?? 0} aviso(s).`,
   }
 }
+
+/** Anotação no histórico da renovação (aba Próximos 90 dias). */
+export async function anotarRenovacao(
+  apoliceId: string,
+  _: EstadoRenovacao,
+  formData: FormData,
+): Promise<EstadoRenovacao> {
+  await obterUsuarioAtual()
+  const texto = String(formData.get('texto') ?? '').trim()
+  if (!z.uuid().safeParse(apoliceId).success) return { erro: 'Apólice inválida.' }
+  if (texto.length < 2) return { campos: { texto: 'Escreva o andamento.' } }
+  if (texto.length > 600) return { campos: { texto: 'Máximo de 600 caracteres.' } }
+  const supabase = await criarClienteServidor()
+  const { error } = await supabase.rpc('renovacao_anotar', { p_apolice: apoliceId, p_texto: texto })
+  if (error) return { erro: mensagem(error.code) }
+  revalidatePath('/renovacoes')
+  revalidatePath('/andamentos')
+  return { ok: true }
+}

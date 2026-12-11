@@ -14,9 +14,13 @@ export type SituacaoFatura = (typeof SITUACOES_FATURA)[number]
 export const FILTROS_FATURA = ['todas', 'pendente', 'enviada', 'dispensada'] as const
 export type FiltroFatura = (typeof FILTROS_FATURA)[number]
 
-/** "aaaa-mm" válido ou o mês de `hoje` ("aaaa-mm-dd"). */
+/** Primeiro mês com faturas na tela (decisão de 10/12/2026: nada antes de dezembro/26). */
+export const PRIMEIRO_MES_FATURA = '2026-12'
+
+/** "aaaa-mm" válido ou o mês de `hoje` ("aaaa-mm-dd"); nunca antes de PRIMEIRO_MES_FATURA. */
 export function lerMesFatura(v: string | undefined, hoje: string): string {
-  return v && /^\d{4}-(0[1-9]|1[0-2])$/.test(v) ? v : hoje.slice(0, 7)
+  const mes = v && /^\d{4}-(0[1-9]|1[0-2])$/.test(v) ? v : hoje.slice(0, 7)
+  return mes < PRIMEIRO_MES_FATURA ? PRIMEIRO_MES_FATURA : mes
 }
 
 export function lerFiltroFatura(v: string | undefined): FiltroFatura {

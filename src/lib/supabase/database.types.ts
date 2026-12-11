@@ -4052,6 +4052,35 @@ export type Database = {
         Args: { p_tipo: string }
         Returns: boolean
       }
+      renovacao_anotar: {
+        Args: { p_apolice: string; p_texto: string }
+        Returns: string
+      }
+      renovacoes_proximas: {
+        Args: { p_dias?: number }
+        Returns: {
+          andamento_id: string | null
+          apolice_id: string
+          cliente_id: string
+          cliente_nome: string
+          corretores: string | null
+          dias: number
+          etapa: string
+          fim_vigencia: string
+          movimentos: number
+          numero_apolice: string | null
+          premio_total: number
+          ramo: string
+          renovacao_id: string | null
+          seguradora: string
+          ultimo_em: string | null
+          ultimo_resumo: string | null
+        }[]
+      }
+      rotina_status_clientes: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       faturas_do_mes: {
         Args: { p_competencia: string }
         Returns: {
