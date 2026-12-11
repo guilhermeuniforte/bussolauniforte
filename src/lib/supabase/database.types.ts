@@ -2832,6 +2832,7 @@ export type Database = {
           emails_delta_link: string | null
           enviados_delta_link: string | null
           faturas_entrada_delta_link: string | null
+          faturas_varredura_cursor: string | null
           faturas_varredura_em: string | null
           emails_ultima_leitura: string | null
         }
@@ -2851,6 +2852,7 @@ export type Database = {
           emails_delta_link?: string | null
           enviados_delta_link?: string | null
           faturas_entrada_delta_link?: string | null
+          faturas_varredura_cursor?: string | null
           faturas_varredura_em?: string | null
           emails_ultima_leitura?: string | null
         }
@@ -2870,6 +2872,7 @@ export type Database = {
           emails_delta_link?: string | null
           enviados_delta_link?: string | null
           faturas_entrada_delta_link?: string | null
+          faturas_varredura_cursor?: string | null
           faturas_varredura_em?: string | null
           emails_ultima_leitura?: string | null
         }

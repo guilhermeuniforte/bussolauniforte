@@ -281,3 +281,6 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
 - **11/12/2026 — Módulo 25.3 (fila de faturas):** e-mails de fatura entram numa fila e uma rotina de
   5 em 5 minutos lê os PDFs, com novas tentativas; varredura diária das caixas; lista de não
   identificadas no Faturamento. Migration `faturas_fila` só na homologação; pgTAP 10/10; 268 testes.
+- **11/12/2026 — Módulo 25.3 publicado; 25.3.1:** a varredura de uma caixa grande não terminava em
+  uma rodada e recomeçava sempre, tomando o tempo da fila. Agora a fila é lida primeiro e a
+  varredura continua de onde parou (`integracoes_outlook.faturas_varredura_cursor`).

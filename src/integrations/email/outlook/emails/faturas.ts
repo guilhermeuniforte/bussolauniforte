@@ -284,35 +284,49 @@ export async function processarFaturasEntrada(
 /**
  * Varredura de segurança (uma vez por dia por caixa): lista entrada e enviados desde o 1º dia do
  * mês anterior (nunca antes de dezembro/2026) e põe na fila o que escapou. Só lista; não baixa.
- * Devolve null se o prazo acabou antes do fim (continua na próxima rodada).
+ * Caixa grande não termina numa rodada: devolve o cursor ("entrada|<link>" ou "enviados|<link>")
+ * para continuar na próxima; `cursor: null` quer dizer que terminou.
  */
 export async function varrerCaixas(
   db: Db,
   usuarioId: string,
   token: string,
   prazo: number,
-): Promise<number | null> {
+  cursor: string | null,
+): Promise<{ novas: number; cursor: string | null }> {
   const desde = inicioVarredura(dataSP(new Date().toISOString()))
-  let novas = 0
-  for (const [pasta, nome] of [
+  const pastas = [
     ['entrada', 'inbox'],
     ['enviados', 'sentitems'],
-  ] as const) {
-    let url = `/me/mailFolders/${nome}/messages?${new URLSearchParams({
+  ] as const
+  const inicio = (nome: string) =>
+    `/me/mailFolders/${nome}/messages?${new URLSearchParams({
       $select: CAMPOS_LISTA,
       $filter: `receivedDateTime ge ${desde} and hasAttachments eq true`,
-      $top: '100',
+      $top: '50',
     })}`
-    while (url) {
-      if (Date.now() >= prazo) return null
-      const pagina = await graph<Pagina>(token, url)
-      for (const msg of pagina?.value ?? []) {
-        if (await enfileirarFatura(db, usuarioId, msg, pasta)) novas++
-      }
-      url = pagina?.['@odata.nextLink'] ?? ''
+  const [pastaCursor, ...resto] = (cursor ?? '').split('|')
+  let indice = Math.max(
+    0,
+    pastas.findIndex(([p]) => p === pastaCursor),
+  )
+  let url = cursor && resto.length ? resto.join('|') : inicio(pastas[indice][1])
+  let novas = 0
+  while (indice < pastas.length) {
+    const [pasta] = pastas[indice]
+    if (Date.now() >= prazo) return { novas, cursor: `${pasta}|${url}` }
+    const pagina = await graph<Pagina>(token, url)
+    for (const msg of pagina?.value ?? []) {
+      if (await enfileirarFatura(db, usuarioId, msg, pasta)) novas++
+    }
+    const proximo = pagina?.['@odata.nextLink']
+    if (proximo) url = proximo
+    else {
+      indice++
+      if (indice < pastas.length) url = inicio(pastas[indice][1])
     }
   }
-  return novas
+  return { novas, cursor: null }
 }
 
 export type ResultadoFila = {
@@ -350,40 +364,13 @@ export async function processarFilaFaturas(prazo = Date.now() + 50_000): Promise
     return tokens.get(usuarioId) ?? null
   }
 
-  // 1) Varredura diária (no máximo metade do tempo).
-  const hoje = `${dataSP(new Date().toISOString())}T03:00:00Z`
-  const { data: caixas } = await db
-    .from('integracoes_outlook')
-    .select('usuario_id, faturas_varredura_em')
-    .eq('ativo', true)
-    .eq('emails_ativo', true)
-    .or(`faturas_varredura_em.is.null,faturas_varredura_em.lt.${hoje}`)
-  const prazoVarredura = Date.now() + (prazo - Date.now()) / 2
-  for (const c of caixas ?? []) {
-    if (Date.now() >= prazoVarredura) break
-    const token = await tokenDe(c.usuario_id)
-    if (!token) continue
-    try {
-      const n = await varrerCaixas(db, c.usuario_id, token, prazoVarredura)
-      if (n === null) break
-      res.varridas++
-      res.novas += n
-      await db
-        .from('integracoes_outlook')
-        .update({ faturas_varredura_em: new Date().toISOString() })
-        .eq('usuario_id', c.usuario_id)
-    } catch {
-      // Tenta de novo na próxima rodada.
-    }
-  }
-
-  // 2) Leitura da fila. Para de pegar itens com 12 s de folga (um e-mail com PDF grande leva
-  // alguns segundos); o que ficar pela metade volta sozinho para a fila em 10 minutos.
-  while (Date.now() < prazo - 12_000) {
+  // 1) Leitura da fila primeiro. Para de pegar itens com 15 s de folga (um e-mail com PDF
+  // grande leva alguns segundos); o que ficar pela metade volta sozinho para a fila em 10 minutos.
+  while (Date.now() < prazo - 15_000) {
     const { data: itens } = await db.rpc('fatura_fila_proximos', { p_limite: 3 })
     if (!itens?.length) break
     for (const item of itens) {
-      if (Date.now() >= prazo - 5_000) {
+      if (Date.now() >= prazo - 8_000) {
         await db.rpc('fatura_fila_concluir', {
           p_id: item.id,
           p_situacao: 'processando',
@@ -421,6 +408,49 @@ export async function processarFilaFaturas(prazo = Date.now() + 50_000): Promise
           p_erro: naoAchou ? 'E-mail não encontrado (apagado ou movido).' : erroCurto(e),
         })
       }
+    }
+  }
+
+  // 2) Varredura diária no tempo que sobrar, continuando de onde parou.
+  const hoje = `${dataSP(new Date().toISOString())}T03:00:00Z`
+  const { data: caixas } = await db
+    .from('integracoes_outlook')
+    .select('usuario_id, faturas_varredura_cursor')
+    .eq('ativo', true)
+    .eq('emails_ativo', true)
+    .or(`faturas_varredura_em.is.null,faturas_varredura_em.lt.${hoje}`)
+  const prazoVarredura = prazo - 3_000
+  for (const c of caixas ?? []) {
+    if (Date.now() >= prazoVarredura) break
+    const token = await tokenDe(c.usuario_id)
+    if (!token) continue
+    try {
+      const r = await varrerCaixas(
+        db,
+        c.usuario_id,
+        token,
+        prazoVarredura,
+        c.faturas_varredura_cursor,
+      )
+      res.novas += r.novas
+      if (r.cursor) {
+        await db
+          .from('integracoes_outlook')
+          .update({ faturas_varredura_cursor: r.cursor })
+          .eq('usuario_id', c.usuario_id)
+        break
+      }
+      res.varridas++
+      await db
+        .from('integracoes_outlook')
+        .update({ faturas_varredura_em: new Date().toISOString(), faturas_varredura_cursor: null })
+        .eq('usuario_id', c.usuario_id)
+    } catch {
+      // Link vencido ou erro: recomeça a caixa na próxima rodada.
+      await db
+        .from('integracoes_outlook')
+        .update({ faturas_varredura_cursor: null })
+        .eq('usuario_id', c.usuario_id)
     }
   }
   return res
