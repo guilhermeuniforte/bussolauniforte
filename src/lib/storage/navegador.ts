@@ -1,7 +1,7 @@
 'use client'
 
 import { criarClienteNavegador } from '@/lib/supabase/cliente-navegador'
-import { BUCKET_DOCUMENTOS } from './index'
+import { BUCKET_AVATARES, BUCKET_DOCUMENTOS } from './index'
 
 /**
  * Envio direto do navegador para o Storage, com a sessão do usuário (as políticas do bucket
@@ -46,4 +46,18 @@ export async function reduzirImagem(arquivo: File): Promise<Blob> {
   } catch {
     return arquivo
   }
+}
+
+/** Foto do perfil: grava na pasta da própria pessoa (a política do bucket confere). */
+export async function enviarAvatar(caminho: string, foto: Blob): Promise<string | null> {
+  const supabase = criarClienteNavegador()
+  const { error } = await supabase.storage
+    .from(BUCKET_AVATARES)
+    .upload(caminho, foto, { contentType: 'image/jpeg', upsert: true, cacheControl: '86400' })
+  return error ? error.message : null
+}
+
+export async function apagarAvatar(caminho: string) {
+  const supabase = criarClienteNavegador()
+  await supabase.storage.from(BUCKET_AVATARES).remove([caminho])
 }

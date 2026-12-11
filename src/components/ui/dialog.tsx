@@ -17,7 +17,7 @@ export function DialogContent({
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Content> & {
   /** centro = janela; baixo = gaveta que sobe do rodapé (celular); esquerda = gaveta lateral. */
-  lado?: 'centro' | 'baixo' | 'esquerda'
+  lado?: 'centro' | 'baixo' | 'esquerda' | 'direita'
   semFechar?: boolean
 }) {
   const posicao = {
@@ -27,6 +27,8 @@ export function DialogContent({
       'inset-x-0 bottom-0 max-h-[85dvh] overflow-y-auto rounded-t-cartao pb-[calc(1.5rem+env(safe-area-inset-bottom))] data-[state=open]:slide-in-from-bottom',
     esquerda:
       'inset-y-0 left-0 w-72 max-w-[85vw] overflow-y-auto data-[state=open]:slide-in-from-left',
+    direita:
+      'inset-y-0 right-0 w-96 max-w-[92vw] overflow-y-auto data-[state=open]:slide-in-from-right',
   }[lado]
 
   return (

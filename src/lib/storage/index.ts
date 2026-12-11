@@ -7,6 +7,9 @@
  */
 
 export const BUCKET_DOCUMENTOS = 'documentos'
+/** Fotos do perfil (Módulo 29A): <usuario_id>/foto-<data>.jpg, até 512 KB. */
+export const BUCKET_AVATARES = 'avatares'
+export const VALIDADE_AVATAR = 24 * 3600
 export const LIMITE_ARQUIVO = 20 * 1024 * 1024 // 20 MB
 export const LIMITE_GRATIS = 1024 * 1024 * 1024 // 1 GB do Supabase Free
 

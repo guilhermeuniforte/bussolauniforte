@@ -1473,6 +1473,7 @@ export type Database = {
           atualizado_em: string
           criado_em: string
           email: string
+          foto_caminho: string | null
           id: string
           nome: string
           papel: Database['public']['Enums']['papel_usuario']
@@ -1493,6 +1494,7 @@ export type Database = {
           atualizado_em?: string
           criado_em?: string
           email?: string
+          foto_caminho?: string | null
           id?: string
           nome?: string
           papel?: Database['public']['Enums']['papel_usuario']
@@ -4305,6 +4307,7 @@ export type Database = {
           ultimo_erro: string | null
         }[]
       }
+      perfil_definir_foto: { Args: { p_caminho: string }; Returns: undefined }
       ia_gasto_mes: { Args: Record<PropertyKey, never>; Returns: number }
       ia_registrar_uso: {
         Args: {

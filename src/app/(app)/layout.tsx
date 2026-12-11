@@ -4,12 +4,22 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { obterUsuarioAtual } from '@/features/auth/sessao'
 import { CascaApp } from '@/features/navegacao/casca-app'
 import { COOKIE_MENU } from '@/features/navegacao/menu-lateral'
+import { urlAvatar } from '@/lib/storage/servidor'
 
 async function Casca({ children }: { children: React.ReactNode }) {
   const [perfil, cookieStore] = await Promise.all([obterUsuarioAtual(), cookies()])
+  const fotoUrl = await urlAvatar(perfil.foto_caminho)
   return (
     <CascaApp
-      usuario={{ nome: perfil.nome, email: perfil.email, papel: perfil.papel, tema: perfil.tema }}
+      usuario={{
+        id: perfil.id,
+        nome: perfil.nome,
+        email: perfil.email,
+        papel: perfil.papel,
+        tema: perfil.tema,
+        fotoUrl,
+        fotoCaminho: perfil.foto_caminho,
+      }}
       menuRecolhido={cookieStore.get(COOKIE_MENU)?.value === 'recolhido'}
     >
       {children}

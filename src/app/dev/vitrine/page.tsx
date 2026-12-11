@@ -11,6 +11,9 @@ export default function VitrineDesenvolvimento() {
   return (
     <CascaApp
       usuario={{
+        id: '00000000-0000-0000-0000-000000000000',
+        fotoUrl: null,
+        fotoCaminho: null,
         nome: 'Guilherme Exemplo',
         email: 'exemplo@bussola.local',
         papel: 'admin',

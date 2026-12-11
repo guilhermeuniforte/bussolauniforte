@@ -37,8 +37,11 @@ async function Inicio({ searchParams }: { searchParams: Parametros }) {
       <header>
         <p className="text-muted-foreground text-sm first-letter:uppercase">{hoje}</p>
         <h1 className="text-estrutura mt-1 text-2xl font-semibold sm:text-3xl">
-          {saudacao()}, {primeiroNome}
+          {saudacao()}, {primeiroNome}.
         </h1>
+        <p className="text-muted-foreground mt-1 text-base sm:text-lg">
+          O que você faz além de sucesso?
+        </p>
       </header>
 
       <AvisoAtivarLembretes />
