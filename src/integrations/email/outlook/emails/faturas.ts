@@ -2,16 +2,19 @@ import 'server-only'
 import { randomUUID } from 'node:crypto'
 import {
   anexoDeFatura,
+  chaveFatura,
   competenciaDoEmail,
-  destinatariosExternos,
-  ehLembrete,
+  ehCandidataFatura,
+  inicioVarredura,
   lerBoleto,
   pareceFatura,
   textoParaBusca,
 } from '@/features/faturamento/fatura-email'
+import { erroCurto } from '@/lib/rotinas'
 import { BUCKET_DOCUMENTOS, caminhoDocumento } from '@/lib/storage'
 import { criarClienteServico } from '@/lib/supabase/cliente-servico'
 import { ErroMicrosoft, graph } from '../microsoft'
+import { tokensDoUsuario } from '../token'
 import { baixarPdfs, type Pdf } from './processar'
 
 export const DOMINIO_INTERNO = 'uniforteseguros.com.br'
@@ -33,6 +36,12 @@ export type MensagemFatura = {
 }
 type Anexo = { id: string; name: string; contentType?: string; size: number; isInline?: boolean }
 type Db = ReturnType<typeof criarClienteServico>
+type Pasta = 'entrada' | 'enviados'
+
+const CAMPOS_MENSAGEM =
+  'id,subject,from,toRecipients,ccRecipients,receivedDateTime,sentDateTime,hasAttachments,body,bodyPreview,webLink'
+const CAMPOS_LISTA =
+  'id,subject,from,toRecipients,ccRecipients,receivedDateTime,sentDateTime,hasAttachments,bodyPreview,webLink'
 
 const dataSP = (iso: string) =>
   new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date(iso))
@@ -74,38 +83,75 @@ async function guardarPdf(
   return documentoId
 }
 
+// ---------------------------------------------------------------- Fila (Módulo 25.3)
+
 /**
- * Fatura mandada ao cliente por alguém da corretora (Central de Relacionamento ou um corretor),
- * com PDF anexo e o número da apólice de transporte no e-mail ou no PDF: marca a fatura do mês,
- * lança a averbação com o valor do boleto e guarda o PDF (Módulo 25.1). Devolve quantas achou.
+ * Põe na fila o e-mail que parece fatura (sem baixar nada: só olha remetente, destinatários,
+ * assunto e o começo do texto). Devolve true se entrou agora.
  */
-export async function registrarFaturasDoEmail(
+export async function enfileirarFatura(
+  db: Db,
+  usuarioId: string,
+  msg: MensagemFatura,
+  pasta: Pasta,
+): Promise<boolean> {
+  if (msg['@removed']) return false
+  const remetente = (msg.from?.emailAddress?.address ?? '').toLowerCase()
+  const assunto = (msg.subject ?? '').trim()
+  const corpo = msg.body?.content ?? msg.bodyPreview ?? ''
+  const candidata = ehCandidataFatura(
+    {
+      remetente,
+      destinatarios: [...(msg.toRecipients ?? []), ...(msg.ccRecipients ?? [])].map(
+        (r) => r.emailAddress?.address,
+      ),
+      assunto,
+      corpo,
+      temAnexo: !!msg.hasAttachments,
+    },
+    DOMINIO_INTERNO,
+  )
+  if (!candidata) return false
+  const enviadoEm = msg.sentDateTime ?? msg.receivedDateTime ?? new Date().toISOString()
+  const { data } = await db.rpc('fatura_fila_enfileirar', {
+    p_usuario: usuarioId,
+    p: {
+      chave: chaveFatura(remetente, enviadoEm, assunto),
+      mensagem_id: msg.id,
+      pasta,
+      assunto: assunto || '(sem assunto)',
+      remetente,
+      remetente_nome: msg.from?.emailAddress?.name ?? null,
+      enviado_em: enviadoEm,
+      email_link: msg.webLink ?? null,
+    },
+  })
+  return data === true
+}
+
+/**
+ * Lê uma fatura da fila: baixa o PDF, acha a apólice pelo número (no e-mail, no PDF ou no nome
+ * do arquivo), marca a fatura do mês, lança a averbação com o valor do boleto e guarda o PDF
+ * (Módulos 25.1 e 25.2). Erro de rede ou da Microsoft sobe para a fila tentar de novo.
+ */
+export async function lerFaturaDoEmail(
   db: Db,
   token: string,
   usuarioId: string,
   msg: MensagemFatura,
-): Promise<number> {
-  if (msg['@removed'] || !msg.hasAttachments) return 0
+): Promise<{ achadas: number; marcadas: number }> {
+  const nada = { achadas: 0, marcadas: 0 }
+  if (!msg.hasAttachments) return nada
   const remetente = (msg.from?.emailAddress?.address ?? '').toLowerCase()
-  if (!remetente.endsWith(`@${DOMINIO_INTERNO}`)) return 0
-  const para = destinatariosExternos(
-    [...(msg.toRecipients ?? []), ...(msg.ccRecipients ?? [])].map((r) => r.emailAddress?.address),
-    DOMINIO_INTERNO,
-  )
-  if (para.length === 0) return 0
   const assunto = (msg.subject ?? '').trim()
   const corpo = msg.body?.content ?? msg.bodyPreview ?? ''
-  // Lembrete de pagamento da Central não é o envio da fatura.
-  if (ehLembrete(assunto)) return 0
-  // Filtro barato antes de baixar anexos: palavra de fatura no assunto ou no começo do texto.
-  if (!pareceFatura({ assunto, corpo, anexos: [{ name: 'x.pdf' }] })) return 0
 
   const lista = await graph<{ value: Anexo[] }>(
     token,
     `/me/messages/${encodeURIComponent(msg.id)}/attachments?$select=id,name,contentType,size,isInline`,
-  ).catch(() => null)
+  )
   const anexos = lista?.value ?? []
-  if (!pareceFatura({ assunto, corpo, anexos })) return 0
+  if (!pareceFatura({ assunto, corpo, anexos })) return nada
   const pdfs = anexos.some(anexoDeFatura) ? await baixarPdfs(token, msg.id, 30) : []
 
   const enviadoEm = msg.sentDateTime ?? msg.receivedDateTime ?? new Date().toISOString()
@@ -114,12 +160,13 @@ export async function registrarFaturasDoEmail(
     textoParaBusca(assunto, corpo, ...anexos.map((a) => a.name)),
     ...pdfs.map((p) => textoParaBusca(p.nome, p.texto)),
   ]
-  const { data: achadas } = await db.rpc('fatura_achar_no_email', {
+  const { data: achadas, error } = await db.rpc('fatura_achar_no_email', {
     p_competencia: competencia as unknown as string,
     p_enviado_em: enviadoEm,
     p_textos: textos,
   })
-  if (!achadas?.length) return 0
+  if (error) throw new Error(error.message)
+  if (!achadas?.length) return nada
 
   // Cada apólice fica com o PDF em que o número dela aparece; se só aparece no e-mail e há um
   // único PDF, é ele.
@@ -135,7 +182,7 @@ export async function registrarFaturasDoEmail(
   for (const v of porApolice.values()) if (v.pdf) usos.set(v.pdf, (usos.get(v.pdf) ?? 0) + 1)
 
   const referencia = dataSP(enviadoEm)
-  let feitas = 0
+  let marcadas = 0
   for (const [apoliceId, { cliente_id, pdf }] of porApolice) {
     const boleto =
       pdf && usos.get(pdf) === 1
@@ -147,7 +194,7 @@ export async function registrarFaturasDoEmail(
             iof: null,
           }
     const documentoId = pdf ? await guardarPdf(db, usuarioId, cliente_id, apoliceId, pdf) : null
-    const { data } = await db.rpc('fatura_registrar', {
+    const { data, error: erro } = await db.rpc('fatura_registrar', {
       p_usuario: usuarioId,
       p: {
         apolice_id: apoliceId,
@@ -165,10 +212,13 @@ export async function registrarFaturasDoEmail(
         iof: boleto.iof,
       },
     })
-    if (data === 'marcada' || data === 'completada') feitas++
+    if (erro) throw new Error(erro.message)
+    if (data === 'marcada' || data === 'completada') marcadas++
   }
-  return feitas
+  return { achadas: porApolice.size, marcadas }
 }
+
+type Pagina = { value?: MensagemFatura[]; '@odata.nextLink'?: string; '@odata.deltaLink'?: string }
 
 /** 1º dia do mês corrente (São Paulo), em UTC, para a primeira leitura. */
 export function inicioDoMesSP() {
@@ -176,11 +226,10 @@ export function inicioDoMesSP() {
   return `${hoje.slice(0, 7)}-01T03:00:00Z`
 }
 
-type Pagina = { value?: MensagemFatura[]; '@odata.nextLink'?: string; '@odata.deltaLink'?: string }
-
 /**
- * Caixa de entrada só para faturas (delta próprio): a Central de Relacionamento manda a fatura
- * ao cliente com a equipe em cópia. A primeira leitura começa no dia 1º do mês.
+ * Caixa de entrada só para faturas (delta próprio): a Central de Relacionamento e o Faturamento
+ * mandam a fatura ao cliente com a equipe em cópia. Aqui só põe na fila (rápido); a leitura do
+ * PDF é da rotina /api/rotinas/faturas. A primeira leitura começa no dia 1º do mês.
  */
 export async function processarFaturasEntrada(
   usuarioId: string,
@@ -192,17 +241,16 @@ export async function processarFaturasEntrada(
   let url =
     deltaLink ??
     `/me/mailFolders/inbox/messages/delta?${new URLSearchParams({
-      $select:
-        'id,subject,from,toRecipients,ccRecipients,receivedDateTime,sentDateTime,hasAttachments,body,webLink',
+      $select: CAMPOS_MENSAGEM,
       $filter: `receivedDateTime ge ${inicioDoMesSP()}`,
     })}`
   let proximo: string | null = null
-  let feitas = 0
+  let novas = 0
   while (url && Date.now() < prazo) {
     let pagina: Pagina | null
     try {
       pagina = await graph<Pagina>(token, url, {
-        cabecalhos: { Prefer: 'outlook.body-content-type="text", odata.maxpagesize=25' },
+        cabecalhos: { Prefer: 'outlook.body-content-type="text", odata.maxpagesize=50' },
       })
     } catch (e) {
       if (e instanceof ErroMicrosoft && (e.status === 410 || e.codigo === 'SyncStateNotFound')) {
@@ -210,25 +258,13 @@ export async function processarFaturasEntrada(
           .from('integracoes_outlook')
           .update({ faturas_entrada_delta_link: null })
           .eq('usuario_id', usuarioId)
-        return feitas
+        return novas
       }
       throw e
     }
-    let interrompido = false
+    // Página inteira de uma vez: só grava na fila, não baixa nada (não há como faltar tempo).
     for (const msg of pagina?.value ?? []) {
-      if (Date.now() >= prazo) {
-        interrompido = true
-        break
-      }
-      try {
-        feitas += await registrarFaturasDoEmail(db, token, usuarioId, msg)
-      } catch (e) {
-        if (e instanceof ErroMicrosoft && e.status === 401) throw e
-      }
-    }
-    if (interrompido) {
-      proximo = url
-      break
+      if (await enfileirarFatura(db, usuarioId, msg, 'entrada')) novas++
     }
     if (pagina?.['@odata.deltaLink']) {
       proximo = pagina['@odata.deltaLink']
@@ -238,10 +274,154 @@ export async function processarFaturasEntrada(
       proximo = url || proximo
     }
   }
-  if (url && Date.now() >= prazo) proximo = url
   await db
     .from('integracoes_outlook')
     .update({ faturas_entrada_delta_link: proximo ?? deltaLink })
     .eq('usuario_id', usuarioId)
-  return feitas
+  return novas
+}
+
+/**
+ * Varredura de segurança (uma vez por dia por caixa): lista entrada e enviados desde o 1º dia do
+ * mês anterior (nunca antes de dezembro/2026) e põe na fila o que escapou. Só lista; não baixa.
+ * Devolve null se o prazo acabou antes do fim (continua na próxima rodada).
+ */
+export async function varrerCaixas(
+  db: Db,
+  usuarioId: string,
+  token: string,
+  prazo: number,
+): Promise<number | null> {
+  const desde = inicioVarredura(dataSP(new Date().toISOString()))
+  let novas = 0
+  for (const [pasta, nome] of [
+    ['entrada', 'inbox'],
+    ['enviados', 'sentitems'],
+  ] as const) {
+    let url = `/me/mailFolders/${nome}/messages?${new URLSearchParams({
+      $select: CAMPOS_LISTA,
+      $filter: `receivedDateTime ge ${desde} and hasAttachments eq true`,
+      $top: '100',
+    })}`
+    while (url) {
+      if (Date.now() >= prazo) return null
+      const pagina = await graph<Pagina>(token, url)
+      for (const msg of pagina?.value ?? []) {
+        if (await enfileirarFatura(db, usuarioId, msg, pasta)) novas++
+      }
+      url = pagina?.['@odata.nextLink'] ?? ''
+    }
+  }
+  return novas
+}
+
+export type ResultadoFila = {
+  varridas: number
+  novas: number
+  lidas: number
+  marcadas: number
+  sem_apolice: number
+  erros: number
+}
+
+/**
+ * Rotina da fila (a cada 5 minutos): varredura diária de cada caixa e leitura dos e-mails da
+ * fila, do mais antigo ao mais novo, enquanto houver tempo.
+ */
+export async function processarFilaFaturas(prazo = Date.now() + 50_000): Promise<ResultadoFila> {
+  const db = criarClienteServico()
+  const res: ResultadoFila = {
+    varridas: 0,
+    novas: 0,
+    lidas: 0,
+    marcadas: 0,
+    sem_apolice: 0,
+    erros: 0,
+  }
+  const tokens = new Map<string, string | null>()
+  const tokenDe = async (usuarioId: string) => {
+    if (!tokens.has(usuarioId)) {
+      try {
+        tokens.set(usuarioId, (await tokensDoUsuario(db, usuarioId)).access_token)
+      } catch {
+        tokens.set(usuarioId, null)
+      }
+    }
+    return tokens.get(usuarioId) ?? null
+  }
+
+  // 1) Varredura diária (no máximo metade do tempo).
+  const hoje = `${dataSP(new Date().toISOString())}T03:00:00Z`
+  const { data: caixas } = await db
+    .from('integracoes_outlook')
+    .select('usuario_id, faturas_varredura_em')
+    .eq('ativo', true)
+    .eq('emails_ativo', true)
+    .or(`faturas_varredura_em.is.null,faturas_varredura_em.lt.${hoje}`)
+  const prazoVarredura = Date.now() + (prazo - Date.now()) / 2
+  for (const c of caixas ?? []) {
+    if (Date.now() >= prazoVarredura) break
+    const token = await tokenDe(c.usuario_id)
+    if (!token) continue
+    try {
+      const n = await varrerCaixas(db, c.usuario_id, token, prazoVarredura)
+      if (n === null) break
+      res.varridas++
+      res.novas += n
+      await db
+        .from('integracoes_outlook')
+        .update({ faturas_varredura_em: new Date().toISOString() })
+        .eq('usuario_id', c.usuario_id)
+    } catch {
+      // Tenta de novo na próxima rodada.
+    }
+  }
+
+  // 2) Leitura da fila. Para de pegar itens com 12 s de folga (um e-mail com PDF grande leva
+  // alguns segundos); o que ficar pela metade volta sozinho para a fila em 10 minutos.
+  while (Date.now() < prazo - 12_000) {
+    const { data: itens } = await db.rpc('fatura_fila_proximos', { p_limite: 3 })
+    if (!itens?.length) break
+    for (const item of itens) {
+      if (Date.now() >= prazo - 5_000) {
+        await db.rpc('fatura_fila_concluir', {
+          p_id: item.id,
+          p_situacao: 'processando',
+          p_marcadas: 0,
+          p_erro: '',
+        })
+        continue
+      }
+      try {
+        const token = await tokenDe(item.usuario_id)
+        if (!token) throw new Error('Outlook desconectado: conecte de novo em Configurações.')
+        const msg = await graph<MensagemFatura>(
+          token,
+          `/me/messages/${encodeURIComponent(item.mensagem_id)}?$select=${CAMPOS_MENSAGEM}`,
+          { cabecalhos: { Prefer: 'outlook.body-content-type="text"' } },
+        )
+        if (!msg) throw new Error('E-mail não encontrado na caixa.')
+        const r = await lerFaturaDoEmail(db, token, item.usuario_id, msg)
+        res.lidas++
+        res.marcadas += r.marcadas
+        if (r.achadas === 0) res.sem_apolice++
+        await db.rpc('fatura_fila_concluir', {
+          p_id: item.id,
+          p_situacao: r.achadas > 0 ? 'identificada' : 'sem_apolice',
+          p_marcadas: r.marcadas,
+          p_erro: '',
+        })
+      } catch (e) {
+        res.erros++
+        const naoAchou = e instanceof ErroMicrosoft && e.status === 404
+        await db.rpc('fatura_fila_concluir', {
+          p_id: item.id,
+          p_situacao: 'erro',
+          p_marcadas: 0,
+          p_erro: naoAchou ? 'E-mail não encontrado (apagado ou movido).' : erroCurto(e),
+        })
+      }
+    }
+  }
+  return res
 }

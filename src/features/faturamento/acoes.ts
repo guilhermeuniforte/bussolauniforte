@@ -33,3 +33,14 @@ export async function marcarFaturas(
   revalidatePath('/')
   return { ok: true }
 }
+
+/** Tira um e-mail da lista "não identificadas" (não é fatura ou já foi marcada à mão). */
+export async function dispensarEmailFatura(id: string): Promise<EstadoFatura> {
+  await obterUsuarioAtual()
+  if (!z.uuid().safeParse(id).success) return { erro: 'Confira os dados.' }
+  const supabase = await criarClienteServidor()
+  const { error } = await supabase.rpc('fatura_fila_dispensar', { p_id: id })
+  if (error) return { erro: mensagem(error.code, error.message) }
+  revalidatePath('/faturamento')
+  return { ok: true }
+}

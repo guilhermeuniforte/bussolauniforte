@@ -182,3 +182,48 @@ export function destinatariosExternos(enderecos: (string | undefined | null)[], 
     ),
   ]
 }
+
+// ---------------------------------------------------------------- Fila de faturas (Módulo 25.3)
+
+export type CandidataFatura = {
+  remetente: string
+  destinatarios: (string | null | undefined)[]
+  assunto: string
+  corpo: string
+  temAnexo: boolean
+}
+
+/**
+ * Vale pôr na fila? Filtro barato, sem baixar nada: alguém da corretora mandou ao cliente
+ * (destinatário de fora), com anexo e palavra de fatura, e não é lembrete de pagamento.
+ */
+export function ehCandidataFatura(e: CandidataFatura, dominio: string): boolean {
+  if (!e.temAnexo) return false
+  if (!e.remetente.toLowerCase().endsWith(`@${dominio}`)) return false
+  if (destinatariosExternos(e.destinatarios, dominio).length === 0) return false
+  if (ehLembrete(e.assunto)) return false
+  return pareceFatura({ assunto: e.assunto, corpo: e.corpo, anexos: [{ name: 'x.pdf' }] })
+}
+
+/**
+ * Chave do e-mail na fila: o mesmo e-mail chega na caixa de várias pessoas (Francisco e Marco
+ * Túlio em cópia) e precisa entrar uma vez só. Remetente + hora do envio (ao segundo) + assunto.
+ */
+export function chaveFatura(remetente: string, enviadoEm: string, assunto: string): string {
+  const hora = new Date(enviadoEm).toISOString().slice(0, 19)
+  const texto = assunto
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .toUpperCase()
+    .replace(/\s+/g, ' ')
+    .trim()
+  return `${remetente.toLowerCase()}|${hora}|${texto}`.slice(0, 500)
+}
+
+/** Início da varredura: 1º dia do mês anterior, nunca antes de dezembro/2026 (D157). */
+export function inicioVarredura(hoje: string, primeiroMes = '2026-12'): string {
+  const [a, m] = hoje.slice(0, 7).split('-').map(Number)
+  const ant = new Date(Date.UTC(a, m - 2, 1)).toISOString().slice(0, 7)
+  const mes = ant < primeiroMes ? primeiroMes : ant
+  return `${mes}-01T03:00:00Z`
+}

@@ -276,3 +276,8 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
   em Renovações (blocos com histórico, etapa pelos e-mails, anotação); renovações criadas sozinhas;
   cliente ativo/inativo automático (triggers + rotina diária); Faturamento a partir de dez/26.
   Migration `renovacoes_90_status_clientes` só na homologação; pgTAP 9/9; 264 testes de unidade.
+- **11/12/2026 — Módulo 28 aprovado e publicado;** comissões das 764 apólices gravadas pela planilha
+  da Uniforte (exceto Neddy, 125%); 5 apólices que faltavam cadastradas (consórcios não).
+- **11/12/2026 — Módulo 25.3 (fila de faturas):** e-mails de fatura entram numa fila e uma rotina de
+  5 em 5 minutos lê os PDFs, com novas tentativas; varredura diária das caixas; lista de não
+  identificadas no Faturamento. Migration `faturas_fila` só na homologação; pgTAP 10/10; 268 testes.

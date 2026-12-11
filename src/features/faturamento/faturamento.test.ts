@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import {
+  chaveFatura,
+  ehCandidataFatura,
+  inicioVarredura,
   anexoDeFatura,
   competenciaDoEmail,
   destinatariosExternos,
@@ -237,5 +240,51 @@ describe('marcar faturas (Zod)', () => {
       marcarFaturasSchema.safeParse({ apolices: [id], competencia: '2026-11-01', situacao: 'paga' })
         .success,
     ).toBe(false)
+  })
+})
+
+describe('fila de faturas (Módulo 25.3)', () => {
+  const base = {
+    remetente: 'faturamento@uniforteseguros.com.br',
+    destinatarios: ['cliente@tnslog.com.br', 'francisco@uniforteseguros.com.br'],
+    assunto: 'FATURAMENTO 11/2026 – TNS LOG TRANSPORTES E LOGISTICA LTDA RC-DC - DESVIO DE CARGA',
+    corpo: '',
+    temAnexo: true,
+  }
+  const dom = 'uniforteseguros.com.br'
+  it('põe na fila o e-mail do Faturamento para o cliente com anexo', () => {
+    expect(ehCandidataFatura(base, dom)).toBe(true)
+  })
+  it('fica de fora: sem anexo, de fora da corretora, só interno ou lembrete', () => {
+    expect(ehCandidataFatura({ ...base, temAnexo: false }, dom)).toBe(false)
+    expect(ehCandidataFatura({ ...base, remetente: 'cobranca@sompo.com.br' }, dom)).toBe(false)
+    expect(
+      ehCandidataFatura({ ...base, destinatarios: ['marco.tulio@uniforteseguros.com.br'] }, dom),
+    ).toBe(false)
+    expect(
+      ehCandidataFatura({ ...base, assunto: 'LEMBRETE DE VENCIMENTO DA FATURA - TNS' }, dom),
+    ).toBe(false)
+    expect(ehCandidataFatura({ ...base, assunto: 'Apólice renovada' }, dom)).toBe(false)
+  })
+  it('mesma chave para o mesmo e-mail em caixas diferentes', () => {
+    const a = chaveFatura(
+      'Faturamento@uniforteseguros.com.br',
+      '2026-12-11T05:06:05Z',
+      'FATURAMENTO  11/2026 – Ação',
+    )
+    const b = chaveFatura(
+      'faturamento@uniforteseguros.com.br',
+      '2026-12-11T05:06:05.000Z',
+      'faturamento 11/2026 – acao',
+    )
+    expect(a).toBe(b)
+    expect(chaveFatura('f@x', '2026-12-11T05:06:06Z', 'FATURAMENTO')).not.toBe(
+      chaveFatura('f@x', '2026-12-11T05:06:05Z', 'FATURAMENTO'),
+    )
+  })
+  it('varredura começa no mês anterior, nunca antes de dezembro/2026', () => {
+    expect(inicioVarredura('2026-12-11')).toBe('2026-12-01T03:00:00Z')
+    expect(inicioVarredura('2027-01-05')).toBe('2026-12-01T03:00:00Z')
+    expect(inicioVarredura('2027-03-20')).toBe('2027-02-01T03:00:00Z')
   })
 })
