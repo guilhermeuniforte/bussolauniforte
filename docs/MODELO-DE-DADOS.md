@@ -228,3 +228,14 @@ secreta); `rotina_lembretes_agenda()` passou a pôr o lembrete na fila de e-mail
 | `contatos_cliente`    | + data_nascimento                                                                   | aniversário dos contatos     |
 
 `aniversariantes(inicio, fim)` devolve também origem (cliente/contato/pessoa), vinculo e cliente_id.
+
+### Módulo 25.3 — Fila de faturas
+
+| Tabela                       | Campos principais                                                                                                                                                                                                                                                                                                            | Observações                                                                  |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| `faturas_fila`               | chave (única: remetente + hora + assunto), usuario_id (caixa de onde ler), mensagem_id, pasta (entrada/enviados), assunto, remetente, remetente_nome, enviado_em, email_link, situacao (pendente, processando, identificada, sem_apolice, erro, dispensada), tentativas, proxima_tentativa_em, ultimo_erro, faturas_marcadas | RLS: usuários ativos leem; gravação só pela chave secreta; retenção 180 dias |
+| `integracoes_outlook` (novo) | faturas_varredura_em                                                                                                                                                                                                                                                                                                         | última varredura diária da caixa                                             |
+
+Funções: `fatura_fila_enfileirar()`, `fatura_fila_proximos()`, `fatura_fila_concluir()` (só a rotina),
+`faturas_nao_identificadas(p_mes)`, `faturas_fila_aguardando()`, `fatura_fila_dispensar()`,
+`rotina_faturas_fila()` (pg_cron `bussola-faturas-fila`, a cada 5 min).

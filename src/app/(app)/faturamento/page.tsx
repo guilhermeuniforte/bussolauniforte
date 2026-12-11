@@ -7,6 +7,7 @@ import { CabecalhoPagina } from '@/components/padroes/cabecalho-pagina'
 import { CarregandoLista } from '@/components/padroes/estados'
 import { contextoClientes } from '@/features/clientes/dados'
 import { ListaFaturas } from '@/features/faturamento/componentes/lista-faturas'
+import { NaoIdentificadas } from '@/features/faturamento/componentes/nao-identificadas'
 import {
   competenciaDoMes,
   lerFiltroFatura,
@@ -41,7 +42,11 @@ async function Conteudo({ searchParams }: { searchParams: Params }) {
   const mes = lerMesFatura(texto(p.mes), hojeSP())
   const competencia = competenciaDoMes(mes)
   const { supabase } = await contextoClientes()
-  const { data } = await supabase.rpc('faturas_do_mes', { p_competencia: competencia })
+  const [{ data }, { data: naoIdentificadas }, { data: aguardando }] = await Promise.all([
+    supabase.rpc('faturas_do_mes', { p_competencia: competencia }),
+    supabase.rpc('faturas_nao_identificadas', { p_mes: `${mes}-01` }),
+    supabase.rpc('faturas_fila_aguardando'),
+  ])
   const linhas = data ?? []
   const r = resumir(linhas)
   const pct = percentualEnviadas(r)
@@ -96,6 +101,8 @@ async function Conteudo({ searchParams }: { searchParams: Params }) {
           <div className="bg-status-ok h-full rounded-full" style={{ width: `${pct}%` }} />
         </div>
       </section>
+
+      <NaoIdentificadas emails={naoIdentificadas ?? []} aguardando={aguardando ?? 0} />
 
       <ListaFaturas
         linhas={linhas}

@@ -2,12 +2,7 @@ import 'server-only'
 import { criarClienteServico } from '@/lib/supabase/cliente-servico'
 import { destinatariosExternos } from '@/features/faturamento/fatura-email'
 import { ErroMicrosoft, graph } from '../microsoft'
-import {
-  DOMINIO_INTERNO,
-  inicioDoMesSP,
-  registrarFaturasDoEmail,
-  type MensagemFatura,
-} from './faturas'
+import { DOMINIO_INTERNO, enfileirarFatura, inicioDoMesSP, type MensagemFatura } from './faturas'
 import { reconhecer, type ContextoEmail } from './reconhecer'
 
 /** Categorias que viram caso em andamento (Módulo 26). */
@@ -101,8 +96,8 @@ export async function processarEnviados(
         if (caso) res.andamentos++
       }
 
-      // Faturamento (Módulos 25 e 25.1): fatura com o nº da apólice, valor lido do PDF.
-      res.faturas += await registrarFaturasDoEmail(db, token, usuarioId, msg)
+      // Faturamento (Módulo 25.3): só entra na fila; a rotina /api/rotinas/faturas lê o PDF.
+      if (await enfileirarFatura(db, usuarioId, msg, 'enviados')) res.faturas++
     }
     if (interrompido) {
       proximo = url

@@ -500,6 +500,75 @@ export type Database = {
           { foreignKeyName: 'faturas_apolice_id_fkey'; columns: ['apolice_id']; isOneToOne: false; referencedRelation: 'apolices'; referencedColumns: ['id'] },
         ]
       }
+      faturas_fila: {
+        Row: {
+          assunto: string
+          chave: string
+          criado_em: string
+          email_link: string | null
+          enviado_em: string
+          faturas_marcadas: number
+          id: string
+          mensagem_id: string
+          pasta: string
+          processado_em: string | null
+          proxima_tentativa_em: string
+          remetente: string
+          remetente_nome: string | null
+          situacao: string
+          tentativas: number
+          ultimo_erro: string | null
+          usuario_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          assunto?: string
+          chave: string
+          criado_em?: string
+          email_link?: string | null
+          enviado_em: string
+          faturas_marcadas?: number
+          id?: string
+          mensagem_id: string
+          pasta: string
+          processado_em?: string | null
+          proxima_tentativa_em?: string
+          remetente?: string
+          remetente_nome?: string | null
+          situacao?: string
+          tentativas?: number
+          ultimo_erro?: string | null
+          usuario_id: string
+        }
+        Update: {
+          assunto?: string
+          chave?: string
+          criado_em?: string
+          email_link?: string | null
+          enviado_em?: string
+          faturas_marcadas?: number
+          id?: string
+          mensagem_id?: string
+          pasta?: string
+          processado_em?: string | null
+          proxima_tentativa_em?: string
+          remetente?: string
+          remetente_nome?: string | null
+          situacao?: string
+          tentativas?: number
+          ultimo_erro?: string | null
+          usuario_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "faturas_fila_usuario_id_fkey"
+            columns: ["usuario_id"]
+            isOneToOne: false
+            referencedRelation: "perfis"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       cliente_corretores: {
         Row: { id: string; cliente_id: string; corretor_id: string; criado_em: string }
         Insert: { id?: string; cliente_id: string; corretor_id: string; criado_em?: string }
@@ -2763,6 +2832,7 @@ export type Database = {
           emails_delta_link: string | null
           enviados_delta_link: string | null
           faturas_entrada_delta_link: string | null
+          faturas_varredura_em: string | null
           emails_ultima_leitura: string | null
         }
         Insert: {
@@ -2781,6 +2851,7 @@ export type Database = {
           emails_delta_link?: string | null
           enviados_delta_link?: string | null
           faturas_entrada_delta_link?: string | null
+          faturas_varredura_em?: string | null
           emails_ultima_leitura?: string | null
         }
         Update: {
@@ -2799,6 +2870,7 @@ export type Database = {
           emails_delta_link?: string | null
           enviados_delta_link?: string | null
           faturas_entrada_delta_link?: string | null
+          faturas_varredura_em?: string | null
           emails_ultima_leitura?: string | null
         }
         Relationships: []
@@ -4077,9 +4149,72 @@ export type Database = {
           ultimo_resumo: string | null
         }[]
       }
+      rotina_faturas_fila: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       rotina_status_clientes: {
         Args: Record<PropertyKey, never>
         Returns: Json
+      }
+      fatura_fila_concluir: {
+        Args: {
+          p_erro: string
+          p_id: string
+          p_marcadas: number
+          p_situacao: string
+        }
+        Returns: undefined
+      }
+      fatura_fila_dispensar: { Args: { p_id: string }; Returns: undefined }
+      fatura_fila_enfileirar: {
+        Args: { p: Json; p_usuario: string }
+        Returns: boolean
+      }
+      fatura_fila_proximos: {
+        Args: { p_limite?: number }
+        Returns: {
+          assunto: string
+          chave: string
+          criado_em: string
+          email_link: string | null
+          enviado_em: string
+          faturas_marcadas: number
+          id: string
+          mensagem_id: string
+          pasta: string
+          processado_em: string | null
+          proxima_tentativa_em: string
+          remetente: string
+          remetente_nome: string | null
+          situacao: string
+          tentativas: number
+          ultimo_erro: string | null
+          usuario_id: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "faturas_fila"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
+      faturas_fila_aguardando: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      faturas_nao_identificadas: {
+        Args: { p_mes: string }
+        Returns: {
+          assunto: string
+          email_link: string | null
+          enviado_em: string
+          id: string
+          remetente: string
+          remetente_nome: string | null
+          situacao: string
+          ultimo_erro: string | null
+        }[]
       }
       faturas_do_mes: {
         Args: { p_competencia: string }

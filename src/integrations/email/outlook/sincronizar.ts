@@ -13,7 +13,8 @@ import {
 import { processarEnviados, type ResultadoEnviados } from './emails/enviados'
 import { processarFaturasEntrada } from './emails/faturas'
 import { processarEmails, type ResultadoEmails } from './emails/processar'
-import { ErroMicrosoft, graph, podeLerEmails, renovarToken } from './microsoft'
+import { ErroMicrosoft, graph, podeLerEmails } from './microsoft'
+import { tokensDoUsuario } from './token'
 
 export type ResultadoSinc = {
   enviados: number
@@ -57,12 +58,7 @@ export async function sincronizarUsuario(
   if (!conexao?.ativo) return { ...resultado, erro: 'Outlook não conectado.' }
 
   try {
-    const { data: refresh } = await db.rpc('outlook_token', { p_usuario: usuarioId })
-    if (!refresh) throw new ErroMicrosoft('Conexão sem token.', 401, 'invalid_grant')
-    const tokens = await renovarToken(refresh)
-    if (tokens.refresh_token && tokens.refresh_token !== refresh) {
-      await db.rpc('outlook_trocar_token', { p_usuario: usuarioId, p_token: tokens.refresh_token })
-    }
+    const tokens = await tokensDoUsuario(db, usuarioId)
     const token = tokens.access_token
     // Leitura de e-mails liga sozinha quando a TI concede Mail.Read (a partir de agora, sem o passado).
     let emails = conexao.emails_ativo
@@ -208,8 +204,8 @@ export async function sincronizarUsuario(
       })
       .eq('usuario_id', usuarioId)
 
-    // 4) Itens enviados: faturas mandadas aos clientes (Módulo 25). Vai antes da caixa de
-    // entrada, com fatia de tempo própria, para não ficar sem vez quando a caixa está cheia.
+    // 4) Itens enviados (faturas e casos em andamento) e caixa de entrada só para faturas. As
+    // faturas só entram na fila aqui (sem baixar nada); a rotina /api/rotinas/faturas lê os PDFs.
     if (emails && podeLerEmails(tokens) && Date.now() < prazo) {
       resultado.faturas = await processarEnviados(
         usuarioId,
