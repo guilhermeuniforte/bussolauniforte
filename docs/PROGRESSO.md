@@ -272,3 +272,7 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
 - **09/12/2026 — Módulo 25.2 (ajustes da releitura):** lembretes de pagamento não marcam fatura; mês da
   averbação lido da própria fatura (PDF ou nome do arquivo). Desfeitas as 16 marcações por lembrete e
   CJ Transportes passada para outubro.
+- **10/12/2026 — Módulo 28 (renovações em 90 dias e status automático):** nova aba "Próximos 90 dias"
+  em Renovações (blocos com histórico, etapa pelos e-mails, anotação); renovações criadas sozinhas;
+  cliente ativo/inativo automático (triggers + rotina diária); Faturamento a partir de dez/26.
+  Migration `renovacoes_90_status_clientes` só na homologação; pgTAP 9/9; 264 testes de unidade.

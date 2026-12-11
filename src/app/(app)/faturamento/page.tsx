@@ -12,6 +12,7 @@ import {
   lerFiltroFatura,
   lerMesFatura,
   navegarMes,
+  PRIMEIRO_MES_FATURA,
   percentualEnviadas,
   resumir,
   tituloMes,
@@ -48,11 +49,17 @@ async function Conteudo({ searchParams }: { searchParams: Params }) {
   return (
     <div className="space-y-5">
       <nav aria-label="Mês" className="flex flex-wrap items-center gap-2">
-        <Button asChild size="sm" variant="fantasma" aria-label="Mês anterior">
-          <Link href={`/faturamento?mes=${navegarMes(mes, -1)}`}>
+        {mes > PRIMEIRO_MES_FATURA ? (
+          <Button asChild size="sm" variant="fantasma" aria-label="Mês anterior">
+            <Link href={`/faturamento?mes=${navegarMes(mes, -1)}`}>
+              <ChevronLeft aria-hidden />
+            </Link>
+          </Button>
+        ) : (
+          <Button size="sm" variant="fantasma" aria-label="Mês anterior" disabled>
             <ChevronLeft aria-hidden />
-          </Link>
-        </Button>
+          </Button>
+        )}
         <div className="min-w-48 text-center">
           <p className="font-medium first-letter:uppercase">Faturas de {tituloMes(mes)}</p>
           <p className="text-muted-foreground text-xs">

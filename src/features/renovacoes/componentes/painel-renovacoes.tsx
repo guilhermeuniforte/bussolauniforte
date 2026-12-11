@@ -281,7 +281,7 @@ export function PainelRenovacoes({
               size="sm"
               variant={visao === 'quadro' ? 'secundario' : 'fantasma'}
               aria-pressed={visao === 'quadro'}
-              onClick={() => aplicar({ visao: null })}
+              onClick={() => aplicar({ visao: 'quadro' })}
             >
               <Columns3 aria-hidden /> Quadro
             </Button>

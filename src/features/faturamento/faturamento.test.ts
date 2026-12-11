@@ -35,6 +35,8 @@ describe('mês das faturas', () => {
     expect(lerMesFatura('2027-03', '2026-12-09')).toBe('2027-03')
     expect(lerMesFatura('2027-13', '2026-12-09')).toBe('2026-12')
     expect(lerMesFatura(undefined, '2026-12-09')).toBe('2026-12')
+    expect(lerMesFatura('2026-11', '2026-12-09')).toBe('2026-12')
+    expect(lerMesFatura('2025-06', '2026-12-09')).toBe('2026-12')
     expect(lerFiltroFatura('pendente')).toBe('pendente')
     expect(lerFiltroFatura('x')).toBe('todas')
   })

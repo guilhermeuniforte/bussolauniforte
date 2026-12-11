@@ -157,6 +157,9 @@ Funções: `salvar_apolice()` (apólice + divisão, confere 100%), `aplicar_endo
 | `rotinas_execucoes`        | rotina, iniciado/concluido_em, status, detalhes                                                                                                                                                    | só admin lê                                                                           |
 
 Funções: `rotina_renovacoes(p_hoje)` (pg_cron 07:00), `criar_renovacao()`, `buscar_renovacoes()`,
+`renovacoes_proximas(p_dias)` e `renovacao_anotar()` (M28: lista de 90 dias com histórico),
+`rotina_status_clientes()` (pg_cron `bussola-status-clientes`; status ativo/inativo automático e
+renovações dos próximos 90 dias),
 `indicadores_renovacoes()`, `marcar_notificacoes_lidas()`, `registrar_push()`, `chave_publica_push()`,
 `notificacao_teste()`, `disparar_envio_push()` (pg_cron a cada 15 min → função de borda `enviar-push`);
 só para o servidor: `push_configuracao()`, `push_salvar_chaves()`, `push_preparar()`, `push_concluir()`.
