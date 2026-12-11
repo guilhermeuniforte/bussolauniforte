@@ -438,6 +438,84 @@ export type Database = {
           { foreignKeyName: 'pessoas_aniversario_cliente_id_fkey'; columns: ['cliente_id']; isOneToOne: false; referencedRelation: 'clientes'; referencedColumns: ['id'] },
         ]
       }
+      ia_config: {
+        Row: {
+          atualizado_em: string
+          atualizado_por: string | null
+          cotacao_dolar: number
+          id: boolean
+          ligada: boolean
+          modelo: string
+        }
+        ComputedFields: never
+        Insert: {
+          atualizado_em?: string
+          atualizado_por?: string | null
+          cotacao_dolar?: number
+          id?: boolean
+          ligada?: boolean
+          modelo?: string
+        }
+        Update: {
+          atualizado_em?: string
+          atualizado_por?: string | null
+          cotacao_dolar?: number
+          id?: boolean
+          ligada?: boolean
+          modelo?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ia_config_atualizado_por_fkey"
+            columns: ["atualizado_por"]
+            isOneToOne: false
+            referencedRelation: "perfis"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ia_uso: {
+        Row: {
+          criado_em: string
+          custo_brl: number
+          custo_usd: number
+          id: number
+          modelo: string
+          tokens_entrada: number
+          tokens_saida: number
+          usuario_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          criado_em?: string
+          custo_brl?: number
+          custo_usd?: number
+          id?: never
+          modelo: string
+          tokens_entrada?: number
+          tokens_saida?: number
+          usuario_id?: string | null
+        }
+        Update: {
+          criado_em?: string
+          custo_brl?: number
+          custo_usd?: number
+          id?: never
+          modelo?: string
+          tokens_entrada?: number
+          tokens_saida?: number
+          usuario_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ia_uso_usuario_id_fkey"
+            columns: ["usuario_id"]
+            isOneToOne: false
+            referencedRelation: "perfis"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       faturas: {
         Row: {
           id: string
@@ -4226,6 +4304,30 @@ export type Database = {
           situacao: string
           ultimo_erro: string | null
         }[]
+      }
+      ia_gasto_mes: { Args: Record<PropertyKey, never>; Returns: number }
+      ia_registrar_uso: {
+        Args: {
+          p_custo_usd: number
+          p_entrada: number
+          p_modelo: string
+          p_saida: number
+        }
+        Returns: undefined
+      }
+      ia_resumo_mes: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          conversas: number
+          custo_brl: number
+          tokens_entrada: number
+          tokens_saida: number
+          usuario: string
+        }[]
+      }
+      ia_salvar_config: {
+        Args: { p_cotacao: number; p_ligada: boolean; p_modelo: string }
+        Returns: undefined
       }
       faturas_do_mes: {
         Args: { p_competencia: string }
