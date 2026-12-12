@@ -248,3 +248,9 @@ Funções: `fatura_fila_enfileirar()`, `fatura_fila_proximos()`, `fatura_fila_co
 | `ia_uso`    | usuario_id, criado_em, modelo, tokens_entrada, tokens_saida, custo_usd, custo_brl | sem texto de perguntas/respostas; admin lê tudo, cada um o seu; 13 meses |
 
 Funções: `ia_registrar_uso()`, `ia_gasto_mes()`, `ia_resumo_mes()` (admin), `ia_salvar_config()` (admin).
+
+### Módulo 31 — Telefones úteis
+
+| Tabela            | Campos principais                                                | Observações                                                                                                 |
+| ----------------- | ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `telefones_uteis` | seguradora_id (vazio = Uniforte), nome, descricao, numero, ordem | todos leem; telefone de seguradora só o admin grava; telefone da Uniforte qualquer usuário ativo; auditoria |

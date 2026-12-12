@@ -16,6 +16,7 @@ export type Intencao =
   | { tipo: 'oportunidades' }
   | { tipo: 'comissao_mes' }
   | { tipo: 'metas' }
+  | { tipo: 'telefones'; termo: string }
   | { tipo: 'buscar_cliente'; termo: string }
   | { tipo: 'buscar_apolice'; termo: string }
   | { tipo: 'criar_tarefa'; titulo: string; prazo: string | null; hora: string | null }
@@ -449,6 +450,24 @@ export function interpretar(fraseOriginal: string, hoje = hojeSP()): Intencao {
   if (PLACA.test(limpo) && limpo.replace(/[^a-z0-9]/g, '').length === 7)
     return { tipo: 'buscar_apolice', termo: limpo }
 
+  // Telefones úteis (Módulo 31): "0800 da Porto", "telefone de sinistro de carga", "assistência 24h".
+  if (
+    /\b(0800|telefones?|fones?|numeros? de (assistencia|sinistro|atendimento)|assistencia 24|guincho|contato d[aoe]s?)\b/.test(
+      limpo,
+    ) &&
+    !/^(criar|crie|cria|marcar|marque|agendar|agende|ligar|ligue)\b/.test(limpo)
+  ) {
+    const termo = limpo
+      .replace(
+        /\b(qual|quais|e|o|a|os|as|me|passa|passe|manda|mande|da|do|de|das|dos|para|pra|um|uma|numero|numeros|telefone|telefones|fone|fones|contato|contatos|24h|24|horas|0800|atendimento|assistencia)\b/g,
+        ' ',
+      )
+      .replace(/[^a-z0-9 ]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim()
+    return { tipo: 'telefones', termo }
+  }
+
   // Consultas.
   if (/\brenova(cao|coes|r|ndo)?\b|\bvencimentos?\b|\bvencem\b/.test(limpo))
     return { tipo: 'renovacoes', periodo: acharPeriodo(limpo, hoje, '30dias') }
@@ -497,6 +516,7 @@ export const EXEMPLOS = [
   'Marcar reunião com a Uniforte sexta às 15h',
   'Como estão minhas metas',
   'Sinistros em andamento',
+  'Qual o 0800 da Porto?',
   'Abrir financeiro',
 ]
 
@@ -514,6 +534,8 @@ export function deveUsarIA(frase: string, intencao: Intencao): boolean {
   if (!n) return false
   if (intencao.tipo === 'desconhecido') return true
   if (intencao.tipo === 'ajuda') return false
+  // Telefones: as regras acham pela seguradora/descrição, sem custo.
+  if (intencao.tipo === 'telefones') return false
   if (frase.includes('?') || MARCAS_DE_PERGUNTA.test(n)) return true
   // Tarefa/compromisso/abrir tela: as regras já extraem título, data e hora.
   if (['criar_tarefa', 'criar_compromisso', 'navegar'].includes(intencao.tipo)) return false

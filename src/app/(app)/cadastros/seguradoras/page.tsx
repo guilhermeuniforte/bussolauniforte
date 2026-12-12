@@ -10,11 +10,13 @@ async function Conteudo() {
   const { supabase, podeEditar } = await contextoCadastros()
   const { data } = await supabase
     .from('seguradoras')
-    .select('*, contatos_seguradora(count)')
+    .select('*, contatos_seguradora(count), telefones_uteis(numero, ordem)')
     .order('nome')
-  const seguradoras = (data ?? []).map(({ contatos_seguradora, ...s }) => ({
+  const seguradoras = (data ?? []).map(({ contatos_seguradora, telefones_uteis, ...s }) => ({
     ...s,
     contatos: (contatos_seguradora as unknown as { count: number }[])[0]?.count ?? 0,
+    // O primeiro número (pela ordem) aparece na lista; os demais ficam na ficha da seguradora.
+    assistencia: [...(telefones_uteis ?? [])].sort((a, b) => a.ordem - b.ordem)[0]?.numero ?? null,
   }))
   return <ListaSeguradoras seguradoras={seguradoras} podeEditar={podeEditar} />
 }

@@ -7,6 +7,7 @@ import {
   Download,
   FileSpreadsheet,
   Palette,
+  Phone,
   ShieldAlert,
   Sparkles,
   UserRound,
@@ -63,6 +64,12 @@ async function Conteudo() {
           titulo="Instalar o app"
           texto="Use no celular como aplicativo"
           icone={Download}
+        />
+        <Atalho
+          href="/configuracoes/telefones"
+          titulo="Telefones úteis da Uniforte"
+          texto="0800 de sinistro e contatos da Uniforte"
+          icone={Phone}
         />
         <Atalho
           href="/configuracoes/integracoes"
