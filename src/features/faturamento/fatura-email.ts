@@ -120,6 +120,38 @@ export type Boleto = {
 }
 
 /**
+ * Teto de sanidade para o valor de uma fatura mensal (R$ 2 milhões). Acima disso é leitura errada
+ * do PDF (números grudados), não fatura: o valor fica em branco para ser lançado à mão.
+ */
+export const VALOR_MAXIMO_FATURA = 2_000_000
+
+/** Dígito verificador módulo 10 (campos da linha digitável do boleto). */
+function modulo10(numeros: string) {
+  let soma = 0
+  let peso = 2
+  for (let i = numeros.length - 1; i >= 0; i--) {
+    const p = Number(numeros[i]) * peso
+    soma += Math.floor(p / 10) + (p % 10)
+    peso = peso === 2 ? 1 : 2
+  }
+  return (10 - (soma % 10)) % 10
+}
+
+/**
+ * Só aceita a linha digitável de boleto bancário de verdade: moeda real (9) e os três campos com
+ * o dígito verificador certo. Sem isso, uma sequência de números qualquer do PDF virava "valor"
+ * (houve fatura lida como R$ 923 milhões).
+ */
+export function linhaDigitavelValida(dig: string): boolean {
+  if (!/^\d{47}$/.test(dig) || dig[3] !== '9') return false
+  return (
+    modulo10(dig.slice(0, 9)) === Number(dig[9]) &&
+    modulo10(dig.slice(10, 20)) === Number(dig[20]) &&
+    modulo10(dig.slice(21, 31)) === Number(dig[31])
+  )
+}
+
+/**
  * Lê valor e vencimento de uma fatura/boleto em texto (PDF ou corpo do e-mail). O valor é
  * sempre o do BOLETO quando ele existe:
  * 1º a linha digitável (47 dígitos: os 10 últimos são o valor em centavos e os 4 antes, o fator
@@ -133,10 +165,10 @@ export function lerBoleto(texto: string, referencia: string): Boleto {
   const linha = /\b\d{5}[.\s]?\d{5}\s*\d{5}[.\s]?\d{6}\s*\d{5}[.\s]?\d{6}\s*\d\s*\d{14}\b/.exec(
     texto,
   )
-  if (linha) {
+  if (linha && linhaDigitavelValida(linha[0].replace(/\D/g, ''))) {
     const dig = linha[0].replace(/\D/g, '')
     const valor = Number(dig.slice(37)) / 100
-    if (valor > 0) r.valor = valor
+    if (valor > 0 && valor <= VALOR_MAXIMO_FATURA) r.valor = valor
     r.vencimento = vencimentoPeloFator(Number(dig.slice(33, 37)), referencia)
   }
   const dinheiro = String.raw`(?:R\$\s*)?(\d{1,3}(?:\.\d{3})*,\d{2})`
@@ -147,7 +179,7 @@ export function lerBoleto(texto: string, referencia: string): Boleto {
       const trecho = texto.slice(m.index! + m[0].length, m.index! + m[0].length + 160)
       for (const v of trecho.matchAll(new RegExp(dinheiro, 'g'))) {
         const n = valorBr(v[1]!)
-        if (n > 0 && (maior === null || n > maior)) maior = n
+        if (n > 0 && n <= VALOR_MAXIMO_FATURA && (maior === null || n > maior)) maior = n
       }
     }
     return maior
