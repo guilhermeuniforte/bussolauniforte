@@ -178,6 +178,11 @@ describe('e-mail de fatura enviado', () => {
     expect(lerBoleto(t, '2026-12-05').valor).toBe(1073.8)
     expect(linhaDigitavelValida('34191790010104351004791020150008116560000123456')).toBe(true)
     expect(linhaDigitavelValida('34191790020104351004891020150009116569232098133')).toBe(false)
+    // Números grudados no PDF ("991.342.697,58") não viram valor.
+    expect(lerBoleto('Valor total 991.342.697,58', '2026-12-05').valor).toBe(null)
+    expect(lerBoleto('Valor total 991.342.697,58 Valor total 1.073,80', '2026-12-05').valor).toBe(
+      1073.8,
+    )
   })
   it('sem linha digitável, usa os rótulos do boleto e do e-mail', () => {
     const b = lerBoleto(

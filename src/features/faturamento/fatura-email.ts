@@ -119,6 +119,12 @@ export type Boleto = {
   iof: number | null
 }
 
+/**
+ * Teto de sanidade para o valor de uma fatura mensal (R$ 2 milhões). Acima disso é leitura errada
+ * do PDF (números grudados), não fatura: o valor fica em branco para ser lançado à mão.
+ */
+export const VALOR_MAXIMO_FATURA = 2_000_000
+
 /** Dígito verificador módulo 10 (campos da linha digitável do boleto). */
 function modulo10(numeros: string) {
   let soma = 0
@@ -162,7 +168,7 @@ export function lerBoleto(texto: string, referencia: string): Boleto {
   if (linha && linhaDigitavelValida(linha[0].replace(/\D/g, ''))) {
     const dig = linha[0].replace(/\D/g, '')
     const valor = Number(dig.slice(37)) / 100
-    if (valor > 0) r.valor = valor
+    if (valor > 0 && valor <= VALOR_MAXIMO_FATURA) r.valor = valor
     r.vencimento = vencimentoPeloFator(Number(dig.slice(33, 37)), referencia)
   }
   const dinheiro = String.raw`(?:R\$\s*)?(\d{1,3}(?:\.\d{3})*,\d{2})`
@@ -173,7 +179,7 @@ export function lerBoleto(texto: string, referencia: string): Boleto {
       const trecho = texto.slice(m.index! + m[0].length, m.index! + m[0].length + 160)
       for (const v of trecho.matchAll(new RegExp(dinheiro, 'g'))) {
         const n = valorBr(v[1]!)
-        if (n > 0 && (maior === null || n > maior)) maior = n
+        if (n > 0 && n <= VALOR_MAXIMO_FATURA && (maior === null || n > maior)) maior = n
       }
     }
     return maior
