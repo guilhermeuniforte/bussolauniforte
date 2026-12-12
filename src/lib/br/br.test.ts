@@ -7,6 +7,7 @@ import {
   documentoValido,
   moedaParaNumero,
   placaValida,
+  telefoneUtilValido,
   telefoneValido,
 } from './validacoes'
 import {
@@ -18,6 +19,7 @@ import {
   mascaraMoeda,
   mascaraPlaca,
   mascaraTelefone,
+  mascaraTelefoneUtil,
 } from './mascaras'
 
 describe('CPF', () => {
@@ -89,5 +91,23 @@ describe('placa, CEP, telefone, data e moeda', () => {
     expect(mascaraMoeda('')).toBe('')
     expect(moedaParaNumero('R$ 1.234,56')).toBe(1234.56)
     expect(moedaParaNumero('abc')).toBeNull()
+  })
+})
+
+describe('telefone de atendimento (Módulo 31)', () => {
+  it('aceita 0800, 4004 e o telefone comum', () => {
+    expect(telefoneUtilValido('0800-770-9400')).toBe(true)
+    expect(telefoneUtilValido('0300 789 1234')).toBe(true)
+    expect(telefoneUtilValido('4004-1234')).toBe(true)
+    expect(telefoneUtilValido('3003-4321')).toBe(true)
+    expect(telefoneUtilValido('(31) 3333-4444')).toBe(true)
+    expect(telefoneUtilValido('(31) 98888-7777')).toBe(true)
+    expect(telefoneUtilValido('0800-770-940')).toBe(false)
+    expect(telefoneUtilValido('5004-1234')).toBe(false)
+  })
+  it('formata conforme o tipo', () => {
+    expect(mascaraTelefoneUtil('08007709400')).toBe('0800-770-9400')
+    expect(mascaraTelefoneUtil('40041234')).toBe('4004-1234')
+    expect(mascaraTelefoneUtil('31988887777')).toBe('(31) 98888-7777')
   })
 })

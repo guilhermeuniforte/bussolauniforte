@@ -302,3 +302,10 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
   unificados e tarefa com várias pessoas. Migration `tarefa_participantes` só na homologação; pgTAP 3/3.
 - **11/12/2026 — Módulo 29C:** Em andamento em lista com status e janela de histórico; "Últimas
   enviadas" no Faturamento. Sem migration.
+- **12/12/2026 — Planilha de movimentos 2026 da Uniforte:** 41 clientes e 398 apólices que faltavam
+  (320 vencidas, 78 vigentes marcadas "conferir se está ativa"), 552 divisões e 232 renovações
+  ligadas; 196 e-mails de fatura sem apólice reprocessados (todos resolvidos ou dispensados).
+- **12/12/2026 — Módulo 31 (telefones úteis):** assistência 24h com vários números em cada
+  seguradora; Configurações → Telefones úteis da Uniforte (0800 de sinistro de transporte/carga e
+  contatos com nome, telefone e função); números na ficha da apólice e no sinistro; Jarvis responde
+  "0800 da Porto". Migration `telefones_uteis` só na homologação; pgTAP 6/6; 293 testes de unidade.

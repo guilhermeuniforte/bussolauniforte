@@ -26,6 +26,8 @@ import {
   type EtapaSinistro,
 } from '@/features/sinistros/esquemas'
 import { formatarData, formatarMoeda } from '@/lib/formatadores'
+import { TelefonesCompactos } from '@/features/telefones/componentes/telefones'
+import { telefonesDaSeguradora, telefonesDaUniforte } from '@/features/telefones/dados'
 
 export const metadata: Metadata = { title: 'Sinistro' }
 
@@ -64,6 +66,13 @@ async function Conteudo({ params, searchParams }: Props) {
   if (!s) notFound()
   const etapa = s.etapa as EtapaSinistro
   const a = s.apolices
+  // Telefones para o aviso: assistência da seguradora e, em transporte, o 0800 da Uniforte.
+  const [telefonesSeguradora, telefonesUniforte] = await Promise.all([
+    a?.seguradora_id ? telefonesDaSeguradora(supabase, a.seguradora_id) : Promise.resolve([]),
+    a?.ramos?.grupo === 'transportes'
+      ? telefonesDaUniforte(supabase).then((t) => t.atendimento)
+      : Promise.resolve([]),
+  ])
   const tiposDoc = (() => {
     const aviso = tipos.find((t) => t.nome === 'Aviso de sinistro')
     return aviso ? [aviso, ...tipos.filter((t) => t !== aviso)] : tipos
@@ -157,6 +166,18 @@ async function Conteudo({ params, searchParams }: Props) {
               </Linha>
             </dl>
           </Card>
+          {(telefonesSeguradora.length > 0 || telefonesUniforte.length > 0) && (
+            <Card className="space-y-4 p-5">
+              <TelefonesCompactos
+                titulo="Sinistro de transporte/carga – Uniforte 24h"
+                telefones={telefonesUniforte}
+              />
+              <TelefonesCompactos
+                titulo={`Assistência ${a?.seguradoras?.nome ?? 'da seguradora'}`}
+                telefones={telefonesSeguradora}
+              />
+            </Card>
+          )}
           {(s.descricao || s.terceiros) && (
             <Card className="space-y-3 p-5 text-sm">
               {s.descricao && (

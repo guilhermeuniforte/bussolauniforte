@@ -33,7 +33,7 @@ export async function carregarSinistro(supabase: Cliente, id: string) {
   const { data } = await supabase
     .from('sinistros')
     .select(
-      '*, clientes(id, nome), apolices(id, numero_apolice, numero_proposta, ramo_id, seguradoras(nome), ramos(nome)), tipos_sinistro(id, nome), responsavel:perfis!sinistros_responsavel_id_fkey(id, nome), itens_apolice(id, descricao)',
+      '*, clientes(id, nome), apolices(id, numero_apolice, numero_proposta, ramo_id, seguradora_id, seguradoras(nome), ramos(nome, grupo)), tipos_sinistro(id, nome), responsavel:perfis!sinistros_responsavel_id_fkey(id, nome), itens_apolice(id, descricao)',
     )
     .eq('id', id)
     .maybeSingle()

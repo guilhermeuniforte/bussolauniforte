@@ -43,6 +43,14 @@ export function mascaraTelefone(v: string): string {
   return d.length <= 10 ? aplicarMolde(d, '(99) 9999-9999') : aplicarMolde(d, '(99) 99999-9999')
 }
 
+/** Telefone de atendimento: 0800-770-9400, 4004-1234 ou o telefone comum com DDD. */
+export function mascaraTelefoneUtil(v: string): string {
+  const d = soDigitos(v)
+  if (/^0[3589]/.test(d)) return aplicarMolde(d.slice(0, 11), '9999-999-9999')
+  if (/^[34]00/.test(d) && d.length <= 8) return aplicarMolde(d, '9999-9999')
+  return mascaraTelefone(d)
+}
+
 export const mascaraCep = (v: string) => aplicarMolde(soDigitos(v), '99999-999')
 
 /** Placa antiga (ABC-1234) ou Mercosul (ABC1D23), decidida pelo 5º caractere. */
@@ -69,13 +77,14 @@ export function mascaraMoeda(v: string): string {
 }
 
 export type TipoMascara =
-  'cpf' | 'cnpj' | 'cpf-cnpj' | 'telefone' | 'cep' | 'placa' | 'data' | 'moeda'
+  'cpf' | 'cnpj' | 'cpf-cnpj' | 'telefone' | 'telefone-util' | 'cep' | 'placa' | 'data' | 'moeda'
 
 export const MASCARAS: Record<TipoMascara, (v: string) => string> = {
   cpf: mascaraCpf,
   cnpj: mascaraCnpj,
   'cpf-cnpj': mascaraCpfCnpj,
   telefone: mascaraTelefone,
+  'telefone-util': mascaraTelefoneUtil,
   cep: mascaraCep,
   placa: mascaraPlaca,
   data: mascaraData,

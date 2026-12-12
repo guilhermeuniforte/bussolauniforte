@@ -31,6 +31,9 @@ import { contextoClientes } from '@/features/clientes/dados'
 import { EnvioDocumentos } from '@/features/documentos/componentes/envio-documentos'
 import { ListaDocumentos } from '@/features/documentos/componentes/lista-documentos'
 import { documentosDaApolice, listarTipos } from '@/features/documentos/dados'
+import { Card } from '@/components/ui/card'
+import { TelefonesCompactos } from '@/features/telefones/componentes/telefones'
+import { telefonesDaSeguradora, telefonesDaUniforte } from '@/features/telefones/dados'
 
 export const metadata: Metadata = { title: 'Apólice' }
 
@@ -58,7 +61,7 @@ async function Detalhe({ params }: { params: Promise<{ id: string }> }) {
   const { data: a } = await supabase
     .from('apolices')
     .select(
-      '*, clientes(nome), seguradoras(nome), ramos(nome), produtos(nome), parceiros(nome), apolice_corretores(corretor_id, percentual, perfis(nome))',
+      '*, clientes(nome), seguradoras(nome), ramos(nome, grupo), produtos(nome), parceiros(nome), apolice_corretores(corretor_id, percentual, perfis(nome))',
     )
     .eq('id', id)
     .maybeSingle()
@@ -79,6 +82,8 @@ async function Detalhe({ params }: { params: Promise<{ id: string }> }) {
     parcelasFin,
     comissoesFin,
     sinistros,
+    telefonesSeguradora,
+    telefonesUniforte,
   ] = await Promise.all([
     supabase.from('itens_apolice').select('*').eq('apolice_id', id).order('criado_em'),
     supabase.from('coberturas').select('*').eq('apolice_id', id).order('criado_em'),
@@ -119,6 +124,10 @@ async function Detalhe({ params }: { params: Promise<{ id: string }> }) {
     supabase.rpc('buscar_parcelas', { p_apolice: id }),
     supabase.rpc('buscar_comissoes', { p_apolice: id }),
     buscarSinistros(supabase, { apolice: id }),
+    telefonesDaSeguradora(supabase, a.seguradora_id),
+    a.ramos?.grupo === 'transportes'
+      ? telefonesDaUniforte(supabase).then((t) => t.atendimento)
+      : Promise.resolve([]),
   ])
 
   const situacao = calcularSituacao(a, !!renovacao.data)
@@ -188,21 +197,37 @@ async function Detalhe({ params }: { params: Promise<{ id: string }> }) {
             valor: 'resumo',
             rotulo: 'Resumo',
             conteudo: (
-              <ResumoApolice
-                apolice={a}
-                cliente={a.clientes?.nome ?? ''}
-                seguradora={a.seguradoras?.nome ?? ''}
-                ramo={a.ramos?.nome ?? ''}
-                produto={a.produtos?.nome ?? null}
-                parceiro={a.parceiros?.nome ?? null}
-                corretores={corretores}
-                anterior={
-                  anterior.data ? { id: anterior.data.id, numero: numero(anterior.data) } : null
-                }
-                renovacao={
-                  renovacao.data ? { id: renovacao.data.id, numero: numero(renovacao.data) } : null
-                }
-              />
+              <div className="space-y-4">
+                <ResumoApolice
+                  apolice={a}
+                  cliente={a.clientes?.nome ?? ''}
+                  seguradora={a.seguradoras?.nome ?? ''}
+                  ramo={a.ramos?.nome ?? ''}
+                  produto={a.produtos?.nome ?? null}
+                  parceiro={a.parceiros?.nome ?? null}
+                  corretores={corretores}
+                  anterior={
+                    anterior.data ? { id: anterior.data.id, numero: numero(anterior.data) } : null
+                  }
+                  renovacao={
+                    renovacao.data
+                      ? { id: renovacao.data.id, numero: numero(renovacao.data) }
+                      : null
+                  }
+                />
+                {(telefonesSeguradora.length > 0 || telefonesUniforte.length > 0) && (
+                  <Card className="space-y-4 p-5">
+                    <TelefonesCompactos
+                      titulo={`Assistência ${a.seguradoras?.nome ?? 'da seguradora'}`}
+                      telefones={telefonesSeguradora}
+                    />
+                    <TelefonesCompactos
+                      titulo="Sinistro de transporte/carga – Uniforte 24h"
+                      telefones={telefonesUniforte}
+                    />
+                  </Card>
+                )}
+              </div>
             ),
           },
           {

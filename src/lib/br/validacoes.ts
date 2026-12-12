@@ -68,6 +68,17 @@ export function telefoneValido(valor: string): boolean {
   return (t.length === 10 && /^[2-5]/.test(t[2])) || (t.length === 11 && t[2] === '9')
 }
 
+/**
+ * Telefone de atendimento: o comum (com DDD), os gratuitos e especiais de 11 dígitos
+ * (0800, 0300, 0500, 0900) e os de capitais e regiões metropolitanas de 8 dígitos (3003, 4004...).
+ */
+export function telefoneUtilValido(valor: string): boolean {
+  const t = soDigitos(valor)
+  if (/^0[3589]00\d{7}$/.test(t)) return true
+  if (/^[34]00\d{5}$/.test(t)) return true
+  return telefoneValido(t)
+}
+
 /** Data dd/mm/aaaa que existe no calendário. Devolve a data em ISO (aaaa-mm-dd) ou null. */
 export function dataBrParaIso(valor: string): string | null {
   const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(valor.trim())

@@ -2408,6 +2408,50 @@ export type Database = {
             referencedColumns: ['id']
           },]
       }
+      telefones_uteis: {
+        Row: {
+          id: string
+          seguradora_id: string | null
+          nome: string | null
+          descricao: string
+          numero: string
+          ordem: number
+          criado_por: string | null
+          criado_em: string
+          atualizado_em: string
+        }
+        Insert: {
+          id?: string
+          seguradora_id?: string | null
+          nome?: string | null
+          descricao: string
+          numero: string
+          ordem?: number
+          criado_por?: string | null
+          criado_em?: string
+          atualizado_em?: string
+        }
+        Update: {
+          id?: string
+          seguradora_id?: string | null
+          nome?: string | null
+          descricao?: string
+          numero?: string
+          ordem?: number
+          criado_por?: string | null
+          criado_em?: string
+          atualizado_em?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'telefones_uteis_seguradora_id_fkey'
+            columns: ['seguradora_id']
+            isOneToOne: false
+            referencedRelation: 'seguradoras'
+            referencedColumns: ['id']
+          },
+        ]
+      }
       tarefa_participantes: {
         Row: {
           criado_em: string

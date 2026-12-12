@@ -5,6 +5,8 @@ import { after } from 'next/server'
 import { z } from 'zod'
 import type { TomStatus } from '@/components/ui/badge'
 import { compromissoSchema, intervaloCompromisso, tarefaSchema } from '@/features/agenda/esquemas'
+import { todosOsTelefones } from '@/features/telefones/dados'
+import { filtrarTelefones, linkLigar } from '@/features/telefones/esquemas'
 import { obterUsuarioAtual } from '@/features/auth/sessao'
 import { errosPorCampo } from '@/features/auth/esquemas'
 import { infoIndicador, formatarValorMeta } from '@/features/metas/componentes/formato'
@@ -338,6 +340,26 @@ export async function executarComando(
         })),
         vazio: 'Nenhum sinistro em andamento.',
         verTudo: '/sinistros',
+      }
+    }
+
+    case 'telefones': {
+      const todos = await todosOsTelefones(supabase)
+      const achados = filtrarTelefones(todos, intencao.termo)
+      return {
+        tipo: 'lista',
+        entendi: `${prefixo}Telefones${intencao.termo ? `: ${intencao.termo}` : ' úteis'}`,
+        texto: achados.length
+          ? plural(achados.length, 'telefone encontrado', 'telefones encontrados')
+          : undefined,
+        itens: achados.slice(0, 15).map((t) => ({
+          titulo: `${t.numero}`,
+          detalhe: [t.seguradora ?? 'Uniforte', t.nome, t.descricao].filter(Boolean).join(' · '),
+          href: linkLigar(t.numero),
+        })),
+        vazio:
+          'Não achei esse telefone. Cadastre em Cadastros → Seguradoras ou em Configurações → Telefones úteis.',
+        verTudo: '/configuracoes/telefones',
       }
     }
 

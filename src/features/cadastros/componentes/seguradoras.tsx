@@ -11,6 +11,8 @@ import { CampoMascara } from '@/components/padroes/campo-mascara'
 import { EstadoVazio } from '@/components/padroes/estados'
 import { Campo } from '@/features/auth/componentes/campo'
 import type { ContatoSeguradora, Seguradora } from '@/lib/supabase/database.types'
+import { ListaTelefones } from '@/features/telefones/componentes/telefones'
+import { linkLigar, type TelefoneUtil } from '@/features/telefones/esquemas'
 import { AREAS_CONTATO, type AreaContato } from '../esquemas'
 import { BotaoExcluir } from './botao-excluir'
 import { CampoAtivo, CampoSelecao, DialogoCadastro } from './dialogo-cadastro'
@@ -100,7 +102,7 @@ export function FormularioSeguradora({ seguradora }: { seguradora?: Seguradora }
   )
 }
 
-type SeguradoraLista = Seguradora & { contatos: number }
+type SeguradoraLista = Seguradora & { contatos: number; assistencia: string | null }
 
 export function ListaSeguradoras({
   seguradoras,
@@ -118,6 +120,23 @@ export function ListaSeguradoras({
       titulo: 'SUSEP',
       valor: (s) => s.codigo_susep ?? '—',
       ocultarNoCelular: true,
+    },
+    {
+      chave: 'assistencia',
+      titulo: 'Assistência 24h',
+      valor: (s) => s.assistencia ?? '—',
+      celula: (s) =>
+        s.assistencia ? (
+          <a
+            href={linkLigar(s.assistencia)}
+            onClick={(e) => e.stopPropagation()}
+            className="inline-flex items-center gap-1.5 tabular-nums hover:underline"
+          >
+            <Phone className="text-muted-foreground size-4" aria-hidden /> {s.assistencia}
+          </a>
+        ) : (
+          '—'
+        ),
     },
     {
       chave: 'contatos',
@@ -258,10 +277,12 @@ function Link({ href }: { href: string | null }) {
 export function DetalheSeguradora({
   seguradora,
   contatos,
+  telefones,
   podeEditar,
 }: {
   seguradora: Seguradora
   contatos: ContatoSeguradora[]
+  telefones: TelefoneUtil[]
   podeEditar: boolean
 }) {
   const router = useRouter()
@@ -300,6 +321,14 @@ export function DetalheSeguradora({
           <Dado rotulo="Observações">{seguradora.observacoes}</Dado>
         </dl>
       </Card>
+
+      <ListaTelefones
+        tipo="seguradora"
+        titulo="Assistência 24h e atendimento"
+        telefones={telefones}
+        seguradoraId={seguradora.id}
+        podeEditar={podeEditar}
+      />
 
       <section className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
