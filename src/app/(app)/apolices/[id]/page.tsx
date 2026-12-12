@@ -12,7 +12,8 @@ import { CabecalhoPagina } from '@/components/padroes/cabecalho-pagina'
 import { CarregandoLista, EstadoVazio } from '@/components/padroes/estados'
 import { LinhaDoTempo } from '@/components/padroes/linha-do-tempo'
 import { AcoesApolice } from '@/features/apolices/componentes/acoes-apolice'
-import { AverbacoesApolice } from '@/features/apolices/componentes/averbacoes-apolice'
+import { FaturamentoApolice } from '@/features/apolices/componentes/averbacoes-apolice'
+import { linhasDeFaturamento } from '@/features/apolices/faturamento-apolice'
 import { EndossosApolice } from '@/features/apolices/componentes/endossos-apolice'
 import { ItensCoberturas } from '@/features/apolices/componentes/itens-coberturas'
 import { ResumoApolice } from '@/features/apolices/componentes/resumo-apolice'
@@ -43,7 +44,7 @@ const OBJETO: Record<string, string> = {
   endossos: 'Endosso',
   itens_apolice: 'Item',
   coberturas: 'Cobertura',
-  averbacoes: 'Averbação',
+  averbacoes: 'Faturamento',
   parcelas: 'Parcela',
   comissoes: 'Comissão',
 }
@@ -84,6 +85,8 @@ async function Detalhe({ params }: { params: Promise<{ id: string }> }) {
     sinistros,
     telefonesSeguradora,
     telefonesUniforte,
+    faturasDaApolice,
+    parcelasDasFaturas,
   ] = await Promise.all([
     supabase.from('itens_apolice').select('*').eq('apolice_id', id).order('criado_em'),
     supabase.from('coberturas').select('*').eq('apolice_id', id).order('criado_em'),
@@ -128,9 +131,32 @@ async function Detalhe({ params }: { params: Promise<{ id: string }> }) {
     a.ramos?.grupo === 'transportes'
       ? telefonesDaUniforte(supabase).then((t) => t.atendimento)
       : Promise.resolve([]),
+    supabase
+      .from('faturas')
+      .select(
+        'id, competencia, situacao, enviada_em, enviada_por_nome, valor, vencimento_boleto, email_link',
+      )
+      .eq('apolice_id', id),
+    supabase
+      .from('parcelas')
+      .select('id, averbacao_id, status, vencimento, valor, data_pagamento')
+      .eq('apolice_id', id)
+      .not('averbacao_id', 'is', null),
   ])
 
   const situacao = calcularSituacao(a, !!renovacao.data)
+  const linhasFaturamento =
+    a.tipo === 'aberta_averbavel'
+      ? linhasDeFaturamento({
+          inicio: a.inicio_vigencia,
+          fim: a.fim_vigencia,
+          hoje: new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' }),
+          percentualApolice: a.percentual_comissao,
+          faturas: faturasDaApolice.data ?? [],
+          averbacoes: averbacoes.data ?? [],
+          parcelas: parcelasDasFaturas.data ?? [],
+        })
+      : []
   const numero = (x: { numero_apolice: string | null; numero_proposta: string | null } | null) =>
     x
       ? (x.numero_apolice ?? (x.numero_proposta ? `proposta ${x.numero_proposta}` : 'sem número'))
@@ -262,12 +288,14 @@ async function Detalhe({ params }: { params: Promise<{ id: string }> }) {
             ? [
                 {
                   valor: 'averbacoes',
-                  rotulo: 'Averbações',
-                  contador: averbacoes.data?.length,
+                  rotulo: 'Faturamento',
+                  contador: linhasFaturamento.filter(
+                    (l) => l.situacao === 'enviada' || l.situacao === 'pendente',
+                  ).length,
                   conteudo: (
-                    <AverbacoesApolice
+                    <FaturamentoApolice
                       apoliceId={id}
-                      averbacoes={averbacoes.data ?? []}
+                      linhas={linhasFaturamento}
                       percentualPadrao={a.percentual_comissao}
                     />
                   ),

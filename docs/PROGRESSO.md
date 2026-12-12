@@ -309,3 +309,6 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
   seguradora; Configurações → Telefones úteis da Uniforte (0800 de sinistro de transporte/carga e
   contatos com nome, telefone e função); números na ficha da apólice e no sinistro; Jarvis responde
   "0800 da Porto". Migration `telefones_uteis` só na homologação; pgTAP 6/6; 293 testes de unidade.
+- **12/12/2026 — Módulo 31 publicado. Módulo 32 (prêmios e faturamento):** aba Faturamento na
+  apólice de transporte (enviada/paga por mês, comissão sobre o líquido de cada fatura); leitor de
+  boleto confere os dígitos da linha digitável. Sem migration; 297 testes de unidade.
