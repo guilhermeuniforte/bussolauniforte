@@ -175,14 +175,59 @@ export function Divergencias({
           descricao="Quando uma fatura vier muito diferente dos meses anteriores, ela aparece aqui e o corretor é avisado."
         />
       ) : (
-        <ul className="grid gap-3 lg:grid-cols-2">
-          {lista.map((f) => (
+        <div className="grid items-start gap-6 lg:grid-cols-2">
+          <Coluna
+            titulo="Abaixo do normal"
+            Icone={TrendingDown}
+            cor="text-status-erro"
+            vazio="Nenhuma fatura muito abaixo do normal."
+            itens={lista.filter((f) => f.divergencia === 'abaixo')}
+          />
+          <Coluna
+            titulo="Acima do normal"
+            Icone={TrendingUp}
+            cor="text-status-atencao"
+            vazio="Nenhuma fatura muito acima do normal."
+            itens={lista.filter((f) => f.divergencia === 'acima')}
+          />
+        </div>
+      )}
+    </div>
+  )
+}
+
+function Coluna({
+  titulo,
+  Icone,
+  cor,
+  vazio,
+  itens,
+}: {
+  titulo: string
+  Icone: typeof TrendingDown
+  cor: string
+  vazio: string
+  itens: FaturaDivergente[]
+}) {
+  return (
+    <section className="space-y-3" aria-label={titulo}>
+      <h2 className="flex items-center gap-2 font-semibold">
+        <Icone className={`size-4 ${cor}`} aria-hidden /> {titulo}
+        <span className="text-muted-foreground text-sm font-normal tabular-nums">
+          ({itens.length})
+        </span>
+      </h2>
+      {itens.length === 0 ? (
+        <p className="text-muted-foreground rounded-campo bg-muted px-4 py-3 text-sm">{vazio}</p>
+      ) : (
+        <ul className="space-y-3">
+          {itens.map((f) => (
             <li key={f.id}>
               <Item f={f} />
             </li>
           ))}
         </ul>
       )}
-    </div>
+    </section>
   )
 }
