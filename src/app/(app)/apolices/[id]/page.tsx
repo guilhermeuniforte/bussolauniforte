@@ -14,6 +14,7 @@ import { LinhaDoTempo } from '@/components/padroes/linha-do-tempo'
 import { AcoesApolice } from '@/features/apolices/componentes/acoes-apolice'
 import { FaturamentoApolice } from '@/features/apolices/componentes/averbacoes-apolice'
 import { linhasDeFaturamento } from '@/features/apolices/faturamento-apolice'
+import { parcelaAberta } from '@/features/financeiro/esquemas'
 import { EndossosApolice } from '@/features/apolices/componentes/endossos-apolice'
 import { ItensCoberturas } from '@/features/apolices/componentes/itens-coberturas'
 import { ResumoApolice } from '@/features/apolices/componentes/resumo-apolice'
@@ -305,9 +306,7 @@ async function Detalhe({ params }: { params: Promise<{ id: string }> }) {
           {
             valor: 'parcelas',
             rotulo: 'Parcelas e comissões',
-            contador: (parcelasFin.data ?? []).filter(
-              (p) => p.status === 'a_vencer' || p.status === 'atrasada',
-            ).length,
+            contador: (parcelasFin.data ?? []).filter((p) => parcelaAberta(p.status)).length,
             conteudo: (
               <FinanceiroApolice
                 apolice={{

@@ -63,7 +63,7 @@ export async function darBaixa(ids: string[], dataPagamento: string): Promise<Es
     .from('parcelas')
     .update({ status: 'paga', data_pagamento: d.data.data_pagamento })
     .in('id', d.data.ids)
-    .in('status', ['a_vencer', 'atrasada'])
+    .in('status', ['a_vencer', 'atrasada', 'sem_informacao'])
     .select('apolice_id')
   if (error) return { erro: mensagem(error.code) }
   atualizar(data?.[0]?.apolice_id)

@@ -15,7 +15,7 @@ import { TabelaDados, type ColunaTabela } from '@/components/padroes/tabela-dado
 import { Campo } from '@/features/auth/componentes/campo'
 import { formatarData, formatarMoeda } from '@/lib/formatadores'
 import { cancelarParcela, darBaixa, reabrirParcela, salvarParcela } from '../acoes'
-import { STATUS_PARCELA, TOM_PARCELA, type StatusParcela } from '../esquemas'
+import { STATUS_PARCELA, TOM_PARCELA, parcelaAberta, type StatusParcela } from '../esquemas'
 
 export type LinhaParcela = {
   id: string
@@ -53,7 +53,7 @@ function Acoes({ p }: { p: LinhaParcela }) {
         router.refresh()
       }
     })
-  const aberta = p.status === 'a_vencer' || p.status === 'atrasada'
+  const aberta = parcelaAberta(p.status)
   return (
     <div className="flex flex-wrap justify-end gap-1">
       {aberta && (
@@ -148,7 +148,7 @@ export function TabelaParcelas({
   const [marcadas, setMarcadas] = useState<Set<string>>(new Set())
   const [dataBaixa, setDataBaixa] = useState(hojeBr())
   const [ocupado, iniciar] = useTransition()
-  const abertas = linhas.filter((l) => l.status === 'a_vencer' || l.status === 'atrasada')
+  const abertas = linhas.filter((l) => parcelaAberta(l.status))
 
   const alternar = (id: string) =>
     setMarcadas((a) => {
@@ -166,7 +166,7 @@ export function TabelaParcelas({
       texto: () => '',
       ocultarNoCelular: true,
       celula: (p) =>
-        p.status === 'a_vencer' || p.status === 'atrasada' ? (
+        parcelaAberta(p.status) ? (
           <input
             type="checkbox"
             aria-label={`Selecionar a parcela ${p.numero} de ${p.cliente_nome}`}

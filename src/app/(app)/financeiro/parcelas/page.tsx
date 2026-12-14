@@ -33,7 +33,7 @@ async function Conteudo({ searchParams }: { searchParams: Params }) {
             chave: 'status',
             rotulo: 'Situação',
             opcoes: [
-              { valor: 'abertas', rotulo: 'Em aberto (a vencer + atrasadas)' },
+              { valor: 'abertas', rotulo: 'Em aberto (a vencer, atrasadas e sem informação)' },
               ...Object.entries(STATUS_PARCELA).map(([valor, rotulo]) => ({ valor, rotulo })),
             ],
           },

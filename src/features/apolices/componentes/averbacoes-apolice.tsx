@@ -19,6 +19,7 @@ import { darBaixa, reabrirParcela } from '@/features/financeiro/acoes'
 import { excluirParte, salvarParte } from '../acoes'
 import { totaisFaturamento, type LinhaFaturamento, type SituacaoMes } from '../faturamento-apolice'
 import { STATUS_AVERBACAO } from '../esquemas'
+import { parcelaAberta } from '@/features/financeiro/esquemas'
 import { BotaoExcluirParte } from './botao-excluir-parte'
 
 const SITUACAO: Record<SituacaoMes, { texto: string; tom: TomStatus }> = {
@@ -178,7 +179,7 @@ function Pagamento({ linha }: { linha: LinhaFaturamento<Averbacao> }) {
         <RotateCcw aria-hidden />
       </Button>
     )
-  if (p.status !== 'a_vencer' && p.status !== 'atrasada') return null
+  if (!parcelaAberta(p.status)) return null
   return aberto ? (
     <span className="flex items-center gap-1">
       <Input
