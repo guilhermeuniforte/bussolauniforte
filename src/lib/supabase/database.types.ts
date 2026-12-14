@@ -255,7 +255,7 @@ export type Database = {
           id: string
           tipo: string
           titulo: string
-          cliente_id: string | null
+          cliente_id: string
           apolice_id: string | null
           sinistro_id: string | null
           renovacao_id: string | null
@@ -273,7 +273,7 @@ export type Database = {
           id?: string
           tipo: string
           titulo: string
-          cliente_id?: string | null
+          cliente_id: string
           apolice_id?: string | null
           sinistro_id?: string | null
           renovacao_id?: string | null
@@ -323,6 +323,7 @@ export type Database = {
           pessoa: string | null
           usuario_id: string | null
           resumo: string
+          trecho: string | null
           id_externo: string | null
           criado_em: string
         }
@@ -334,6 +335,7 @@ export type Database = {
           pessoa?: string | null
           usuario_id?: string | null
           resumo: string
+          trecho?: string | null
           id_externo?: string | null
           criado_em?: string
         }
@@ -345,6 +347,7 @@ export type Database = {
           pessoa?: string | null
           usuario_id?: string | null
           resumo?: string
+          trecho?: string | null
           id_externo?: string | null
           criado_em?: string
         }
@@ -4260,6 +4263,14 @@ export type Database = {
       andamento_registrar_enviado: {
         Args: { p_usuario: string; p: Json }
         Returns: string | null
+      }
+      andamento_movimentos_sem_trecho: {
+        Args: { p_usuario: string; p_limite?: number }
+        Returns: { id: string; id_externo: string }[]
+      }
+      andamento_gravar_trecho: {
+        Args: { p_id: string; p_trecho: string }
+        Returns: undefined
       }
       andamentos_listar: {
         Args: { p_tipo?: string | null; p_situacao?: string | null }

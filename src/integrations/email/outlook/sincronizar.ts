@@ -13,6 +13,7 @@ import {
 import { processarEnviados, type ResultadoEnviados } from './emails/enviados'
 import { processarFaturasEntrada } from './emails/faturas'
 import { processarEmails, type ResultadoEmails } from './emails/processar'
+import { preencherTrechos } from './emails/trechos'
 import { ErroMicrosoft, graph, podeLerEmails } from './microsoft'
 import { tokensDoUsuario } from './token'
 
@@ -23,6 +24,7 @@ export type ResultadoSinc = {
   emails?: ResultadoEmails
   faturas?: ResultadoEnviados
   faturasEntrada?: number
+  trechos?: number
   erro?: string
 }
 
@@ -232,6 +234,11 @@ export async function sincronizarUsuario(
         { emails_desde: emails.desde, emails_delta_link: emails.delta },
         prazo,
       )
+    }
+
+    // 6) Histórico do Em andamento: trecho dos e-mails antigos (Módulo 35), no tempo que sobrar.
+    if (emails && podeLerEmails(tokens) && Date.now() < prazo - 5_000) {
+      resultado.trechos = await preencherTrechos(usuarioId, token, prazo - 3_000)
     }
     return resultado
   } catch (e) {

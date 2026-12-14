@@ -12,7 +12,6 @@ import {
   ExcluirMovimento,
   NovoAndamento,
   SituacaoAndamento,
-  VincularAndamento,
 } from '@/features/andamentos/componentes/acoes-andamento'
 import {
   ABAS_ANDAMENTO,
@@ -43,20 +42,20 @@ async function Conteudo({ searchParams }: { searchParams: Params }) {
   const { supabase } = await contextoClientes()
   const [{ data: lista }, { data: contagem }] = await Promise.all([
     supabase.rpc('andamentos_listar', {
-      p_tipo: aba === 'a_vincular' ? null : aba,
+      p_tipo: aba,
       p_situacao: situacao,
     }),
     supabase.rpc('contar_andamentos'),
   ])
   const conta = (contagem ?? {}) as Record<string, number>
-  const casos = (lista ?? []).filter((c) => (aba === 'a_vincular' ? !c.cliente_id : true))
+  const casos = lista ?? []
   // Histórico de todos os casos da aba de uma vez (cada bloco mostra o seu).
   const ids = casos.map((c) => c.id)
   const [{ data: movs }, { data: perfis }] = await Promise.all([
     ids.length
       ? supabase
           .from('andamento_movimentos')
-          .select('id, andamento_id, quando, tipo, pessoa, usuario_id, resumo')
+          .select('id, andamento_id, quando, tipo, pessoa, usuario_id, resumo, trecho')
           .in('andamento_id', ids)
           .order('quando', { ascending: false })
           .order('criado_em', { ascending: false })
@@ -96,6 +95,7 @@ async function Conteudo({ searchParams }: { searchParams: Params }) {
       id: m.id,
       quando: m.quando,
       titulo: m.resumo,
+      descricao: m.trecho || undefined,
       autor: autorDoMovimento(m, nomes),
       tom: tomDoMovimento(m.tipo),
       acao: <ExcluirMovimento id={m.id} casoId={c.id} />,
@@ -103,7 +103,6 @@ async function Conteudo({ searchParams }: { searchParams: Params }) {
     janelas[c.id] = (
       <div className="space-y-4">
         <div className="flex flex-wrap items-center gap-2">
-          {!c.cliente_id && <VincularAndamento id={c.id} />}
           <SituacaoAndamento id={c.id} situacao={c.situacao} />
           <ExcluirAndamento id={c.id} />
           <Button asChild variant="fantasma" size="sm">
@@ -163,13 +162,7 @@ async function Conteudo({ searchParams }: { searchParams: Params }) {
 
       <nav aria-label="Tipo" className="flex flex-wrap items-center gap-2">
         {ABAS_ANDAMENTO.map((a) => (
-          <Button
-            key={a}
-            asChild
-            size="sm"
-            variant={a === aba ? 'default' : 'contorno'}
-            className={cn(a === 'a_vincular' && !conta.a_vincular && a !== aba && 'opacity-70')}
-          >
+          <Button key={a} asChild size="sm" variant={a === aba ? 'default' : 'contorno'}>
             <Link href={link(a)} aria-current={a === aba ? 'page' : undefined}>
               {ROTULO_ABA[a]}
               <span className="tabular-nums opacity-80">({conta[a] ?? 0})</span>
@@ -197,13 +190,6 @@ async function Conteudo({ searchParams }: { searchParams: Params }) {
           </Link>
         </div>
       </nav>
-
-      {aba === 'a_vincular' && (
-        <p className="text-muted-foreground text-sm">
-          E-mails em que não achei a apólice, o sinistro ou o cliente. Abra o caso e use
-          &quot;Vincular&quot;.
-        </p>
-      )}
 
       {casos.length === 0 ? (
         <EstadoVazio

@@ -11,7 +11,6 @@ import {
   ExcluirAndamento,
   ExcluirMovimento,
   SituacaoAndamento,
-  VincularAndamento,
 } from '@/features/andamentos/componentes/acoes-andamento'
 import {
   autorDoMovimento,
@@ -40,7 +39,7 @@ async function Conteudo({ params }: { params: Params }) {
       .maybeSingle(),
     supabase
       .from('andamento_movimentos')
-      .select('id, quando, tipo, pessoa, usuario_id, resumo')
+      .select('id, quando, tipo, pessoa, usuario_id, resumo, trecho')
       .eq('andamento_id', id)
       .order('quando', { ascending: false })
       .order('criado_em', { ascending: false }),
@@ -64,7 +63,6 @@ async function Conteudo({ params }: { params: Params }) {
         voltarPara={`/andamentos?aba=${caso.tipo}`}
         acoes={
           <div className="flex flex-wrap gap-2">
-            {!caso.cliente_id && <VincularAndamento id={caso.id} />}
             <SituacaoAndamento id={caso.id} situacao={caso.situacao} />
             <ExcluirAndamento id={caso.id} voltarPara={`/andamentos?aba=${caso.tipo}`} />
           </div>
@@ -92,7 +90,7 @@ async function Conteudo({ params }: { params: Params }) {
               {cliente.nome}
             </Link>
           ) : (
-            <span className="text-status-atencao">Sem cliente vinculado</span>
+            <span className="text-muted-foreground">—</span>
           )}
         </div>
         <div>
@@ -136,13 +134,15 @@ async function Conteudo({ params }: { params: Params }) {
             id: m.id,
             quando: m.quando,
             titulo: m.resumo,
+            descricao: m.trecho || undefined,
             autor: autorDoMovimento(m, nomes),
             tom: tomDoMovimento(m.tipo),
             acao: <ExcluirMovimento id={m.id} casoId={caso.id} />,
           }))}
         />
         <p className="text-muted-foreground text-xs">
-          Dos e-mails ficam só o assunto, a data e quem enviou ou recebeu. O texto não é guardado.
+          Dos e-mails ficam o assunto, a data, quem enviou ou recebeu e um trecho curto do que foi
+          tratado (sem a conversa citada e sem assinatura).
         </p>
       </section>
     </div>

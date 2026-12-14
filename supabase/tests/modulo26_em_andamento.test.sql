@@ -1,5 +1,5 @@
 -- Módulo 26 — Em andamento: e-mails recebidos e enviados viram casos com histórico, sem
--- repetir o mesmo e-mail de caixas diferentes; vincular, anotar, encerrar e contar.
+-- repetir o mesmo e-mail de caixas diferentes; sem cliente não abre caso (M35); anotar, encerrar.
 begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
@@ -49,12 +49,14 @@ select public.andamento_registrar_enviado('00000000-0000-0000-0000-0000000026a1'
   '{"categoria":"sinistro","destinatarios":["fulano@gmail.com"],"quando":"2026-12-03T11:00:00-03:00","assunto":"Documentos do sinistro","id_externo":"s2"}');
 select public.andamento_registrar_enviado('00000000-0000-0000-0000-0000000026a2',
   '{"categoria":"sinistro","destinatarios":["fulano@gmail.com"],"quando":"2026-12-04T11:00:00-03:00","assunto":"RE: Documentos do sinistro","id_externo":"s3"}');
+select public.andamento_registrar_enviado('00000000-0000-0000-0000-0000000026a2',
+  '{"categoria":"sinistro","destinatarios":["fulano@gmail.com"],"quando":"2026-12-05T11:00:00-03:00","assunto":"Fotos do sinistro - CLIENTE AVULSO 26","trecho":"Seguem as fotos e o BO pedidos pela seguradora.","id_externo":"s4"}');
 reset role;
 
 select is((select cliente_id from public.andamentos where tipo = 'cotacao' and titulo = 'Cotação seguro frota'),
   '10000000-0000-0000-0000-0000000026b1'::uuid, 'Cliente achado pelo e-mail do destinatário');
-select is((select count(*)::int from public.andamentos where tipo = 'sinistro' and titulo = 'Documentos do sinistro' and cliente_id is null), 1,
-  'Sem cliente achado: um caso só para a conversa (RE: junta)');
+select is((select count(*)::int from public.andamentos where titulo = 'Documentos do sinistro'), 0,
+  'Sem cliente achado: o e-mail não abre caso (Módulo 35)');
 
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000026a1","role":"authenticated"}', true);
@@ -62,11 +64,11 @@ select throws_ok($$ select public.andamento_registrar_enviado('00000000-0000-000
   '42501', null, 'Usuário não usa a função dos e-mails enviados');
 select throws_ok($$ insert into public.andamentos (tipo, titulo) values ('endosso', 'x') $$,
   '42501', null, 'Gravar direto na tabela não pode');
-select lives_ok($$ select public.andamento_vincular(
-  (select id from public.andamentos where titulo = 'Documentos do sinistro'), '529.982.247-25') $$,
-  'Vincula o caso pelo CPF');
-select is((select cliente_id from public.andamentos where titulo = 'Documentos do sinistro'),
-  '10000000-0000-0000-0000-0000000026b2'::uuid, 'Caso agora é do cliente do CPF');
+select is((select cliente_id from public.andamentos where titulo = 'Fotos do sinistro - CLIENTE AVULSO 26'),
+  '10000000-0000-0000-0000-0000000026b2'::uuid, 'Cliente achado pelo nome no assunto');
+select is((select m.trecho from public.andamento_movimentos m join public.andamentos a on a.id = m.andamento_id
+            where a.titulo = 'Fotos do sinistro - CLIENTE AVULSO 26'),
+  'Seguem as fotos e o BO pedidos pela seguradora.', 'Histórico guarda o trecho do que foi tratado');
 select public.andamento_anotar((select id from public.andamentos where tipo = 'cotacao' and titulo = 'Cotação seguro frota'), 'Cliente pediu mais 2 caminhões.');
 select public.andamento_situacao((select id from public.andamentos where tipo = 'cotacao' and titulo = 'Cotação seguro frota'), 'encerrado');
 select results_eq(

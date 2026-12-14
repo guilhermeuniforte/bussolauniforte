@@ -59,7 +59,7 @@ export function NovoAndamento({ tipoInicial }: { tipoInicial?: TipoAndamento }) 
           />
           <Campo
             nome="referencia"
-            rotulo="Nº da apólice, do sinistro ou CPF/CNPJ (opcional)"
+            rotulo="Nº da apólice, do sinistro ou CPF/CNPJ do cliente"
             erro={e.campos?.referencia}
           />
           <div className="space-y-1.5">

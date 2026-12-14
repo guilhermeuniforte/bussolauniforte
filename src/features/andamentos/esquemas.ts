@@ -1,17 +1,14 @@
 import { z } from 'zod'
 import { TIPOS_ANDAMENTO } from './tipos'
 
-const opcional = z
-  .string()
-  .trim()
-  .max(120)
-  .optional()
-  .transform((v) => v || null)
-
 export const novoAndamentoSchema = z.object({
   tipo: z.enum(TIPOS_ANDAMENTO, 'Escolha o tipo.'),
   titulo: z.string().trim().min(2, 'Escreva um título.').max(200),
-  referencia: opcional,
+  referencia: z
+    .string()
+    .trim()
+    .min(4, 'Informe o nº da apólice, do sinistro ou o CPF/CNPJ do cliente.')
+    .max(120),
   nota: z
     .string()
     .trim()

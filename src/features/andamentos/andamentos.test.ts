@@ -16,7 +16,7 @@ const nomes = { u1: 'Guilherme Gomes', u2: 'Marco Túlio Ferreira' }
 describe('abas', () => {
   it('lê a aba e a situação com padrão seguro', () => {
     expect(lerAbaAndamento('sinistro')).toBe('sinistro')
-    expect(lerAbaAndamento('a_vincular')).toBe('a_vincular')
+    expect(lerAbaAndamento('a_vincular')).toBe('endosso')
     expect(lerAbaAndamento('qualquer')).toBe('endosso')
     expect(lerSituacaoAndamento('encerrado')).toBe('encerrado')
     expect(lerSituacaoAndamento(undefined)).toBe('aberto')
@@ -63,9 +63,16 @@ describe('há quanto tempo', () => {
 
 describe('formulários (Zod)', () => {
   const id = '2bfa6d8f-6683-4277-8c82-1ea25d8b83eb'
-  it('novo caso precisa de tipo e título; referência e nota são opcionais', () => {
-    const ok = novoAndamentoSchema.safeParse({ tipo: 'endosso', titulo: 'Inclusão de caminhão' })
-    expect(ok.success && ok.data.referencia).toBe(null)
+  it('novo caso precisa de tipo, título e referência do cliente; nota é opcional', () => {
+    const ok = novoAndamentoSchema.safeParse({
+      tipo: 'endosso',
+      titulo: 'Inclusão de caminhão',
+      referencia: '26.31.0001',
+    })
+    expect(ok.success && ok.data.nota).toBe(null)
+    expect(
+      novoAndamentoSchema.safeParse({ tipo: 'endosso', titulo: 'Inclusão de caminhão' }).success,
+    ).toBe(false)
     expect(novoAndamentoSchema.safeParse({ tipo: 'outro', titulo: 'x y' }).success).toBe(false)
     expect(novoAndamentoSchema.safeParse({ tipo: 'cotacao', titulo: ' ' }).success).toBe(false)
   })
@@ -100,7 +107,7 @@ describe('bloco de cada caso', () => {
     ).toBe('Endosso RCTR-C 5500038425')
     expect(tituloBloco({ ...base, tipo: 'cotacao', cliente_nome: null })).toEqual({
       titulo: 'Cotação RE: Documentos',
-      cliente: 'Cliente não vinculado',
+      cliente: '—',
     })
   })
 })

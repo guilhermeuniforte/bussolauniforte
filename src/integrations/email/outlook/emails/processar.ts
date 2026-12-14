@@ -3,6 +3,7 @@ import { createHash, randomUUID } from 'node:crypto'
 import { BUCKET_DOCUMENTOS, caminhoDocumento } from '@/lib/storage'
 import { criarClienteServico } from '@/lib/supabase/cliente-servico'
 import type { Json } from '@/lib/supabase/database.types'
+import { trechoDoEmail } from '@/features/andamentos/trecho-email'
 import { ErroMicrosoft, graph, graphBytes } from '../microsoft'
 import {
   ROTULO_CATEGORIA,
@@ -18,6 +19,8 @@ import {
 const DOMINIO_INTERNO = 'uniforteseguros.com.br'
 const MAX_PDF = 15 * 1024 * 1024
 const MAX_PDFS_POR_EMAIL = 5
+/** Categorias que viram caso em andamento: guardam o trecho do e-mail. */
+const CATEGORIAS_ANDAMENTO = new Set<string>(['endosso', 'renovacao', 'cotacao', 'sinistro'])
 
 type Mensagem = {
   id: string
@@ -400,6 +403,10 @@ export async function processarEmails(
               endossos: r.endossos,
               placas: r.placas,
               documentos: r.documentos.length,
+              // Em andamento (Módulo 35): o que foi tratado, em poucas linhas.
+              ...(CATEGORIAS_ANDAMENTO.has(resultado.categoria)
+                ? { trecho: trechoDoEmail(base.corpo) }
+                : {}),
             },
             acoes: resultado.acoes,
           } as unknown as Json,

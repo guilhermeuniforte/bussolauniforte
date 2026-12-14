@@ -3,7 +3,7 @@
 export const TIPOS_ANDAMENTO = ['endosso', 'renovacao', 'cotacao', 'sinistro'] as const
 export type TipoAndamento = (typeof TIPOS_ANDAMENTO)[number]
 
-export const ABAS_ANDAMENTO = [...TIPOS_ANDAMENTO, 'a_vincular'] as const
+export const ABAS_ANDAMENTO = TIPOS_ANDAMENTO
 export type AbaAndamento = (typeof ABAS_ANDAMENTO)[number]
 
 export const ROTULO_TIPO: Record<TipoAndamento, string> = {
@@ -18,7 +18,6 @@ export const ROTULO_ABA: Record<AbaAndamento, string> = {
   renovacao: 'Renovações',
   cotacao: 'Cotações',
   sinistro: 'Sinistros',
-  a_vincular: 'A vincular',
 }
 
 export function lerAbaAndamento(v: string | undefined): AbaAndamento {
@@ -85,13 +84,13 @@ export type CasoResumo = {
 
 /**
  * Cabeçalho do bloco de cada caso: "Sinistro 123 — Cliente Y", "Endosso RCTR-C 5500… — Cliente Y".
- * Sem número, usa o assunto; sem cliente, avisa que falta vincular.
+ * Sem número, usa o assunto.
  */
 export function tituloBloco(c: CasoResumo): { titulo: string; cliente: string } {
   const tipo = ROTULO_TIPO[c.tipo as TipoAndamento] ?? 'Caso'
   const apolice = [c.ramo, c.numero_apolice].filter(Boolean).join(' ')
   const ref = c.tipo === 'sinistro' && c.numero_sinistro ? c.numero_sinistro : apolice || c.titulo
-  return { titulo: `${tipo} ${ref}`.trim(), cliente: c.cliente_nome ?? 'Cliente não vinculado' }
+  return { titulo: `${tipo} ${ref}`.trim(), cliente: c.cliente_nome ?? '—' }
 }
 
 // ---------------------------------------------------------------- Lista (Módulo 29C)
