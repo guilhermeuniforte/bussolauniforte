@@ -1,7 +1,8 @@
 -- Módulo 34 — Faturas fora do padrão (14/12/2026, D168).
 --
 -- Cada fatura de transporte é comparada com os outros meses da mesma apólice: a referência é a
--- mediana dos meses ANTERIORES (se houver 2 ou mais); senão, a dos demais meses da apólice (2 ou
+-- mediana (em valor de mês inteiro: faturas proporcionais do mês de início/fim da vigência são
+-- divididas pela fração do mês coberta) dos meses ANTERIORES (se houver 2 ou mais); senão, a dos demais meses da apólice (2 ou
 -- mais). Fica "fora do padrão" se for até 35% da referência (abaixo) ou 2,8 vezes ou mais (acima).
 -- Referência abaixo de R$ 300 não conta (apólice de prêmio mínimo). Quem confere marca
 -- "conferida" e ela sai da lista. Faturas novas fora do padrão avisam os corretores da apólice.
@@ -15,6 +16,18 @@ alter table public.faturas
 
 create index faturas_divergencia_idx on public.faturas (divergencia) where divergencia is not null;
 
+-- Fração do mês coberta pela vigência (mês de início ou de fim da apólice é proporcional).
+create or replace function seguranca.fator_vigencia(p_competencia date, p_inicio date, p_fim date)
+returns numeric
+language sql
+immutable
+set search_path to ''
+as $function$
+  select greatest(0, least(p_fim, (p_competencia + interval '1 month - 1 day')::date)
+                     - greatest(p_inicio, p_competencia) + 1)::numeric
+         / extract(day from (p_competencia + interval '1 month - 1 day'))::numeric;
+$function$;
+
 create or replace function seguranca.reavaliar_divergencias_apolice(p_apolice uuid, p_avisar boolean default true)
 returns integer
 language plpgsql
@@ -22,54 +35,66 @@ security definer
 set search_path to ''
 as $function$
 declare
+  a record;
   f record;
   v_ref numeric;
+  v_esperado numeric;
   v_div text;
   v_novas int := 0;
   c record;
 begin
+  select inicio_vigencia, fim_vigencia into a from public.apolices where id = p_apolice;
+  -- Fatura proporcional (mês de início/fim da vigência) vale pelo equivalente do mês inteiro:
+  -- valor ÷ fração do mês coberta. Mês com menos de 1/4 de vigência não é avaliado.
   for f in
-    select x.id, x.competencia, x.valor, x.divergencia as antes, x.divergencia_conferida_em
+    select x.id, x.competencia, x.valor, x.divergencia as antes,
+           seguranca.fator_vigencia(x.competencia, a.inicio_vigencia, a.fim_vigencia) as fator
       from public.faturas x
      where x.apolice_id = p_apolice and x.situacao = 'enviada' and x.valor is not null
   loop
-    select case when count(*) filter (where y.competencia < f.competencia) >= 2
-                then percentile_cont(0.5) within group (order by y.valor) filter (where y.competencia < f.competencia)
-                when count(*) >= 2 then percentile_cont(0.5) within group (order by y.valor)
+    with outros as (
+      select y.competencia, y.valor / nullif(seguranca.fator_vigencia(y.competencia, a.inicio_vigencia, a.fim_vigencia), 0) as equiv
+        from public.faturas y
+       where y.apolice_id = p_apolice and y.id <> f.id and y.situacao = 'enviada' and y.valor is not null
+         and seguranca.fator_vigencia(y.competencia, a.inicio_vigencia, a.fim_vigencia) >= 0.25
+    )
+    select case when count(*) filter (where competencia < f.competencia) >= 2
+                then percentile_cont(0.5) within group (order by equiv) filter (where competencia < f.competencia)
+                when count(*) >= 2 then percentile_cont(0.5) within group (order by equiv)
            end
       into v_ref
-      from public.faturas y
-     where y.apolice_id = p_apolice and y.id <> f.id and y.situacao = 'enviada' and y.valor is not null;
+      from outros;
 
-    v_div := case when v_ref is null or v_ref < 300 then null
-                  when f.valor <= v_ref * 0.35 then 'abaixo'
-                  when f.valor >= v_ref * 2.8 then 'acima' end;
+    v_esperado := v_ref * least(f.fator, 1);
+    v_div := case when v_ref is null or v_ref < 300 or f.fator < 0.25 then null
+                  when f.valor <= v_esperado * 0.35 then 'abaixo'
+                  when f.valor >= v_esperado * 2.8 then 'acima' end;
 
     update public.faturas
        set divergencia = v_div,
-           divergencia_referencia = case when v_div is null then null else round(v_ref, 2) end,
+           divergencia_referencia = case when v_div is null then null else round(v_esperado, 2) end,
            -- Mudou o motivo (ou deixou de divergir): a conferência anterior não vale mais.
            divergencia_conferida_em = case when v_div is distinct from f.antes then null else divergencia_conferida_em end,
            divergencia_conferida_por = case when v_div is distinct from f.antes then null else divergencia_conferida_por end
      where id = f.id
        and (divergencia is distinct from v_div
-            or divergencia_referencia is distinct from case when v_div is null then null else round(v_ref, 2) end);
+            or divergencia_referencia is distinct from case when v_div is null then null else round(v_esperado, 2) end);
 
     if v_div is not null and f.antes is null then
       v_novas := v_novas + 1;
       if p_avisar then
         for c in
           select ac.corretor_id, cl.nome as cliente, r.nome as ramo
-            from public.apolices a
-            join public.clientes cl on cl.id = a.cliente_id
-            join public.ramos r on r.id = a.ramo_id
-            join public.apolice_corretores ac on ac.apolice_id = a.id
-           where a.id = p_apolice
+            from public.apolices ap
+            join public.clientes cl on cl.id = ap.cliente_id
+            join public.ramos r on r.id = ap.ramo_id
+            join public.apolice_corretores ac on ac.apolice_id = ap.id
+           where ap.id = p_apolice
         loop
           perform seguranca.notificar(
             c.corretor_id, 'sistema', 'Fatura fora do padrão',
             left(format('%s %s — %s: R$ %s, o normal é R$ %s.', c.cliente, c.ramo, to_char(f.competencia, 'MM/YYYY'),
-                        to_char(f.valor, 'FM999G999G990D00'), to_char(v_ref, 'FM999G999G990D00')), 500),
+                        to_char(f.valor, 'FM999G999G990D00'), to_char(v_esperado, 'FM999G999G990D00')), 500),
             '/faturamento?aba=divergencias', format('fatura:%s:divergencia', f.id), 'fatura:divergencia');
         end loop;
       end if;
@@ -79,6 +104,7 @@ begin
 end;
 $function$;
 revoke all on function seguranca.reavaliar_divergencias_apolice(uuid, boolean) from public, anon, authenticated;
+revoke all on function seguranca.fator_vigencia(date, date, date) from public, anon;
 
 -- Sempre que entra uma fatura ou muda o valor, reavalia a apólice inteira.
 create or replace function seguranca.divergencia_apos_fatura()

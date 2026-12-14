@@ -146,7 +146,9 @@ export function Divergencias({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-muted-foreground text-sm">
           Cada fatura é comparada com os meses anteriores da mesma apólice. Entram aqui as que
-          vieram com até 35% do normal ou quase o triplo. Confira e marque as que estão certas.
+          vieram com até 35% do normal ou quase o triplo. No mês em que a vigência começa ou
+          termina, a fatura é proporcional aos dias e o normal é ajustado na mesma proporção.
+          Confira e marque as que estão certas.
         </p>
         <Button asChild size="sm" variant="fantasma">
           <Link href={`/faturamento?aba=divergencias${mostrandoConferidas ? '' : '&conferidas=1'}`}>
