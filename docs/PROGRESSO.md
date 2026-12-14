@@ -318,3 +318,4 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
 - **14/12/2026 — Módulo 33 publicado. Módulo 34 (faturas fora do padrão):** análise automática das
   faturas contra os meses anteriores, aba Divergências no Faturamento, aviso ao corretor, selo na
   apólice e Jarvis. Migration `faturas_divergencias`; pgTAP `modulo34`; 304 testes.
+- 14/12/2026 — Aba Divergências dividida em duas colunas: "Abaixo do normal" (esquerda) e "Acima do normal" (direita); no celular ficam uma embaixo da outra.
