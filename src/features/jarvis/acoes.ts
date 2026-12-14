@@ -343,6 +343,25 @@ export async function executarComando(
       }
     }
 
+    case 'divergencias': {
+      const { data } = await supabase.rpc('faturas_divergentes', { p_conferidas: false })
+      const lista = data ?? []
+      return {
+        tipo: 'lista',
+        entendi: `${prefixo}Faturas fora do padrão`,
+        texto: lista.length
+          ? plural(lista.length, 'fatura para conferir', 'faturas para conferir')
+          : undefined,
+        itens: lista.slice(0, 15).map((f) => ({
+          titulo: `${f.cliente_nome} · ${f.ramo}`,
+          detalhe: `${f.competencia.slice(5, 7)}/${f.competencia.slice(0, 4)}: ${formatarMoeda(Number(f.valor))} — o normal é ${formatarMoeda(Number(f.referencia ?? 0))}`,
+          href: `/apolices/${f.apolice_id}`,
+        })),
+        vazio: 'Nenhuma fatura fora do padrão para conferir.',
+        verTudo: '/faturamento?aba=divergencias',
+      }
+    }
+
     case 'telefones': {
       const todos = await todosOsTelefones(supabase)
       const achados = filtrarTelefones(todos, intencao.termo)

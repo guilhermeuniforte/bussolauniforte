@@ -135,7 +135,7 @@ async function Detalhe({ params }: { params: Promise<{ id: string }> }) {
     supabase
       .from('faturas')
       .select(
-        'id, competencia, situacao, enviada_em, enviada_por_nome, valor, vencimento_boleto, email_link',
+        'id, competencia, situacao, enviada_em, enviada_por_nome, valor, vencimento_boleto, email_link, divergencia, divergencia_referencia, divergencia_conferida_em',
       )
       .eq('apolice_id', id),
     supabase

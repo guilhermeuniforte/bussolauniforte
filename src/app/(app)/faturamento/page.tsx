@@ -9,6 +9,8 @@ import { contextoClientes } from '@/features/clientes/dados'
 import { ListaFaturas } from '@/features/faturamento/componentes/lista-faturas'
 import { NaoIdentificadas } from '@/features/faturamento/componentes/nao-identificadas'
 import { UltimasEnviadas } from '@/features/faturamento/componentes/ultimas-enviadas'
+import { Divergencias } from '@/features/faturamento/componentes/divergencias'
+import type { FaturaDivergente } from '@/features/faturamento/divergencias'
 import {
   competenciaDoMes,
   lerFiltroFatura,
@@ -38,33 +40,86 @@ function Numero({ valor, rotulo, tom }: { valor: number | string; rotulo: string
   )
 }
 
+/** Abas da tela (Módulo 34): o mês a mês e as faturas fora do padrão. */
+function Abas({ aba, pendentes }: { aba: 'mes' | 'divergencias'; pendentes: number }) {
+  const item = (href: string, ativa: boolean, rotulo: React.ReactNode) => (
+    <li>
+      <Link
+        href={href}
+        aria-current={ativa ? 'page' : undefined}
+        className={`focus-visible:ring-azul-violeta inline-flex min-h-10 items-center gap-2 rounded-full border px-4 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:outline-none ${ativa ? 'border-transparent bg-[var(--menu-ativo)] text-white' : 'border-border bg-card text-foreground hover:bg-muted'}`}
+      >
+        {rotulo}
+      </Link>
+    </li>
+  )
+  return (
+    <nav aria-label="Faturamento" className="-mx-1 overflow-x-auto pb-1">
+      <ul className="flex w-max gap-2 px-1">
+        {item('/faturamento', aba === 'mes', 'Mês a mês')}
+        {item(
+          '/faturamento?aba=divergencias',
+          aba === 'divergencias',
+          <>
+            Divergências
+            {pendentes > 0 && (
+              <span className="bg-status-erro rounded-full px-2 text-xs text-white tabular-nums">
+                {pendentes}
+              </span>
+            )}
+          </>,
+        )}
+      </ul>
+    </nav>
+  )
+}
+
 async function Conteudo({ searchParams }: { searchParams: Params }) {
   const p = await searchParams
+  if (texto(p.aba) === 'divergencias') {
+    const conferidas = texto(p.conferidas) === '1'
+    const { supabase } = await contextoClientes()
+    const { data } = await supabase.rpc('faturas_divergentes', { p_conferidas: conferidas })
+    const lista = (data ?? []) as FaturaDivergente[]
+    return (
+      <div className="space-y-5">
+        <Abas aba="divergencias" pendentes={lista.filter((f) => !f.conferida_em).length} />
+        <Divergencias lista={lista} mostrandoConferidas={conferidas} />
+      </div>
+    )
+  }
   const mes = lerMesFatura(texto(p.mes), hojeSP())
   const competencia = competenciaDoMes(mes)
   const { supabase, perfil } = await contextoClientes()
-  const [{ data }, { data: naoIdentificadas }, { data: aguardando }, { data: ultimas }] =
-    await Promise.all([
-      supabase.rpc('faturas_do_mes', { p_competencia: competencia }),
-      supabase.rpc('faturas_nao_identificadas', { p_mes: `${mes}-01` }),
-      supabase.rpc('faturas_fila_aguardando'),
-      // Últimas enviadas (Módulo 29C): as 5 mais recentes, de qualquer mês.
-      supabase
-        .from('faturas')
-        .select(
-          'id, enviada_em, valor, email_links, enviada_por_nome, competencia, apolices(numero_apolice, clientes(nome), seguradoras(nome), ramos(nome)), perfis!faturas_enviada_por_fkey(nome)',
-        )
-        .eq('situacao', 'enviada')
-        .not('enviada_em', 'is', null)
-        .order('enviada_em', { ascending: false })
-        .limit(5),
-    ])
+  const [
+    { data },
+    { data: naoIdentificadas },
+    { data: aguardando },
+    { data: ultimas },
+    { data: divergentes },
+  ] = await Promise.all([
+    supabase.rpc('faturas_do_mes', { p_competencia: competencia }),
+    supabase.rpc('faturas_nao_identificadas', { p_mes: `${mes}-01` }),
+    supabase.rpc('faturas_fila_aguardando'),
+    // Últimas enviadas (Módulo 29C): as 5 mais recentes, de qualquer mês.
+    supabase
+      .from('faturas')
+      .select(
+        'id, enviada_em, valor, email_links, enviada_por_nome, competencia, apolices(numero_apolice, clientes(nome), seguradoras(nome), ramos(nome)), perfis!faturas_enviada_por_fkey(nome)',
+      )
+      .eq('situacao', 'enviada')
+      .not('enviada_em', 'is', null)
+      .order('enviada_em', { ascending: false })
+      .limit(5),
+    supabase.rpc('faturas_divergentes', { p_conferidas: false }),
+  ])
   const linhas = data ?? []
   const r = resumir(linhas)
   const pct = percentualEnviadas(r)
 
   return (
     <div className="space-y-5">
+      <Abas aba="mes" pendentes={(divergentes ?? []).length} />
       <nav aria-label="Mês" className="flex flex-wrap items-center gap-2">
         {mes > PRIMEIRO_MES_FATURA ? (
           <Button asChild size="sm" variant="fantasma" aria-label="Mês anterior">

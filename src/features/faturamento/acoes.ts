@@ -44,3 +44,22 @@ export async function dispensarEmailFatura(id: string): Promise<EstadoFatura> {
   revalidatePath('/faturamento')
   return { ok: true }
 }
+
+/** Faturas fora do padrão (Módulo 34): marca como conferida (com observação) ou volta para a lista. */
+export async function conferirDivergencia(
+  id: string,
+  conferida: boolean,
+  observacao?: string,
+): Promise<EstadoFatura> {
+  await obterUsuarioAtual()
+  if (!z.uuid().safeParse(id).success) return { erro: 'Confira os dados.' }
+  const supabase = await criarClienteServidor()
+  const { error } = await supabase.rpc('fatura_conferir_divergencia', {
+    p_fatura: id,
+    p_conferida: conferida,
+    p_observacao: (observacao ?? '').slice(0, 500),
+  })
+  if (error) return { erro: mensagem(error.code, error.message) }
+  revalidatePath('/faturamento')
+  return { ok: true }
+}
