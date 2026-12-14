@@ -94,6 +94,7 @@ begin
   return null;
 end;
 $function$;
+revoke all on function seguranca.divergencia_apos_fatura() from public, anon, authenticated;
 create trigger faturas_divergencia after insert or delete or update of valor, situacao on public.faturas
   for each row execute function seguranca.divergencia_apos_fatura();
 
