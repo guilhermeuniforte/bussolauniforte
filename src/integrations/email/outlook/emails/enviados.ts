@@ -2,6 +2,7 @@ import 'server-only'
 import { criarClienteServico } from '@/lib/supabase/cliente-servico'
 import { destinatariosExternos } from '@/features/faturamento/fatura-email'
 import { ErroMicrosoft, graph } from '../microsoft'
+import { trechoDoEmail } from '@/features/andamentos/trecho-email'
 import { DOMINIO_INTERNO, enfileirarFatura, inicioDoMesSP, type MensagemFatura } from './faturas'
 import { reconhecer, type ContextoEmail } from './reconhecer'
 
@@ -16,7 +17,7 @@ export type ResultadoEnviados = { lidos: number; faturas: number; andamentos: nu
 /**
  * Lê os itens ENVIADOS (delta próprio): marca as faturas enviadas aos clientes (Módulo 25) e
  * registra endossos, renovações, cotações e sinistros nos casos em andamento (Módulo 26).
- * Guarda só o assunto do e-mail; o texto não é gravado. Para quando o prazo acaba e
+ * Do texto, guarda só um trecho curto do que foi tratado (Módulo 35). Para quando o prazo acaba e
  * continua de onde parou na próxima rodada.
  */
 export async function processarEnviados(
@@ -90,6 +91,7 @@ export async function processarEnviados(
             documentos: r.documentos,
             quando,
             assunto: assunto || '(sem assunto)',
+            trecho: trechoDoEmail(corpo),
             id_externo: msg.id,
           },
         })
