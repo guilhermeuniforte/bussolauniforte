@@ -315,3 +315,6 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
 - **14/12/2026 — Comissões:** individuais passaram a parcela por parcela; nenhuma marcada como
   recebida (aguarda relatório da Uniforte). **Módulo 33:** parcelas "sem informação" e aba
   Inadimplentes no Financeiro. Migration `parcelas_sem_informacao`; pgTAP `modulo33`; 301 testes.
+- **14/12/2026 — Módulo 33 publicado. Módulo 34 (faturas fora do padrão):** análise automática das
+  faturas contra os meses anteriores, aba Divergências no Faturamento, aviso ao corretor, selo na
+  apólice e Jarvis. Migration `faturas_divergencias`; pgTAP `modulo34`; 304 testes.

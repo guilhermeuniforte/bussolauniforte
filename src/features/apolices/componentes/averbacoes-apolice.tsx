@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useTransition } from 'react'
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { CalendarRange, CheckCircle2, ExternalLink, Pencil, Plus, RotateCcw } from 'lucide-react'
 import { toast } from 'sonner'
@@ -291,6 +292,16 @@ export function FaturamentoApolice({
                         </p>
                       )}
                     </div>
+                  )}
+                  {l.fatura?.divergencia && !l.fatura.divergencia_conferida_em && (
+                    <Link
+                      href="/faturamento?aba=divergencias"
+                      title={`O normal desta apólice é ${formatarMoeda(Number(l.fatura.divergencia_referencia ?? 0))}`}
+                    >
+                      <Badge tom={l.fatura.divergencia === 'abaixo' ? 'erro' : 'atencao'}>
+                        Fora do padrão ({l.fatura.divergencia === 'abaixo' ? 'abaixo' : 'acima'})
+                      </Badge>
+                    </Link>
                   )}
                   <Badge tom={s.tom}>{s.texto}</Badge>
                   <div className="flex items-center">

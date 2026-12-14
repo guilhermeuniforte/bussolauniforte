@@ -13,6 +13,9 @@ export type FaturaDoMes = {
   valor: number | null
   vencimento_boleto: string | null
   email_link: string | null
+  divergencia?: string | null
+  divergencia_referencia?: number | null
+  divergencia_conferida_em?: string | null
 }
 
 export type AverbacaoDoMes = {

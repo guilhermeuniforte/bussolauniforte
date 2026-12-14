@@ -17,6 +17,7 @@ export type Intencao =
   | { tipo: 'comissao_mes' }
   | { tipo: 'metas' }
   | { tipo: 'telefones'; termo: string }
+  | { tipo: 'divergencias' }
   | { tipo: 'buscar_cliente'; termo: string }
   | { tipo: 'buscar_apolice'; termo: string }
   | { tipo: 'criar_tarefa'; titulo: string; prazo: string | null; hora: string | null }
@@ -450,6 +451,14 @@ export function interpretar(fraseOriginal: string, hoje = hojeSP()): Intencao {
   if (PLACA.test(limpo) && limpo.replace(/[^a-z0-9]/g, '').length === 7)
     return { tipo: 'buscar_apolice', termo: limpo }
 
+  // Faturas fora do padrão (Módulo 34): "tem fatura fora do padrão?", "divergências de faturamento".
+  if (
+    /\b(fora do padrao|divergen\w*|discrepan\w*)\b/.test(limpo) &&
+    /fatur|averba|\bdivergen/.test(limpo)
+  ) {
+    return { tipo: 'divergencias' }
+  }
+
   // Telefones úteis (Módulo 31): "0800 da Porto", "telefone de sinistro de carga", "assistência 24h".
   if (
     /\b(0800|telefones?|fones?|numeros? de (assistencia|sinistro|atendimento)|assistencia 24|guincho|contato d[aoe]s?)\b/.test(
@@ -536,6 +545,7 @@ export function deveUsarIA(frase: string, intencao: Intencao): boolean {
   if (intencao.tipo === 'ajuda') return false
   // Telefones: as regras acham pela seguradora/descrição, sem custo.
   if (intencao.tipo === 'telefones') return false
+  if (intencao.tipo === 'divergencias') return false
   if (frase.includes('?') || MARCAS_DE_PERGUNTA.test(n)) return true
   // Tarefa/compromisso/abrir tela: as regras já extraem título, data e hora.
   if (['criar_tarefa', 'criar_compromisso', 'navegar'].includes(intencao.tipo)) return false

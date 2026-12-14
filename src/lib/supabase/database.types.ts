@@ -536,6 +536,11 @@ export type Database = {
           email_links: Json
           criado_em: string
           atualizado_em: string
+          divergencia: string | null
+          divergencia_referencia: number | null
+          divergencia_conferida_em: string | null
+          divergencia_conferida_por: string | null
+          divergencia_observacao: string | null
         }
         Insert: {
           id?: string
@@ -556,6 +561,11 @@ export type Database = {
           email_links?: Json
           criado_em?: string
           atualizado_em?: string
+          divergencia?: string | null
+          divergencia_referencia?: number | null
+          divergencia_conferida_em?: string | null
+          divergencia_conferida_por?: string | null
+          divergencia_observacao?: string | null
         }
         Update: {
           id?: string
@@ -576,6 +586,11 @@ export type Database = {
           email_links?: Json
           criado_em?: string
           atualizado_em?: string
+          divergencia?: string | null
+          divergencia_referencia?: number | null
+          divergencia_conferida_em?: string | null
+          divergencia_conferida_por?: string | null
+          divergencia_observacao?: string | null
         }
         Relationships: [
           { foreignKeyName: 'faturas_apolice_id_fkey'; columns: ['apolice_id']; isOneToOne: false; referencedRelation: 'apolices'; referencedColumns: ['id'] },
@@ -4085,6 +4100,32 @@ export type Database = {
           linhas_pendentes: number
           atrasadas_anteriores: number
         }
+      }
+      faturas_divergentes: {
+        Args: { p_conferidas?: boolean }
+        Returns: {
+          id: string
+          apolice_id: string
+          cliente_id: string
+          cliente_nome: string
+          numero_apolice: string | null
+          seguradora: string
+          ramo: string
+          competencia: string
+          valor: number
+          referencia: number | null
+          divergencia: string
+          variacao: number | null
+          historico: Json
+          email_link: string | null
+          conferida_em: string | null
+          conferida_por: string | null
+          observacao: string | null
+        }[]
+      }
+      fatura_conferir_divergencia: {
+        Args: { p_fatura: string; p_conferida: boolean; p_observacao?: string }
+        Returns: undefined
       }
       inadimplentes: {
         Args: Record<PropertyKey, never>
