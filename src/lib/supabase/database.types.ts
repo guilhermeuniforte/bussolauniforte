@@ -4075,6 +4075,7 @@ export type Database = {
         Returns: {
           parcelas_atrasadas: number
           valor_atrasado: number
+          parcelas_sem_informacao?: number
           parcelas_mes: number
           valor_parcelas_mes: number
           comissao_prevista: number
@@ -4084,6 +4085,24 @@ export type Database = {
           linhas_pendentes: number
           atrasadas_anteriores: number
         }
+      }
+      inadimplentes: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          cliente_id: string
+          cliente_nome: string
+          documento: string | null
+          telefone: string | null
+          whatsapp: string | null
+          email: string | null
+          corretor_nome: string | null
+          parcelas: number
+          valor: number
+          desde: string
+          dias_atraso: number
+          apolices: string[]
+          ultimo_pagamento: string | null
+        }[]
       }
       regerar_parcelas: { Args: { p_apolice_id: string; p_primeiro_vencimento?: string }; Returns: number }
       calcular_estorno: {

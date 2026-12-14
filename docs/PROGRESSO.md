@@ -312,3 +312,6 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
 - **12/12/2026 — Módulo 31 publicado. Módulo 32 (prêmios e faturamento):** aba Faturamento na
   apólice de transporte (enviada/paga por mês, comissão sobre o líquido de cada fatura); leitor de
   boleto confere os dígitos da linha digitável. Sem migration; 297 testes de unidade.
+- **14/12/2026 — Comissões:** individuais passaram a parcela por parcela; nenhuma marcada como
+  recebida (aguarda relatório da Uniforte). **Módulo 33:** parcelas "sem informação" e aba
+  Inadimplentes no Financeiro. Migration `parcelas_sem_informacao`; pgTAP `modulo33`; 301 testes.

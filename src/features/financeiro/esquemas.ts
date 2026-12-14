@@ -7,6 +7,7 @@ export const STATUS_PARCELA = {
   atrasada: 'Atrasada',
   paga: 'Paga',
   cancelada: 'Cancelada',
+  sem_informacao: 'Sem informação',
 } as const
 export type StatusParcela = keyof typeof STATUS_PARCELA
 export const TOM_PARCELA: Record<StatusParcela, TomStatus> = {
@@ -14,6 +15,15 @@ export const TOM_PARCELA: Record<StatusParcela, TomStatus> = {
   atrasada: 'erro',
   paga: 'ok',
   cancelada: 'neutro',
+  sem_informacao: 'neutro',
+}
+
+/**
+ * Parcela em aberto (ainda não paga nem cancelada). "Sem informação" (Módulo 33) é parcela de
+ * apólice importada sem dado de pagamento: fica em aberto, mas nunca vira atrasada sozinha.
+ */
+export function parcelaAberta(status: string): boolean {
+  return status === 'a_vencer' || status === 'atrasada' || status === 'sem_informacao'
 }
 
 export const STATUS_COMISSAO = {

@@ -13,6 +13,7 @@ import { regerarParcelas } from '../acoes'
 import { DialogoEstorno } from './dialogo-estorno'
 import { TabelaComissoes, type LinhaComissao } from './tabela-comissoes'
 import { TabelaParcelas, type LinhaParcela } from './tabela-parcelas'
+import { parcelaAberta } from '../esquemas'
 
 function RegerarParcelas({ apoliceId, inicio }: { apoliceId: string; inicio: string }) {
   const router = useRouter()
@@ -75,9 +76,7 @@ export function FinanceiroApolice({
   const daApolice = parcelas.filter((p) => p.origem === 'apolice')
   const temEstorno = comissoes.some((c) => c.tipo === 'estorno' && c.origem === 'apolice')
   const totais = {
-    aberto: parcelas
-      .filter((p) => p.status === 'a_vencer' || p.status === 'atrasada')
-      .reduce((s, p) => s + p.valor, 0),
+    aberto: parcelas.filter((p) => parcelaAberta(p.status)).reduce((s, p) => s + p.valor, 0),
     esperado: comissoes
       .filter((c) => c.status !== 'cancelada')
       .reduce((s, c) => s + c.valor_corretora, 0),

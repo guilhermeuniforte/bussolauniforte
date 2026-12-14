@@ -56,8 +56,8 @@ async function Conteudo({ searchParams }: { searchParams: Params }) {
         <CartaoIndicador
           rotulo="Parcelas em atraso (clientes)"
           valor={<ValorReais valor={Number(i.valor_atrasado)} />}
-          detalhe={`${i.parcelas_atrasadas} parcela(s) · ${i.parcelas_mes} vencendo em ${nome}`}
-          href="/financeiro/parcelas?status=atrasada"
+          detalhe={`${i.parcelas_atrasadas} parcela(s) · ${i.parcelas_mes} vencendo em ${nome}${i.parcelas_sem_informacao ? ` · ${i.parcelas_sem_informacao} sem informação` : ''}`}
+          href="/financeiro/inadimplentes"
         />
         <CartaoIndicador
           rotulo="Diferenças para revisar"
