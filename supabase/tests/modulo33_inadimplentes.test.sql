@@ -39,6 +39,7 @@ select is((select status from public.parcelas p join public.apolices a on a.id =
             where a.numero_apolice = 'I33-1' and p.numero = 1),
   'sem_informacao', 'Editar a parcela não a transforma em atrasada');
 
+select set_config('request.jwt.claims', '', true);
 select public.rotina_financeiro();
 select is((select status from public.parcelas p join public.apolices a on a.id = p.apolice_id
             where a.numero_apolice = 'I33-1' and p.numero = 1),

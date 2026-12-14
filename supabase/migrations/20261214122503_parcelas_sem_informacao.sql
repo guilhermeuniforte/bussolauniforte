@@ -99,4 +99,5 @@ as $function$
    group by c.id, c.nome, c.documento, c.telefone, c.whatsapp, c.email, pf.nome, hoje.d
    order by min(p.vencimento), sum(p.valor) desc;
 $function$;
+revoke all on function public.inadimplentes() from public, anon;
 grant execute on function public.inadimplentes() to authenticated;
