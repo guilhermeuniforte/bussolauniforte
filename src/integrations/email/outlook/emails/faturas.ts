@@ -228,9 +228,15 @@ export async function lerFaturaDoEmail(
   for (const v of porApolice.values()) if (v.pdf) usos.set(v.pdf, (usos.get(v.pdf) ?? 0) + 1)
 
   const referencia = dataSP(enviadoEm)
-  // PDF com mais de uma apólice (Porto: RCTR-C e RC-DC no mesmo boleto): o demonstrativo de
-  // prêmios separa o valor de cada uma.
-  const compartilhadas = [...porApolice].filter(([, v]) => v.pdf && (usos.get(v.pdf) ?? 0) > 1)
+  // Porto: RCTR-C e RC-DC vêm no mesmo boleto. Se algum PDF do e-mail tem o demonstrativo de
+  // prêmios com mais de um ramo, o valor de cada apólice sai da coluna dela (mesmo que o número
+  // da apólice tenha sido achado em outro PDF, como o boleto ou a lista de averbações).
+  const demonstrativo = pdfs
+    .map((p) => ({ pdf: p, itens: lerDemonstrativoPorto(p.texto) }))
+    .find((d) => d.itens.length > 1)
+  const compartilhadas = [...porApolice].filter(
+    ([, v]) => demonstrativo || (v.pdf && (usos.get(v.pdf) ?? 0) > 1),
+  )
   const dadosApolice = new Map<string, { numero: string | null; ramo: string | null }>()
   if (compartilhadas.length) {
     const { data } = await db
@@ -247,21 +253,24 @@ export async function lerFaturaDoEmail(
       })
   }
   let marcadas = 0
-  for (const [apoliceId, { cliente_id, pdf }] of porApolice) {
+  for (const [apoliceId, { cliente_id, pdf: pdfAchado }] of porApolice) {
+    const dados = dadosApolice.get(apoliceId) ?? { numero: null, ramo: null }
+    const itemDemonstrativo = demonstrativo ? itemDaApolice(demonstrativo.itens, dados) : null
+    // Com demonstrativo, o PDF guardado na apólice é o da fatura.
+    const pdf = itemDemonstrativo ? demonstrativo!.pdf : pdfAchado
     const item =
-      pdf && (usos.get(pdf) ?? 0) > 1
-        ? itemDaApolice(
-            lerDemonstrativoPorto(pdf.texto),
-            dadosApolice.get(apoliceId) ?? { numero: null, ramo: null },
-          )
-        : null
+      itemDemonstrativo ??
+      (pdf && (usos.get(pdf) ?? 0) > 1
+        ? itemDaApolice(lerDemonstrativoPorto(pdf.texto), dados)
+        : null)
     const boleto =
-      pdf && usos.get(pdf) === 1
+      !item && pdf && usos.get(pdf) === 1
         ? lerBoleto(`${pdf.texto}\n${corpo}`, referencia)
         : {
             valor: item?.valor ?? null,
             vencimento:
               (pdf ? lerBoleto(`${pdf.texto}\n${corpo}`, referencia).vencimento : null) ??
+              pdfs.map((x) => lerBoleto(x.texto, referencia).vencimento).find(Boolean) ??
               lerBoleto(corpo, referencia).vencimento,
             premio_liquido: item?.premio_liquido ?? null,
             iof: item?.iof ?? null,
