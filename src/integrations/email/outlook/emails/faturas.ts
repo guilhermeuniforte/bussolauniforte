@@ -356,7 +356,7 @@ export async function processarFaturasEntrada(
 }
 
 /**
- * Varredura de segurança (uma vez por dia por caixa): lista entrada e enviados desde o 1º dia do
+ * Varredura de segurança (uma vez por dia por caixa): lista todas as pastas e enviados desde o 1º dia do
  * mês anterior (nunca antes de dezembro/2026) e põe na fila o que escapou. Só lista; não baixa.
  * Caixa grande não termina numa rodada: devolve o cursor ("entrada|<link>" ou "enviados|<link>")
  * para continuar na próxima; `cursor: null` quer dizer que terminou.
@@ -374,12 +374,14 @@ export async function varrerCaixas(
   const desde = pedido
     ? `${pedido[1]}T03:00:00Z`
     : inicioVarredura(dataSP(new Date().toISOString()))
+  // "entrada" lista TODAS as pastas da caixa (/me/messages): faturas movidas para pastas como
+  // "Faturamento" também entram. Enviados vêm de novo à parte para ficarem marcados como enviados.
   const pastas = [
-    ['entrada', 'inbox'],
-    ['enviados', 'sentitems'],
+    ['entrada', '/me/messages'],
+    ['enviados', '/me/mailFolders/sentitems/messages'],
   ] as const
-  const inicio = (nome: string) =>
-    `/me/mailFolders/${nome}/messages?${new URLSearchParams({
+  const inicio = (caminho: string) =>
+    `${caminho}?${new URLSearchParams({
       $select: CAMPOS_LISTA,
       $filter: `receivedDateTime ge ${desde} and hasAttachments eq true`,
       $top: '50',
