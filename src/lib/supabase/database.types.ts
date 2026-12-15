@@ -3085,6 +3085,42 @@ export type Database = {
         Update: { id?: number; usuario_id?: string; id_externo?: string; criado_em?: string }
         Relationships: []
       }
+      jornada_etapas: {
+        Row: {
+          id: string
+          cliente_id: string
+          etapa: string
+          quando: string
+          email_assunto: string | null
+          email_link: string | null
+          origem: string
+          criado_por: string | null
+          criado_em: string
+        }
+        Insert: {
+          id?: string
+          cliente_id: string
+          etapa: string
+          quando?: string
+          email_assunto?: string | null
+          email_link?: string | null
+          origem?: string
+          criado_por?: string | null
+          criado_em?: string
+        }
+        Update: {
+          id?: string
+          cliente_id?: string
+          etapa?: string
+          quando?: string
+          email_assunto?: string | null
+          email_link?: string | null
+          origem?: string
+          criado_por?: string | null
+          criado_em?: string
+        }
+        Relationships: []
+      }
       jarvis_atalhos: {
         Row: {
           id: string
@@ -4288,6 +4324,19 @@ export type Database = {
         Args: { p_usuario: string; p: Json }
         Returns: string | null
       }
+      email_jornada_etapa: {
+        Args: {
+          p_usuario: string
+          p_cliente: string
+          p_etapa: string
+          p_quando: string
+          p_assunto: string
+          p_link: string
+        }
+        Returns: undefined
+      }
+      jornada_marcar: { Args: { p_cliente: string; p_etapa: string }; Returns: undefined }
+      rotina_jornadas: { Args: never; Returns: Json }
       email_registrar_comissao: {
         Args: { p_usuario: string; p_cliente: string; p_percentual: number; p_assunto: string }
         Returns: undefined

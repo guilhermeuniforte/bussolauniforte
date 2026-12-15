@@ -5,6 +5,7 @@ import { ErroMicrosoft, graph } from '../microsoft'
 import { trechoDoEmail } from '@/features/andamentos/trecho-email'
 import { DOMINIO_INTERNO, enfileirarFatura, inicioDoMesSP, type MensagemFatura } from './faturas'
 import { reconhecer, type ContextoEmail } from './reconhecer'
+import { etapaJornada } from '@/features/jornada/etapas'
 
 /** Categorias que viram caso em andamento (Módulo 26). */
 const CATEGORIAS_ANDAMENTO = new Set(['endosso', 'renovacao', 'cotacao', 'sinistro'])
@@ -76,6 +77,19 @@ export async function processarEnviados(
       // Em andamento (Módulo 26): endosso, renovação, cotação ou sinistro enviado.
       const r = reconhecer({ remetente: para[0]!, assunto, corpo, textosPdf: [] }, ctx)
       if (r.categoria && CATEGORIAS_ANDAMENTO.has(r.categoria)) {
+        // Fluxo do seguro (Módulo 41): etapa que o e-mail enviado comprova.
+        const doms = ctx.seguradoras.flatMap((x) => x.dominios ?? [])
+        const jornada = etapaJornada({
+          assunto,
+          corpo,
+          categoria: r.categoria,
+          de: 'interno',
+          paraCliente: para.some((e) => {
+            const d = e.split('@')[1] ?? ''
+            return !!d && !doms.some((x) => d === x || d.endsWith(`.${x}`))
+          }),
+          anexos: [],
+        })
         const nomes = destinatarios
           .filter((d) => para.includes((d.emailAddress?.address ?? '').toLowerCase()))
           .map((d) => d.emailAddress?.name || d.emailAddress?.address)
@@ -93,6 +107,8 @@ export async function processarEnviados(
             assunto: assunto || '(sem assunto)',
             trecho: trechoDoEmail(corpo),
             id_externo: msg.id,
+            jornada: jornada ?? '',
+            link: msg.webLink ?? '',
           },
         })
         if (caso) res.andamentos++

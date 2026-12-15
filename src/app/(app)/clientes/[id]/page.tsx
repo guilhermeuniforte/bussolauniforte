@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button'
 import { CabecalhoPagina } from '@/components/padroes/cabecalho-pagina'
 import { CarregandoLista, EstadoVazio } from '@/components/padroes/estados'
 import { AbasFicha } from '@/features/clientes/componentes/abas-ficha'
+import { FluxoCliente } from '@/features/jornada/componentes/fluxo-cliente'
 import { ListaSinistros } from '@/features/sinistros/componentes/lista-sinistros'
 import { buscarSinistros } from '@/features/sinistros/dados'
 import { ComercialCliente } from '@/features/comercial/componentes/comercial-cliente'
@@ -65,6 +66,7 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
     corretoresTarefa,
     sinistrosCliente,
     corretoresCliente,
+    jornada,
   ] = await Promise.all([
     supabase
       .from('contatos_cliente')
@@ -104,6 +106,10 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
     listarCorretores(supabase),
     buscarSinistros(supabase, { cliente: id }),
     corretoresDoCliente(supabase, id),
+    supabase
+      .from('jornada_etapas')
+      .select('id, etapa, quando, email_assunto, email_link, origem')
+      .eq('cliente_id', id),
     // LGPD: abrir a ficha fica registrado na auditoria.
     supabase.rpc('registrar_acesso', {
       acao: 'visualizacao_sensivel',
@@ -205,6 +211,12 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
             contador:
               funil.filter((l) => !['ganha', 'perdida'].includes(l.etapa)).length || undefined,
             conteudo: <ComercialCliente clienteId={id} linhas={funil} />,
+          },
+          {
+            valor: 'fluxo',
+            rotulo: 'Fluxo do seguro',
+            contador: jornada.data?.length || undefined,
+            conteudo: <FluxoCliente clienteId={id} etapas={jornada.data ?? []} />,
           },
           {
             valor: 'credito',

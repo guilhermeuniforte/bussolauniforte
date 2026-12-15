@@ -3,6 +3,7 @@ import {
   detectarCategoria,
   etapaDoEmail,
   nomeBateComAssunto,
+  nomePessoaDoAssunto,
   normalizarNumero,
   reconhecer,
   valeOlhar,
@@ -170,5 +171,21 @@ describe('prospect a partir do e-mail (Módulo 39)', () => {
       ),
     ).toBe('apolice_emitida')
     expect(detectarCategoria(assunto, '', [], null)).toBe('cotacao')
+  })
+})
+
+describe('nome de pessoa no assunto (prospect PF, Módulo 41)', () => {
+  it('acha o nome entre separadores', () => {
+    expect(nomePessoaDoAssunto('COTAÇÃO SEGURO - ANA PAULA SOUZA')).toBe('ANA PAULA SOUZA')
+    expect(nomePessoaDoAssunto('Orçamento de Renovação - EDSON PEREIRA LIMA')).toBe(
+      'EDSON PEREIRA LIMA',
+    )
+    expect(nomePessoaDoAssunto('RES: Seguro auto | Carlos Roberto Capanema')).toBe(
+      'Carlos Roberto Capanema',
+    )
+  })
+  it('não confunde termos de seguro com nome', () => {
+    expect(nomePessoaDoAssunto('COTAÇÃO SEGURO - VEICULOS - AZ LOG')).toBe(null)
+    expect(nomePessoaDoAssunto('Seguro Residencial Porto')).toBe(null)
   })
 })
