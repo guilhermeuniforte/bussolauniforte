@@ -323,3 +323,4 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
 - 15/12/2026 — Módulo 36: Agenda unificada (compromissos e tarefas no mesmo calendário), Prospecções (ex-Comercial, sem renovações, 3 corretores, sem chance), Apólices/Endossos em abas e ordem alfabética, Documentos fora do menu, aba Consórcios (D170).
 - 15/12/2026 — Módulo 37: faturas da Porto Seguro com senha (4 primeiros dígitos do CPF/CNPJ do cliente) passam a ser abertas e lidas (D171).
 - 15/12/2026 — Módulo 38: compromisso particular visível para todos, com a marca de particular (D172).
+- 15/12/2026 — Módulo 39: prospect e oportunidade criados a partir dos e-mails de cotação/efetivação; apólice nova fecha a oportunidade (D173). Ronaldo Zanoni Filho ME cadastrada como prospect com oportunidade em Negociação.

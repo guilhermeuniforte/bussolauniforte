@@ -4,11 +4,13 @@ import { BUCKET_DOCUMENTOS, caminhoDocumento } from '@/lib/storage'
 import { criarClienteServico } from '@/lib/supabase/cliente-servico'
 import type { Json } from '@/lib/supabase/database.types'
 import { trechoDoEmail } from '@/features/andamentos/trecho-email'
+import { prospectDoEmail } from './prospect'
 import { ErroMicrosoft, graph, graphBytes } from '../microsoft'
 import {
   ROTULO_CATEGORIA,
   TIPO_DOCUMENTO,
   normalizarNumero,
+  etapaDoEmail,
   reconhecer,
   valeOlhar,
   type ContextoEmail,
@@ -402,8 +404,36 @@ export async function processarEmails(
           p_placas: r.placas,
           p_seguradora: nulo(r.seguradoraId),
         })
-        const resultado = await agir(usuarioId, msg, r, pdfs, achados as unknown as Achados)
+        const bruto = (achados ?? {}) as Partial<Achados>
+        const achou: Achados = {
+          apolices: bruto.apolices ?? [],
+          sinistros: bruto.sinistros ?? [],
+          clientes: bruto.clientes ?? [],
+        }
+        const daCotacao = r.categoria === 'cotacao' || r.categoria === 'apolice_emitida'
+        // Empresa que ainda não está no Bússola: vira prospect (Módulo 39).
+        if (
+          daCotacao &&
+          (r.seguradoraId || r.interno) &&
+          !achou.apolices.length &&
+          !achou.sinistros.length &&
+          !achou.clientes.length
+        ) {
+          const novo = await prospectDoEmail(db, usuarioId, remetente, msg.subject ?? '', r)
+          if (novo) achou.clientes.push(novo)
+        }
+        const resultado = await agir(usuarioId, msg, r, pdfs, achou)
         if (!resultado) continue
+        // Prospect: abre ou avança a oportunidade em Prospecções.
+        if (daCotacao && resultado.clienteId) {
+          await db.rpc('email_oportunidade_prospect', {
+            p_usuario: usuarioId,
+            p_cliente: resultado.clienteId,
+            p_etapa: etapaDoEmail(r.categoria, msg.subject ?? ''),
+            p_remetente: remetente,
+            p_titulo: (msg.subject ?? '').replace(/^\s*((re|res|fw|fwd|enc|rv)\s*:\s*)+/i, ''),
+          })
+        }
         res.reconhecidos++
         if (resultado.situacao === 'feito') res.feitos++
         else res.pendentes++
