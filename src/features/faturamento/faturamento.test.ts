@@ -13,6 +13,8 @@ import {
   senhasDoDocumento,
   textoParaBusca,
   vencimentoPeloFator,
+  itemDaApolice,
+  lerDemonstrativoPorto,
 } from './fatura-email'
 import { marcarFaturasSchema } from './esquemas'
 import {
@@ -322,5 +324,44 @@ describe('senha do PDF protegido (Porto Seguro, Módulo 37)', () => {
     expect(senhasDoDocumento('529.982.247-25')).toEqual(['5299'])
     expect(senhasDoDocumento(null)).toEqual([])
     expect(senhasDoDocumento('12')).toEqual([])
+  })
+})
+
+describe('fatura da Porto com RCTR-C e RC-DC no mesmo boleto', () => {
+  const uma = `Demonstrativo de Prêmios
+Descrições Ramo Totais
+654-RCTR-C
+Sucursal/apólice 6-10654060040052150011
+Nº fatura 3075625
+Prêmio líquido 700,00
+I.O.F. 51,66
+Prêmio total 751,66Fatura Porto Seguro Transportes`
+  const duas = `Demonstrativo de Prêmios
+Descrições Ramo Totais
+654-RCTR-C 655-RC-DC
+Sucursal/apólice 6-10654060040053310011 6-10655060040038200011
+Prêmio líquido 700,00 1.200,50 1.900,50
+I.O.F. 51,66 88,60 140,26
+Prêmio total 751,66 1.289,10 2.040,76`
+  it('lê o ramo único', () => {
+    expect(lerDemonstrativoPorto(uma)).toEqual([
+      {
+        ramo: '654-RCTR-C',
+        apolice: '610654060040052150011',
+        premio_liquido: 700,
+        iof: 51.66,
+        valor: 751.66,
+      },
+    ])
+  })
+  it('separa o valor de cada ramo e ignora a coluna Totais', () => {
+    const itens = lerDemonstrativoPorto(duas)
+    expect(itens.map((i) => [i.ramo, i.valor, i.premio_liquido, i.iof])).toEqual([
+      ['654-RCTR-C', 751.66, 700, 51.66],
+      ['655-RC-DC', 1289.1, 1200.5, 88.6],
+    ])
+    expect(itemDaApolice(itens, { numero: '4003820', ramo: 'RC-DC' })?.valor).toBe(1289.1)
+    expect(itemDaApolice(itens, { numero: '4005331', ramo: 'RCTR-C' })?.valor).toBe(751.66)
+    expect(itemDaApolice(itens, { numero: null, ramo: 'RC-DC' })?.valor).toBe(1289.1)
   })
 })
