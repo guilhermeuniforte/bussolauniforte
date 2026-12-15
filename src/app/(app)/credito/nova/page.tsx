@@ -25,7 +25,7 @@ async function Conteudo({ searchParams }: { searchParams: Params }) {
     return (
       <Alert tom="info">
         Cadastre primeiro uma instituição e um produto em{' '}
-        <Link href="/credito/cadastros" className="font-medium underline">
+        <Link href="/cadastros/instituicoes-produtos" className="font-medium underline">
           Instituições e produtos
         </Link>
         .

@@ -190,6 +190,8 @@ export const operacaoSchema = z
     cota: textoOpcional(30),
     numero_contrato: textoOpcional(60),
     data_contratacao: dataOpcional,
+    proxima_assembleia: dataOpcional,
+    lance_percentual: percentualOpcional,
     data_liberacao: dataOpcional,
     bem_id: uuidOpcional,
     garantia: textoOpcional(300),

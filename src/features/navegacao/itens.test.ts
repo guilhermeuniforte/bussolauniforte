@@ -16,7 +16,6 @@ describe('menu', () => {
       'Em andamento',
       'Sinistros',
       'Faturamento',
-      'Operações',
       'Consórcios',
       'Financeiro',
       'Relatórios',
@@ -39,7 +38,6 @@ describe('menu', () => {
       'Em andamento',
       'Sinistros',
       'Faturamento',
-      'Operações',
       'Consórcios',
       'Financeiro',
       'Relatórios',
@@ -53,7 +51,7 @@ describe('menu', () => {
       'Clientes',
       'Vendas',
       'Seguros',
-      'Crédito e Consórcio',
+      'Produtos Financeiros',
       'Gestão',
     ])
   })
@@ -77,5 +75,13 @@ describe('Cadastros dentro de Configurações', () => {
     expect(itemAtivo('/configuracoes', '/cadastros/seguradoras')).toBe(true)
     expect(itemAtivo('/configuracoes', '/configuracoes/telefones')).toBe(true)
     expect(itemAtivo('/apolices', '/cadastros/ramos')).toBe(false)
+  })
+})
+
+describe('Produtos Financeiros (Módulo 42)', () => {
+  it('Consórcios fica ativo em toda a área (painel, cotas, comissões e ficha da cota)', () => {
+    expect(itemAtivo('/credito/consorcios', '/credito/comissoes')).toBe(true)
+    expect(itemAtivo('/credito/consorcios', '/credito/0000/editar')).toBe(true)
+    expect(itemAtivo('/credito/consorcios', '/credito/consorcios/cotas')).toBe(true)
   })
 })

@@ -50,7 +50,7 @@ export async function salvarInstituicao(
     ? await supabase.from('instituicoes_financeiras').update(d.data).eq('id', id)
     : await supabase.from('instituicoes_financeiras').insert(d.data)
   if (error) return { erro: mensagem(error.code) }
-  revalidatePath('/credito/cadastros')
+  revalidatePath('/cadastros/instituicoes-produtos')
   return { ok: true }
 }
 
@@ -67,7 +67,7 @@ export async function salvarProdutoFinanceiro(
     ? await supabase.from('produtos_financeiros').update(d.data).eq('id', id)
     : await supabase.from('produtos_financeiros').insert(d.data)
   if (error) return { erro: mensagem(error.code) }
-  revalidatePath('/credito/cadastros')
+  revalidatePath('/cadastros/instituicoes-produtos')
   return { ok: true }
 }
 
@@ -82,7 +82,7 @@ export async function excluirCadastroCredito(
   const supabase = await criarClienteServidor()
   const { error } = await supabase.from(tabela).delete().eq('id', id)
   if (error) return { erro: mensagem(error.code) }
-  revalidatePath('/credito/cadastros')
+  revalidatePath('/cadastros/instituicoes-produtos')
   return { ok: true }
 }
 

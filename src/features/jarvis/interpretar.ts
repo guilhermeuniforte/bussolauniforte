@@ -261,7 +261,7 @@ export const DESTINOS: { palavras: RegExp; href: string; rotulo: string }[] = [
   {
     palavras: /\bnova (operacao|carta|consorcio|credito)\b/,
     href: '/credito/nova',
-    rotulo: 'Nova operação de crédito',
+    rotulo: 'Novo consórcio',
   },
   {
     palavras: /\bnov[oa] (compromisso|reuniao|evento)\b/,
@@ -287,8 +287,8 @@ export const DESTINOS: { palavras: RegExp; href: string; rotulo: string }[] = [
   },
   {
     palavras: /\b(credito|consorcio|financiamento)/,
-    href: '/credito',
-    rotulo: 'Crédito e consórcio',
+    href: '/credito/consorcios',
+    rotulo: 'Consórcios',
   },
   { palavras: /\btarefas?\b/, href: '/agenda', rotulo: 'Tarefas' },
   { palavras: /\bagenda\b/, href: '/agenda', rotulo: 'Agenda' },

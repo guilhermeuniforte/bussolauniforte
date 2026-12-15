@@ -2057,6 +2057,8 @@ export type Database = {
       }
       operacoes_financeiras: {
         Row: {
+          proxima_assembleia: string | null
+          lance_percentual: number | null
           id: string
           cliente_id: string
           produto_id: string
@@ -2087,6 +2089,8 @@ export type Database = {
           atualizado_em: string
         }
         Insert: {
+          proxima_assembleia?: string | null
+          lance_percentual?: number | null
           id?: string
           cliente_id: string
           produto_id: string
@@ -2117,6 +2121,8 @@ export type Database = {
           atualizado_em?: string
         }
         Update: {
+          proxima_assembleia?: string | null
+          lance_percentual?: number | null
           id?: string
           cliente_id?: string
           produto_id?: string
@@ -4324,6 +4330,28 @@ export type Database = {
         Args: { p_usuario: string; p: Json }
         Returns: string | null
       }
+      consorcios_contemplacao: {
+        Args: { p_limite?: number }
+        Returns: {
+          id: string
+          cliente_id: string
+          cliente_nome: string
+          produto: string
+          instituicao: string
+          grupo: string | null
+          cota: string | null
+          numero_contrato: string | null
+          valor_carta: number | null
+          data_contratacao: string | null
+          prazo_meses: number | null
+          meses_pagos: number | null
+          percentual_prazo: number | null
+          proxima_assembleia: string | null
+          lance_percentual: number | null
+        }[]
+      }
+      painel_consorcios: { Args: { p_mes: string }; Returns: Json }
+      comissoes_consorcio_analise: { Args: { p_de: string; p_ate: string }; Returns: Json }
       email_jornada_etapa: {
         Args: {
           p_usuario: string

@@ -220,7 +220,7 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
           },
           {
             valor: 'credito',
-            rotulo: 'Crédito e consórcio',
+            rotulo: 'Consórcios',
             contador: operacoes.length || undefined,
             conteudo: <CreditoCliente clienteId={id} linhas={operacoes} />,
           },
