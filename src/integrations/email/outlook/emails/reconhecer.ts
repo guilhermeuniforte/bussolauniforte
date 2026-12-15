@@ -322,3 +322,38 @@ export function etapaDoEmail(categoria: Categoria | null, assunto: string) {
   if (/\bproposta\b/.test(a)) return 'proposta_enviada'
   return 'cotacao'
 }
+
+const NAO_NOME = new Set(
+  (
+    'SEGURO SEGUROS COTACAO COTACOES ORCAMENTO ORCAMENTOS AUTO AUTOMOVEL CARRO MOTO CAMINHAO RESIDENCIAL ' +
+    'RESIDENCIA EMPRESARIAL VIDA RENOVACAO PROPOSTA PROPOSTAS APOLICE EMITIDA ATENDIMENTO UNIFORTE ' +
+    'EFETIVACAO SOLICITACAO NOVO NOVA ENDOSSO SINISTRO FROTA CONDOMINIO VIAGEM SAUDE ODONTO PREVIDENCIA ' +
+    'ATUALIZACAO STATUS URGENTE RES RE ENC FW FWD TR LTDA EPP EIRELI TRANSPORTES TRANSPORTE LOGISTICA ' +
+    'PORTO ALLIANZ SOMPO TOKIO MAPFRE HDI ZURICH BRADESCO AZUL SUHAI YELUM ITAU LIBERTY PARA DE'
+  ).split(' '),
+)
+
+/**
+ * Nome de pessoa no assunto (prospect pessoa física, Módulo 41): o trecho entre separadores
+ * ("Cotação seguro auto - Ana Paula Souza") com 3 a 6 palavras só de letras e sem termos de seguro.
+ */
+export function nomePessoaDoAssunto(assunto: string): string | null {
+  const partes = assunto
+    .replace(/^\s*((re|res|fw|fwd|enc|rv|tr)\s*:\s*)+/i, '')
+    .split(/\s[-–|:/]\s|\s[-–]|[-–]\s|\/\/|\|/)
+    .map((p) => p.trim())
+  let melhor: string | null = null
+  for (const p of partes) {
+    const palavras = p.split(/\s+/).filter(Boolean)
+    if (palavras.length < 3 || palavras.length > 6) continue
+    if (!palavras.every((w) => /^[A-Za-zÀ-ÿ'.]+$/.test(w))) continue
+    const chaves = palavras.map((w) =>
+      normalizarTexto(w)
+        .toUpperCase()
+        .replace(/[^A-Z]/g, ''),
+    )
+    if (chaves.some((w) => NAO_NOME.has(w))) continue
+    if (!melhor || palavras.length > melhor.split(' ').length) melhor = palavras.join(' ')
+  }
+  return melhor
+}

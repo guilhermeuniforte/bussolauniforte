@@ -5,6 +5,7 @@ import { criarClienteServico } from '@/lib/supabase/cliente-servico'
 import type { Json } from '@/lib/supabase/database.types'
 import { trechoDoEmail } from '@/features/andamentos/trecho-email'
 import { prospectDoEmail } from './prospect'
+import { etapaJornada } from '@/features/jornada/etapas'
 import {
   apoliceCompleta,
   lerApoliceDoPdf,
@@ -548,6 +549,31 @@ export async function processarEmails(
             p_remetente: remetente,
             p_titulo: (msg.subject ?? '').replace(/^\s*((re|res|fw|fwd|enc|rv)\s*:\s*)+/i, ''),
           })
+        }
+        // Fluxo do seguro (Módulo 41): marca a etapa que o e-mail comprova.
+        if (resultado.clienteId) {
+          const dominio = remetente.split('@')[1] ?? ''
+          const etapa = etapaJornada({
+            assunto: msg.subject ?? '',
+            corpo: base.corpo,
+            categoria: r.categoria,
+            de: r.interno
+              ? 'interno'
+              : leitura.dominiosSeguradoras.some((d) => dominio === d || dominio.endsWith(`.${d}`))
+                ? 'seguradora'
+                : 'externo',
+            paraCliente: enviadoAoSegurado(msg, leitura),
+            anexos: pdfs.map((x) => x.nome),
+          })
+          if (etapa)
+            await db.rpc('email_jornada_etapa', {
+              p_usuario: usuarioId,
+              p_cliente: resultado.clienteId,
+              p_etapa: etapa,
+              p_quando: msg.receivedDateTime ?? new Date().toISOString(),
+              p_assunto: msg.subject ?? '',
+              p_link: msg.webLink ?? '',
+            })
         }
         res.reconhecidos++
         if (resultado.situacao === 'feito') res.feitos++
