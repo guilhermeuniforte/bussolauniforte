@@ -1,6 +1,5 @@
 import {
   BarChart3,
-  Building2,
   Bot,
   CalendarCheck,
   Coins,
@@ -28,6 +27,8 @@ export type ItemMenu = {
   emBreveModulo?: number
   /** Busca global: palavras extras para achar o item. */
   palavras?: string[]
+  /** Outros caminhos que também marcam o item como ativo (ex.: Cadastros dentro de Configurações). */
+  tambem?: string[]
 }
 
 export type SecaoMenu = { titulo: string; itens: ItemMenu[] }
@@ -148,12 +149,6 @@ export const SECOES_MENU: SecaoMenu[] = [
         icone: BarChart3,
         palavras: ['painéis'],
       },
-      {
-        rotulo: 'Cadastros',
-        href: '/cadastros',
-        icone: Building2,
-        palavras: ['seguradoras', 'ramos', 'produtos', 'parceiros', 'comissão', 'regras'],
-      },
     ],
   },
 ]
@@ -162,7 +157,20 @@ export const ITEM_CONFIGURACOES: ItemMenu = {
   rotulo: 'Configurações',
   href: '/configuracoes',
   icone: Settings,
-  palavras: ['usuários', 'perfil', 'tema'],
+  // Cadastros (seguradoras, ramos, produtos, parceiros, comissões...) fica dentro de Configurações.
+  palavras: [
+    'usuários',
+    'perfil',
+    'tema',
+    'cadastros',
+    'seguradoras',
+    'ramos',
+    'produtos',
+    'parceiros',
+    'comissão',
+    'regras',
+  ],
+  tambem: ['/cadastros'],
 }
 
 export const TODOS_ITENS: ItemMenu[] = [...SECOES_MENU.flatMap((s) => s.itens), ITEM_CONFIGURACOES]
@@ -173,6 +181,8 @@ const casa = (href: string, caminho: string) =>
 
 /** Item do menu ativo no caminho atual; se outro item mais específico também casar, ele vence. */
 export function itemAtivo(href: string, caminho: string) {
+  const item = TODOS_ITENS.find((i) => i.href === href)
+  if (item?.tambem?.some((t) => casa(t, caminho))) return true
   if (!casa(href, caminho)) return false
   return !TODOS_ITENS.some((i) => i.href.length > href.length && casa(i.href, caminho))
 }

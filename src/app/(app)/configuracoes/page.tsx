@@ -3,6 +3,7 @@ import Link from 'next/link'
 import type { Metadata } from 'next'
 import {
   ArrowUpRight,
+  Building2,
   CalendarSync,
   Download,
   FileSpreadsheet,
@@ -53,6 +54,12 @@ async function Conteudo() {
     <div className="space-y-6">
       <CabecalhoPagina titulo="Configurações" />
       <div className="grid gap-4 md:grid-cols-2">
+        <Atalho
+          href="/cadastros"
+          titulo="Cadastros"
+          texto="Seguradoras, ramos, produtos, parceiros, corretores e regras de comissão"
+          icone={Building2}
+        />
         <Atalho
           href="/perfil"
           titulo="Meu perfil"

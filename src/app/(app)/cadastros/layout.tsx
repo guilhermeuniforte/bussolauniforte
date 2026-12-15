@@ -6,6 +6,7 @@ export default function LayoutCadastros({ children }: { children: React.ReactNod
     <div className="space-y-6">
       <CabecalhoPagina
         titulo="Cadastros"
+        voltarPara="/configuracoes"
         descricao="Seguradoras, ramos, produtos, parceiros, corretores, regras de comissão e tipos de documento usados no resto do sistema."
       />
       <NavegacaoCadastros />

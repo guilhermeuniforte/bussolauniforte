@@ -391,7 +391,6 @@ export function AreasInicioVista({
           atalhos={[
             { rotulo: 'Financeiro', href: '/financeiro' },
             { rotulo: 'Relatórios', href: '/relatorios' },
-            { rotulo: 'Cadastros', href: '/cadastros' },
           ]}
         />
 
