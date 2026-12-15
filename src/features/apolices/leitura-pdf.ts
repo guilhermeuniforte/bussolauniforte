@@ -20,6 +20,7 @@ export type ApoliceLida = {
   fim: string | null
   premioLiquido: number | null
   iof: number | null
+  percentualComissao: number | null
 }
 
 const semAcento = (t: string) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase()
@@ -139,6 +140,21 @@ export function lerPremio(texto: string) {
   return { premioLiquido: valor(/PREMIO LIQUIDO/), iof: valor(/\bI\.?O\.?F\b/) }
 }
 
+/**
+ * Percentual de comissão citado no texto (e-mail ou PDF da proposta): "Comissão: 25%",
+ * "comissão de 17,5 %". Fora da faixa 1–50%: ignora. Co-corretagem não conta.
+ */
+export function lerComissao(texto: string): number | null {
+  const t = semAcento(texto)
+  const re =
+    /COMISS(?:AO|OES)(?: DE CORRETAGEM| DO CORRETOR| DA CORRETORA)?[^0-9%\n]{0,25}?(\d{1,2}(?:[.,]\d{1,2})?)\s*%/g
+  for (let m = re.exec(t); m; m = re.exec(t)) {
+    const v = Number(m[1]!.replace(',', '.'))
+    if (v >= 1 && v <= 50) return v
+  }
+  return null
+}
+
 /** Tudo o que dá para tirar do PDF. */
 export function lerApoliceDoPdf(
   texto: string,
@@ -152,6 +168,7 @@ export function lerApoliceDoPdf(
     inicio: vig?.inicio ?? null,
     fim: vig?.fim ?? null,
     ...lerPremio(texto),
+    percentualComissao: lerComissao(texto),
   }
 }
 

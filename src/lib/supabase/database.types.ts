@@ -4288,6 +4288,10 @@ export type Database = {
         Args: { p_usuario: string; p: Json }
         Returns: string | null
       }
+      email_registrar_comissao: {
+        Args: { p_usuario: string; p_cliente: string; p_percentual: number; p_assunto: string }
+        Returns: undefined
+      }
       email_criar_prospect: {
         Args: { p_usuario: string; p: Json }
         Returns: string | null

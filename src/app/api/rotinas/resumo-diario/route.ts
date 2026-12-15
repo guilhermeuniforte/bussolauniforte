@@ -1,10 +1,12 @@
 import {
+  apolicesCadastradasEmail,
   EMAIL_CENTRAL,
   hojeSP,
   resumoDiario,
   resumoEquipe,
   somarDias,
   type Aniversario,
+  type ApoliceCadastradaEmail,
   type ApoliceVencendo,
   type CompromissoDia,
   type DadosResumo,
@@ -30,7 +32,7 @@ export async function POST(request: Request) {
   const [{ data: apolices }, { data: aniversarios }, { data: perfis }] = await Promise.all([
     db.rpc('emails_apolices_vencendo', { p_inicio: hoje, p_fim: amanha }),
     db.rpc('aniversariantes', { p_inicio: hoje, p_fim: hoje }),
-    db.from('perfis').select('id, nome, email').eq('ativo', true).order('nome'),
+    db.from('perfis').select('id, nome, email, papel').eq('ativo', true).order('nome'),
   ])
   const paraApolice = (a: NonNullable<typeof apolices>[number]): ApoliceVencendo => ({
     id: a.id,
@@ -100,6 +102,42 @@ export async function POST(request: Request) {
         resumoDiario(p.nome, dados, compromissos, listaTarefas, atrasadas ?? 0),
       ),
     )
+  }
+  // Apólices cadastradas pelo e-mail nas últimas 24 h: relatório para o administrador conferir
+  // a comissão (Módulo 40).
+  const { data: novas } = await db
+    .from('apolices')
+    .select(
+      'id, observacoes, numero_apolice, numero_proposta, inicio_vigencia, fim_vigencia, percentual_comissao, percentual_parceiro, premio_liquido, clientes(nome), ramos(nome), seguradoras(nome), parceiros(nome), apolice_corretores(perfis(nome))',
+    )
+    .like('observacoes', 'Cadastrada pelo Bússola a partir do e-mail%')
+    .gte('criado_em', new Date(Date.now() - 24 * 3600_000).toISOString())
+    .order('criado_em')
+  if (novas?.length) {
+    const itens: ApoliceCadastradaEmail[] = novas.map((a) => ({
+      id: a.id,
+      cliente: a.clientes?.nome ?? '—',
+      ramo: a.ramos?.nome ?? '—',
+      seguradora: a.seguradoras?.nome ?? '—',
+      numero: a.numero_apolice ?? a.numero_proposta,
+      inicio: a.inicio_vigencia,
+      fim: a.fim_vigencia,
+      percentualComissao: a.percentual_comissao,
+      percentualParceiro: a.percentual_parceiro,
+      parceiro: a.parceiros?.nome ?? null,
+      corretores:
+        (a.apolice_corretores ?? [])
+          .map((c) => (c.perfis as unknown as { nome: string } | null)?.nome?.split(' ')[0])
+          .filter(Boolean)
+          .join(', ') || null,
+      premioLiquido: a.premio_liquido ? Number(a.premio_liquido) : null,
+      origemComissao: /Comissão informada/i.test(a.observacoes ?? '') ? 'informada' : 'padrão',
+    }))
+    const admins = (perfis ?? []).filter((p) => p.papel === 'admin').map((p) => p.email)
+    if (admins.length)
+      resultado.apolices_email = await enviarUmaVez(db, `apolices-email:${hoje}`, () =>
+        enviarEmail(admins, apolicesCadastradasEmail(itens)),
+      )
   }
   resultado.central = await enviarUmaVez(db, `resumo:${hoje}:central`, () =>
     enviarEmail([EMAIL_CENTRAL], resumoEquipe(dados, equipe)),

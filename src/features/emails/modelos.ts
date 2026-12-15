@@ -327,6 +327,56 @@ export function renovacoesMensal(inicio: string, fim: string, total: number): Me
   }
 }
 
+// ------------------------------------------------------------------ Apólices pelo e-mail (Módulo 40)
+
+export type ApoliceCadastradaEmail = {
+  id: string
+  cliente: string
+  ramo: string
+  seguradora: string
+  numero: string | null
+  inicio: string
+  fim: string
+  percentualComissao: number | null
+  percentualParceiro: number | null
+  parceiro: string | null
+  corretores: string | null
+  premioLiquido: number | null
+  /** De onde veio a comissão: informada (PDF ou e-mail anterior) ou padrão da seguradora/ramo. */
+  origemComissao?: 'informada' | 'padrão'
+}
+
+const pct = (v: number | null) =>
+  v === null ? 'sem %' : `${String(v).replace('.', ',').replace(/,00$/, '')}%`
+
+/** Relatório para o administrador conferir a comissão das apólices cadastradas pelo e-mail. */
+export function apolicesCadastradasEmail(itens: ApoliceCadastradaEmail[]): Mensagem {
+  const linhas = itens.map((a) => ({
+    principal: `${a.cliente} — ${a.ramo} ${a.numero ?? ''}`.trim(),
+    detalhe: [
+      a.seguradora,
+      `vigência ${fmtData(a.inicio)} a ${fmtData(a.fim)}`,
+      `comissão ${pct(a.percentualComissao)}${a.origemComissao ? ` (${a.origemComissao})` : ''}`,
+      a.parceiro ? `${a.parceiro} ${pct(a.percentualParceiro)}` : null,
+      a.corretores ? `corretores: ${a.corretores}` : null,
+      a.premioLiquido
+        ? `prêmio líquido R$ ${a.premioLiquido.toFixed(2).replace('.', ',')}`
+        : 'sem prêmio',
+    ]
+      .filter(Boolean)
+      .join(' · '),
+    link: `/apolices/${a.id}`,
+  }))
+  return {
+    assunto: `Conferir comissão: ${itens.length} apólice(s) cadastrada(s) pelo e-mail — Bússola`,
+    html: moldura(
+      'Apólices cadastradas pelo e-mail',
+      `<p style="margin:0 0 12px;font-size:15px">O Bússola cadastrou estas apólices a partir dos e-mails enviados aos segurados, com a comissão no padrão mais comum da seguradora e do ramo. Confira e ajuste o que estiver diferente.</p>${h2('Apólices', itens.length)}${lista(linhas)}`,
+    ),
+    texto: `Apólices cadastradas pelo e-mail (confira a comissão):\n${textoLista(linhas)}\n${URL_APP}/apolices`,
+  }
+}
+
 // ------------------------------------------------------------------ Datas
 
 /** "aaaa-mm-dd" de hoje em São Paulo. */

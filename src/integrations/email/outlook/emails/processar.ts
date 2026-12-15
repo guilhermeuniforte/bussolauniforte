@@ -8,6 +8,7 @@ import { prospectDoEmail } from './prospect'
 import {
   apoliceCompleta,
   lerApoliceDoPdf,
+  lerComissao,
   type RamoLeitura,
   type SeguradoraLeitura,
 } from '@/features/apolices/leitura-pdf'
@@ -276,6 +277,7 @@ async function agir(
                 fim: lida.fim,
                 premio_liquido: lida.premioLiquido,
                 iof: lida.iof,
+                percentual_comissao: lida.percentualComissao,
                 assunto,
                 remetente,
               } as unknown as Json,
@@ -525,6 +527,18 @@ export async function processarEmails(
         }
         const resultado = await agir(usuarioId, msg, r, pdfs, achou, leitura)
         if (!resultado) continue
+        // Comissão citada no e-mail ou nos PDFs (cotação, proposta, efetivação): guardada para o
+        // cadastro da apólice (Módulo 40).
+        if (resultado.clienteId && (daCotacao || r.categoria === 'renovacao')) {
+          const comissao = lerComissao([base.corpo, ...pdfs.map((x) => x.texto)].join('\n'))
+          if (comissao)
+            await db.rpc('email_registrar_comissao', {
+              p_usuario: usuarioId,
+              p_cliente: resultado.clienteId,
+              p_percentual: comissao,
+              p_assunto: msg.subject ?? '',
+            })
+        }
         // Prospect: abre ou avança a oportunidade em Prospecções.
         if (daCotacao && resultado.clienteId) {
           await db.rpc('email_oportunidade_prospect', {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { apoliceCompleta, dataIso, lerApoliceDoPdf, lerVigencia } from './leitura-pdf'
+import { apoliceCompleta, dataIso, lerApoliceDoPdf, lerComissao, lerVigencia } from './leitura-pdf'
 
 const ctx = {
   seguradoras: [
@@ -89,5 +89,14 @@ describe('leitura da apólice no PDF (Módulo 40)', () => {
   })
   it('data inválida não passa', () => {
     expect(dataIso('31/02/2027')).toBe(null)
+  })
+})
+
+describe('comissão informada no e-mail ou na proposta', () => {
+  it('lê o percentual e ignora co-corretagem', () => {
+    expect(lerComissao('Comissão: 25%')).toBe(25)
+    expect(lerComissao('Segue com comissão de 17,5 % conforme combinado')).toBe(17.5)
+    expect(lerComissao('Incluir co-corretagem: 30% MT SEGUROS')).toBe(null)
+    expect(lerComissao('comissão 80%')).toBe(null)
   })
 })

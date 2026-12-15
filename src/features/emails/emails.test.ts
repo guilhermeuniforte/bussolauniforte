@@ -142,3 +142,30 @@ describe('destinatários', () => {
     expect(destinatariosReais(['a@x.com'], false)).toEqual([EMAIL_CENTRAL])
   })
 })
+
+describe('relatório das apólices cadastradas pelo e-mail (Módulo 40)', () => {
+  it('lista cliente, ramo, número, comissão e corretores', async () => {
+    const { apolicesCadastradasEmail } = await import('./modelos')
+    const m = apolicesCadastradasEmail([
+      {
+        id: 'a1',
+        cliente: 'RONALDO ZANONI FILHO ME',
+        ramo: 'RCTR-C',
+        seguradora: 'ALLIANZ',
+        numero: '517720268Q540007355',
+        inicio: '2026-12-14',
+        fim: '2027-12-14',
+        percentualComissao: 25,
+        percentualParceiro: 40,
+        parceiro: 'Uniforte Seguros',
+        corretores: 'Marco, Francisco',
+        premioLiquido: null,
+      },
+    ])
+    expect(m.assunto).toContain('1 apólice(s)')
+    expect(m.texto).toContain('RONALDO ZANONI FILHO ME — RCTR-C 517720268Q540007355')
+    expect(m.texto).toContain('comissão 25%')
+    expect(m.texto).toContain('Uniforte Seguros 40%')
+    expect(m.html).toContain('/apolices/a1')
+  })
+})
