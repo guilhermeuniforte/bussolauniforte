@@ -4284,6 +4284,20 @@ export type Database = {
         Args: { p_usuario: string; p: Json }
         Returns: string | null
       }
+      email_criar_prospect: {
+        Args: { p_usuario: string; p: Json }
+        Returns: string | null
+      }
+      email_oportunidade_prospect: {
+        Args: {
+          p_usuario: string
+          p_cliente: string
+          p_etapa: string
+          p_remetente: string
+          p_titulo: string
+        }
+        Returns: string | null
+      }
       andamento_movimentos_sem_trecho: {
         Args: { p_usuario: string; p_limite?: number }
         Returns: { id: string; id_externo: string }[]

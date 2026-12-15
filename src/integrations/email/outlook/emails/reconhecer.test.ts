@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import {
   detectarCategoria,
+  etapaDoEmail,
+  nomeBateComAssunto,
   normalizarNumero,
   reconhecer,
   valeOlhar,
@@ -138,5 +140,35 @@ describe('reconhecer', () => {
   it('normaliza números como o banco', () => {
     expect(normalizarNumero('0531.12.345678-9')).toBe('531123456789')
     expect(normalizarNumero('ab-001')).toBe('AB001')
+  })
+})
+
+describe('prospect a partir do e-mail (Módulo 39)', () => {
+  const assunto = 'EFETIVAÇÃO SEGURO CARGA - RONALDO ZANONI FILHO ME'
+  it('a razão social precisa estar no assunto', () => {
+    expect(nomeBateComAssunto(['RONALDO ZANONI FILHO 03951234567'], assunto)).toBe(true)
+    expect(nomeBateComAssunto(['MT SEGUROS LTDA'], assunto)).toBe(false)
+    expect(nomeBateComAssunto(['ALLIANZ SEGUROS S.A.'], assunto)).toBe(false)
+    expect(nomeBateComAssunto(['TRANSPORTES LTDA'], 'COTAÇÃO TRANSPORTES LTDA')).toBe(false)
+    expect(
+      nomeBateComAssunto(['X', 'TRANSCAPUXIN'], 'Atendimento UNIFORTE - TRANSCAPUXIN LTDA'),
+    ).toBe(true)
+  })
+  it('etapa acompanha o e-mail', () => {
+    expect(etapaDoEmail('cotacao', 'Atendimento UNIFORTE - ACME')).toBe('cotacao')
+    expect(etapaDoEmail('cotacao', 'Proposta RCV - ACME')).toBe('proposta_enviada')
+    expect(etapaDoEmail('cotacao', assunto)).toBe('negociacao')
+    expect(etapaDoEmail('apolice_emitida', 'Apólice emitida - ACME')).toBe('negociacao')
+  })
+  it('"Apresentação dos seguros" é apólice emitida, não sinistro', () => {
+    expect(
+      detectarCategoria(
+        'APRESENTAÇÃO SEGUROS RC-V - RONALDO ZANONI FILHO',
+        'em caso de sinistro ligue',
+        [],
+        null,
+      ),
+    ).toBe('apolice_emitida')
+    expect(detectarCategoria(assunto, '', [], null)).toBe('cotacao')
   })
 })

@@ -61,15 +61,17 @@ const pertence = (dominio: string, base: string) => dominio === base || dominio.
 
 // Ordem importa: o primeiro que bater vence.
 const CATEGORIAS: [Categoria, RegExp][] = [
+  // "Apresentação dos seguros contratados" (apólices emitidas, para o cliente) não é sinistro.
+  ['apolice_emitida', /apresentacao (dos |de )?seguros?/],
   ['sinistro', /\bsinistros?\b|aviso de sinistro|regulac|indeniza/],
   ['endosso', /\bendossos?\b/],
   ['renovacao', /\brenovac/],
   ['boleto', /\bboletos?\b|2a via|segunda via|\bfatura\b|cobranca|debito automatico|\bparcelas?\b/],
   [
     'apolice_emitida',
-    /\bapolice\b.{0,40}\b(emitida|emissao|digital|anexa|em anexo|disponivel)|emissao d[ae] apolice|segue (a )?apolice|envio d[ae] apolice|apolice (n|no|numero)\b/,
+    /\bapolice\b.{0,40}\b(emitida|emissao|digital|anexa|em anexo|disponivel)|emissao d[ae] apolice|segue (a )?apolice|envio d[ae] apolice|apolice (n|no|numero)\b|apresentacao (dos |de )?seguros?/,
   ],
-  ['cotacao', /\bcotac|\bcalculo\b|\borcamento|\bproposta\b/],
+  ['cotacao', /\bcotac|\bcalculo\b|\borcamento|\bproposta\b|\befetivac/],
 ]
 
 export function detectarCategoria(
@@ -252,4 +254,71 @@ export const ROTULO_CATEGORIA: Record<Categoria | 'outro' | 'cliente', string> =
   cotacao: 'Cotação',
   outro: 'Documento',
   cliente: 'E-mail de cliente',
+}
+
+// ------------------------------------------------------------- Prospects (Módulo 39)
+
+const SUFIXOS = new Set([
+  'LTDA',
+  'ME',
+  'EPP',
+  'EIRELI',
+  'SA',
+  'S',
+  'A',
+  'DE',
+  'DA',
+  'DO',
+  'DOS',
+  'DAS',
+  'E',
+])
+const GENERICAS = new Set([
+  'TRANSPORTES',
+  'TRANSPORTE',
+  'LOGISTICA',
+  'COMERCIO',
+  'SERVICOS',
+  'EXPRESS',
+  'CARGAS',
+  'EMPRESA',
+  'INDUSTRIA',
+  'RODOVIARIO',
+  'DISTRIBUIDORA',
+  'ARMAZENS',
+  'LOCACOES',
+  'SOLUCOES',
+])
+const palavras = (t: string) =>
+  normalizarTexto(t)
+    .toUpperCase()
+    .replace(/[^A-Z0-9]+/g, ' ')
+    .trim()
+    .split(' ')
+    .filter(Boolean)
+
+/**
+ * A razão social (ou o nome fantasia) da empresa do CNPJ aparece no assunto? Evita cadastrar a
+ * seguradora, a corretora parceira ou outra empresa citada no e-mail. Precisa de pelo menos uma
+ * palavra própria (não genérica) e de todas as palavras próprias presentes no assunto.
+ */
+export function nomeBateComAssunto(nomes: (string | null | undefined)[], assunto: string) {
+  const doAssunto = new Set(palavras(assunto))
+  return nomes.some((nome) => {
+    const proprias = palavras(nome ?? '').filter(
+      (w) => !SUFIXOS.has(w) && !/^\d+$/.test(w) && w.length >= 2,
+    )
+    const fortes = proprias.filter((w) => !GENERICAS.has(w))
+    if (!fortes.length || fortes.join('').length < 5) return false
+    return proprias.every((w) => doAssunto.has(w))
+  })
+}
+
+/** Etapa da oportunidade pelo e-mail: cotação, proposta enviada ou negociação (efetivação/emitida). */
+export function etapaDoEmail(categoria: Categoria | null, assunto: string) {
+  const a = normalizarTexto(assunto)
+  if (categoria === 'apolice_emitida' || /efetivac|fechamento|emitir|emissao/.test(a))
+    return 'negociacao'
+  if (/\bproposta\b/.test(a)) return 'proposta_enviada'
+  return 'cotacao'
 }
