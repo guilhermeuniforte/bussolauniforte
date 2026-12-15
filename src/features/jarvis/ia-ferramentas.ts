@@ -94,42 +94,50 @@ export function criarFerramentas(comando: (frase: string) => Promise<unknown>): 
     {
       nome: 'detalhes_cliente',
       descricao:
-        'Tudo de um cliente pelo id: apólices (seguradora, ramo, número, vigência, prêmio, ' +
-        'comissão), renovações, sinistros abertos e casos em andamento. Link da ficha: /clientes/<id>.',
+        'Tudo de um cliente pelo id: apólices (seguradora com os telefones de assistência 24h, ramo, ' +
+        'número, vigência, prêmio, comissão), renovações, sinistros abertos e casos em andamento. ' +
+        'Para "assistência 24h do seguro do cliente", responda com os telefones da seguradora de ' +
+        'cada apólice vigente. Link da ficha: /clientes/<id>.',
       entrada: z.object({ cliente_id: z.uuid() }),
       executar: async (s, e: { cliente_id: string }) => {
-        const [{ data: cliente }, { data: apolices }, { data: sinistros }, { data: andamentos }] =
-          await Promise.all([
-            s
-              .from('clientes')
-              .select(
-                'id, nome, nome_fantasia, tipo, status, cidade, uf, email, telefone, cliente_desde',
-              )
-              .eq('id', e.cliente_id)
-              .maybeSingle(),
-            s
-              .from('apolices')
-              .select(
-                'id, numero_apolice, tipo, inicio_vigencia, fim_vigencia, premio_total, percentual_comissao, cancelada_em, seguradoras(nome), ramos(nome), renovacoes(etapa)',
-              )
-              .eq('cliente_id', e.cliente_id)
-              .order('fim_vigencia', { ascending: false })
-              .limit(40),
-            s
-              .from('sinistros')
-              .select('id, numero_sinistro, etapa, data_ocorrencia, descricao')
-              .eq('cliente_id', e.cliente_id)
-              .is('concluido_em', null)
-              .limit(10),
-            s
-              .from('andamentos')
-              .select('id, tipo, titulo, situacao, ultimo_movimento_em')
-              .eq('cliente_id', e.cliente_id)
-              .eq('situacao', 'aberto')
-              .order('ultimo_movimento_em', { ascending: false })
-              .limit(10),
-          ])
+        const [
+          { data: cliente },
+          { data: apolices, error: erroApolices },
+          { data: sinistros },
+          { data: andamentos },
+        ] = await Promise.all([
+          s
+            .from('clientes')
+            .select(
+              'id, nome, nome_fantasia, tipo, status, cidade, uf, email, telefone, cliente_desde',
+            )
+            .eq('id', e.cliente_id)
+            .maybeSingle(),
+          s
+            .from('apolices')
+            .select(
+              'id, numero_apolice, tipo, inicio_vigencia, fim_vigencia, premio_total, percentual_comissao, cancelada_em, seguradoras(nome, telefones_uteis(descricao, numero, ordem)), ramos(nome), renovacoes!renovacoes_apolice_id_fkey(etapa)',
+            )
+            .eq('cliente_id', e.cliente_id)
+            .order('fim_vigencia', { ascending: false })
+            .limit(40),
+          s
+            .from('sinistros')
+            .select('id, numero_sinistro, etapa, data_ocorrencia, descricao')
+            .eq('cliente_id', e.cliente_id)
+            .is('concluido_em', null)
+            .limit(10),
+          s
+            .from('andamentos')
+            .select('id, tipo, titulo, situacao, ultimo_movimento_em')
+            .eq('cliente_id', e.cliente_id)
+            .eq('situacao', 'aberto')
+            .order('ultimo_movimento_em', { ascending: false })
+            .limit(10),
+        ])
         if (!cliente) return { erro: 'Cliente não encontrado (ou sem acesso).' }
+        // Não esconder falha de consulta como "sem apólice".
+        if (erroApolices) throw new Error('Não consegui buscar as apólices do cliente.')
         const cor = await corretoresDe(s, [cliente.id])
         return {
           cliente: { ...cliente, corretores: cor.get(cliente.id) ?? null },
@@ -147,7 +155,8 @@ export function criarFerramentas(comando: (frase: string) => Promise<unknown>): 
       descricao:
         'Lista apólices não canceladas filtrando por seguradora, ramo, número ou vencimento. ' +
         'Devolve cliente, seguradora, ramo, número, tipo (individual, frota, aberta_averbavel), ' +
-        'vigência, prêmio e % de comissão. Link: /apolices/<id>.',
+        'vigência, prêmio, % de comissão e telefones de assistência 24h da seguradora. ' +
+        'Link: /apolices/<id>.',
       entrada: z.object({
         seguradora: z.string().trim().max(60).optional(),
         ramo: z.string().trim().max(60).optional(),
@@ -168,7 +177,7 @@ export function criarFerramentas(comando: (frase: string) => Promise<unknown>): 
         let q = s
           .from('apolices')
           .select(
-            'id, numero_apolice, tipo, inicio_vigencia, fim_vigencia, premio_total, percentual_comissao, clientes!inner(id, nome), seguradoras!inner(nome), ramos!inner(nome)',
+            'id, numero_apolice, tipo, inicio_vigencia, fim_vigencia, premio_total, percentual_comissao, clientes!inner(id, nome), seguradoras!inner(nome, telefones_uteis(descricao, numero, ordem)), ramos!inner(nome)',
           )
           .is('cancelada_em', null)
           .order('fim_vigencia')
@@ -180,6 +189,23 @@ export function criarFerramentas(comando: (frase: string) => Promise<unknown>): 
         if (e.vence_ate) q = q.lte('fim_vigencia', e.vence_ate)
         const { data: linhas, error } = await q
         if (error) throw new Error('Não consegui buscar apólices.')
+        return linhas
+      },
+    },
+    {
+      nome: 'assistencia_24h',
+      descricao:
+        'Telefones de assistência 24h (e outros telefones úteis) cadastrados de uma seguradora, ' +
+        'pelo nome (parte do nome serve). Para o seguro de um cliente, use detalhes_cliente, que ' +
+        'já traz os telefones da seguradora de cada apólice.',
+      entrada: z.object({ seguradora: z.string().trim().min(2).max(60) }),
+      executar: async (s, e: { seguradora: string }) => {
+        const { data: linhas, error } = await s
+          .from('seguradoras')
+          .select('nome, telefones_uteis(descricao, numero, ordem)')
+          .ilike('nome', `%${e.seguradora.replace(/[%,()]/g, ' ')}%`)
+          .limit(5)
+        if (error) throw new Error('Não consegui buscar os telefones da seguradora.')
         return linhas
       },
     },
