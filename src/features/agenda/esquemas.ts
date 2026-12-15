@@ -383,11 +383,8 @@ export function unificarCompromissos<T extends BaseUnificar>(
   const grupos = new Map<string, T[]>()
   const saida: (T & { pessoas: string[] })[] = []
   for (const c of itens) {
-    if (c.privado) {
-      saida.push({ ...c, pessoas: [c.dono_id] })
-      continue
-    }
-    const k = chaveCompromisso(c)
+    // Particular só junta com particular (D172).
+    const k = `${chaveCompromisso(c)}${c.privado ? '|particular' : ''}`
     grupos.set(k, [...(grupos.get(k) ?? []), c])
   }
   for (const copias of grupos.values()) {

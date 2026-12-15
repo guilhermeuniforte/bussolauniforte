@@ -73,7 +73,7 @@ export default function PaginaAgenda({ searchParams }: { searchParams: Params })
     <div className="space-y-6">
       <CabecalhoPagina
         titulo="Agenda"
-        descricao="Compromissos e tarefas de todos, no mesmo calendário. A tarefa aparece no dia do prazo, com a caixinha para concluir. O mesmo compromisso em várias agendas aparece uma vez; os particulares aparecem só para o dono."
+        descricao="Compromissos e tarefas de todos, no mesmo calendário. A tarefa aparece no dia do prazo, com a caixinha para concluir. O mesmo compromisso em várias agendas aparece uma vez; os particulares aparecem para todos, com a marca de particular."
       />
       <Suspense fallback={<CarregandoLista />}>
         <Conteudo searchParams={searchParams} />

@@ -180,6 +180,17 @@ describe('compromissos iguais (Módulo 29B)', () => {
     expect(r).toHaveLength(1)
     expect(r[0]).toMatchObject({ id: 'b', pessoas: ['guilherme', 'marco'] })
   })
+  it('particulares iguais se juntam entre si (D172)', () => {
+    const r = unificarCompromissos(
+      [
+        { ...base, id: 'p1', dono_id: 'g', privado: true },
+        { ...base, id: 'p2', dono_id: 'm', privado: true },
+      ],
+      'm',
+    )
+    expect(r).toHaveLength(1)
+    expect(r[0]).toMatchObject({ id: 'p2', pessoas: ['g', 'm'] })
+  })
   it('horário diferente, particular ou só um cancelado: não junta errado', () => {
     const r = unificarCompromissos(
       [

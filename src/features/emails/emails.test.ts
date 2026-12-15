@@ -43,11 +43,9 @@ describe('lembrete da agenda', () => {
     expect(m.html).toContain('Renovação da frota')
     expect(m.texto).toContain('Participantes: Francisco Gomes')
   })
-  it('na central, particular mostra só a hora; o resto vai completo com o nome do dono', () => {
+  it('na central, tudo vai completo com o nome do dono; particular com a etiqueta (D172)', () => {
     const p = lembreteCentral(particular)
-    expect(p.assunto).toBe('[Guilherme] Compromisso particular às 14:00')
-    expect(p.html).not.toContain('Consulta')
-    expect(p.texto).not.toContain('Dr. Fulano')
+    expect(p.assunto).toMatch(/^\[Guilherme\] \(Particular\) Lembrete: /)
     expect(lembreteCentral(reuniao).assunto).toBe(
       '[Guilherme] Lembrete: Reunião com a Transportes Ágil — 14:00',
     )
@@ -101,7 +99,7 @@ describe('resumo diário', () => {
     expect(m.texto).toContain('APÓLICES QUE VENCEM AMANHÃ (0)')
     expect(m.texto).toContain('12 anos de fundação')
   })
-  it('resumo da equipe esconde o título do compromisso particular', () => {
+  it('resumo da equipe mostra o particular com a etiqueta (D172)', () => {
     const m = resumoEquipe(dados, [
       {
         nome: 'Guilherme Gomes',
@@ -118,9 +116,7 @@ describe('resumo diário', () => {
         tarefas: 3,
       },
     ])
-    expect(m.texto).toContain('Compromisso particular às 14:00')
-    expect(m.texto).not.toContain('Consulta')
-    expect(m.html).not.toContain('Consulta')
+    expect(m.texto).toContain('14:00 — Consulta médica (particular)')
   })
 })
 

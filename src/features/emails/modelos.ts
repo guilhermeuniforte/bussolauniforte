@@ -150,21 +150,12 @@ ${c.descricao ? `<p style="margin:16px 0 0;font-size:14px;white-space:pre-line">
   }
 }
 
-/** Cópia para a caixa central: compromisso particular mostra só a hora. */
+/** Cópia para a caixa central, com o nome do dono; particular vai completo, com a etiqueta (D172). */
 export function lembreteCentral(c: CompromissoEmail): Mensagem {
-  if (!c.privado) {
-    const m = lembreteCompleto(c)
-    return { ...m, assunto: `[${c.dono.split(' ')[0]}] ${m.assunto}` }
-  }
-  const hora = c.dia_inteiro ? `o dia ${dataSP(c.inicio)}` : horaSP(c.inicio)
-  const frase = `Compromisso particular às ${hora}`
+  const m = lembreteCompleto(c)
   return {
-    assunto: `[${c.dono.split(' ')[0]}] ${frase}`,
-    html: moldura(
-      'Lembrete de compromisso',
-      `<p style="margin:0;font-size:16px">${esc(c.dono)}: <strong>${esc(frase)}</strong>.</p>`,
-    ),
-    texto: `${c.dono}: ${frase}.`,
+    ...m,
+    assunto: `[${c.dono.split(' ')[0]}] ${c.privado ? '(Particular) ' : ''}${m.assunto}`,
   }
 }
 
@@ -285,17 +276,15 @@ export function resumoDiario(
   return { assunto: `Resumo do dia ${fmtData(d.data)} — Bússola`, html, texto }
 }
 
-/** Resumo da equipe para a caixa central: compromisso particular aparece só com a hora. */
+/** Resumo da equipe para a caixa central (particular com a etiqueta, D172). */
 export function resumoEquipe(
   d: DadosResumo,
   pessoas: { nome: string; compromissos: CompromissoDia[]; tarefas: number }[],
 ): Mensagem {
   const blocosPessoas = pessoas.map((p) => {
     const itens = p.compromissos.map((c) => ({
-      principal: c.privado
-        ? `Compromisso particular às ${horaCompromisso(c)}`
-        : `${horaCompromisso(c)} — ${c.titulo}`,
-      link: c.privado ? undefined : `/agenda/${c.id}`,
+      principal: `${horaCompromisso(c)} — ${c.titulo}${c.privado ? ' (particular)' : ''}`,
+      link: `/agenda/${c.id}`,
     }))
     return {
       html: [
