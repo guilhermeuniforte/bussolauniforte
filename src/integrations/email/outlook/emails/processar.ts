@@ -5,6 +5,12 @@ import { criarClienteServico } from '@/lib/supabase/cliente-servico'
 import type { Json } from '@/lib/supabase/database.types'
 import { trechoDoEmail } from '@/features/andamentos/trecho-email'
 import { prospectDoEmail } from './prospect'
+import {
+  apoliceCompleta,
+  lerApoliceDoPdf,
+  type RamoLeitura,
+  type SeguradoraLeitura,
+} from '@/features/apolices/leitura-pdf'
 import { ErroMicrosoft, graph, graphBytes } from '../microsoft'
 import {
   ROTULO_CATEGORIA,
@@ -34,6 +40,13 @@ type Mensagem = {
   body?: { content?: string } | null
   bodyPreview?: string
   webLink?: string
+  toRecipients?: { emailAddress?: { address?: string } }[]
+  ccRecipients?: { emailAddress?: { address?: string } }[]
+}
+type ContextoLeitura = {
+  seguradoras: SeguradoraLeitura[]
+  ramos: RamoLeitura[]
+  dominiosSeguradoras: string[]
 }
 type Pagina = { value?: Mensagem[]; '@odata.nextLink'?: string; '@odata.deltaLink'?: string }
 type Anexo = { id: string; name: string; contentType?: string; size: number; isInline?: boolean }
@@ -143,6 +156,25 @@ const nulo = (v: string | null | undefined) => (v ? v : null) as unknown as stri
 const dataSP = (iso: string) =>
   new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date(iso))
 
+/**
+ * O e-mail foi enviado ao segurado? Há destinatário de fora (nem da Uniforte, nem de seguradora,
+ * nem quem mandou). Módulo 40.
+ */
+function enviadoAoSegurado(msg: Mensagem, leitura: ContextoLeitura) {
+  const remetente = (msg.from?.emailAddress?.address ?? '').toLowerCase()
+  return [...(msg.toRecipients ?? []), ...(msg.ccRecipients ?? [])]
+    .map((r) => (r.emailAddress?.address ?? '').toLowerCase())
+    .some((e) => {
+      const dominio = e.split('@')[1] ?? ''
+      return (
+        !!dominio &&
+        e !== remetente &&
+        dominio !== DOMINIO_INTERNO &&
+        !leitura.dominiosSeguradoras.some((d) => dominio === d || dominio.endsWith(`.${d}`))
+      )
+    })
+}
+
 /** Decide e executa as ações de um e-mail reconhecido. Devolve o registro para emails_processados. */
 async function agir(
   usuarioId: string,
@@ -150,6 +182,7 @@ async function agir(
   r: Reconhecido,
   pdfs: Pdf[],
   achados: Achados,
+  leitura: ContextoLeitura,
 ) {
   const db = criarClienteServico()
   const remetente = (msg.from?.emailAddress?.address ?? '').toLowerCase()
@@ -187,7 +220,11 @@ async function agir(
       sinistroId: null,
     }
   }
-  if (apolicesIds.length > 1 && !sinistro) {
+  // Apólice enviada ao segurado: cada PDF vira (ou confirma) uma apólice (Módulo 40).
+  const paraSegurado =
+    r.categoria === 'apolice_emitida' && !!clienteId && enviadoAoSegurado(msg, leitura)
+  const apolicePorPdf = new Map<string, string>()
+  if (apolicesIds.length > 1 && !sinistro && !paraSegurado) {
     situacao = 'pendente'
     resumo.push(`O e-mail cita ${apolicesIds.length} apólices diferentes; nada foi alterado.`)
   }
@@ -199,6 +236,60 @@ async function agir(
   if (situacao === 'feito') {
     switch (categoria) {
       case 'apolice_emitida': {
+        if (paraSegurado && clienteId) {
+          for (const pdf of pdfs) {
+            const lida = lerApoliceDoPdf(pdf.texto, leitura)
+            if (!apoliceCompleta(lida)) continue
+            const numeros = [lida.numeroApolice, lida.numeroProposta]
+              .filter((n): n is string => !!n)
+              .map(normalizarNumero)
+            const { data: ach } = await db.rpc('email_achar', {
+              p_apolices: numeros,
+              p_sinistros: [],
+              p_documentos: [],
+              p_placas: [],
+              p_seguradora: nulo(lida.seguradoraId),
+            })
+            const existente = ((ach as unknown as Achados | null)?.apolices ?? [])[0]
+            if (existente) {
+              apolicePorPdf.set(pdf.hash, existente.id)
+              if (!existente.emitida_em) {
+                const { data } = await db.rpc('email_emitir_apolice', {
+                  p_usuario: usuarioId,
+                  p_apolice: existente.id,
+                  p_numero: nulo(lida.numeroApolice),
+                  p_data: dataSP(recebido),
+                })
+                if (data) acoes.push(data as Record<string, unknown>)
+              }
+              continue
+            }
+            const { data: novaId } = await db.rpc('email_cadastrar_apolice', {
+              p_usuario: usuarioId,
+              p: {
+                cliente_id: clienteId,
+                seguradora_id: lida.seguradoraId,
+                ramo_id: lida.ramoId,
+                numero_apolice: lida.numeroApolice,
+                numero_proposta: lida.numeroProposta,
+                inicio: lida.inicio,
+                fim: lida.fim,
+                premio_liquido: lida.premioLiquido,
+                iof: lida.iof,
+                assunto,
+                remetente,
+              } as unknown as Json,
+            })
+            if (novaId) {
+              apolicePorPdf.set(pdf.hash, novaId as string)
+              acoes.push({ tipo: 'apolice_cadastrada', id: novaId })
+              resumo.push(
+                `Apólice ${lida.numeroApolice ?? lida.numeroProposta} cadastrada pelo e-mail (confira a comissão).`,
+              )
+            }
+          }
+          if (apolicePorPdf.size) break
+        }
         if (apolice && (!apolice.numero_apolice || !apolice.emitida_em)) {
           const propostaN = apolice.numero_proposta ? normalizarNumero(apolice.numero_proposta) : ''
           const numero = r.apolicesTexto.find((x) => normalizarNumero(x) !== propostaN) ?? null
@@ -293,7 +384,7 @@ async function agir(
         p_usuario: usuarioId,
         p_documento: documentoId,
         p_cliente: clienteId,
-        p_apolice: nulo(apoliceId),
+        p_apolice: nulo(apolicePorPdf.get(pdf.hash) ?? apoliceId),
         p_endosso: nulo(endossoId),
         p_sinistro: nulo(sinistroId),
         p_tipo: TIPO_DOCUMENTO[categoria],
@@ -322,7 +413,7 @@ async function agir(
     resumo: resumo.join(' '),
     acoes,
     clienteId,
-    apoliceId,
+    apoliceId: apoliceId ?? (apolicePorPdf.size === 1 ? [...apolicePorPdf.values()][0]! : null),
     sinistroId,
   }
 }
@@ -341,12 +432,22 @@ export async function processarEmails(
   const res: ResultadoEmails = { lidos: 0, reconhecidos: 0, feitos: 0, pendentes: 0 }
   const { data: ctxBruto } = await db.rpc('email_contexto')
   const ctx = { ...(ctxBruto as unknown as ContextoEmail), dominioInterno: DOMINIO_INTERNO }
+  const [{ data: segs }, { data: ramos }] = await Promise.all([
+    db.from('seguradoras').select('id, nome, razao_social, cnpj').eq('ativa', true),
+    db.from('ramos').select('id, nome').eq('ativo', true),
+  ])
+  const leitura: ContextoLeitura = {
+    seguradoras: segs ?? [],
+    ramos: ramos ?? [],
+    dominiosSeguradoras: ctx.seguradoras.flatMap((x) => x.dominios ?? []),
+  }
 
   const desde = conexao.emails_desde ?? new Date().toISOString()
   let url =
     conexao.emails_delta_link ??
     `/me/mailFolders/inbox/messages/delta?${new URLSearchParams({
-      $select: 'id,subject,from,receivedDateTime,hasAttachments,body,bodyPreview,webLink',
+      $select:
+        'id,subject,from,toRecipients,ccRecipients,receivedDateTime,hasAttachments,body,bodyPreview,webLink',
       $filter: `receivedDateTime ge ${new Date(desde).toISOString().replace(/\.\d+Z$/, 'Z')}`,
     })}`
   let proximo: string | null = null
@@ -422,7 +523,7 @@ export async function processarEmails(
           const novo = await prospectDoEmail(db, usuarioId, remetente, msg.subject ?? '', r)
           if (novo) achou.clientes.push(novo)
         }
-        const resultado = await agir(usuarioId, msg, r, pdfs, achou)
+        const resultado = await agir(usuarioId, msg, r, pdfs, achou, leitura)
         if (!resultado) continue
         // Prospect: abre ou avança a oportunidade em Prospecções.
         if (daCotacao && resultado.clienteId) {
