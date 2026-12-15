@@ -4284,6 +4284,10 @@ export type Database = {
         Args: { p_usuario: string; p: Json }
         Returns: string | null
       }
+      email_cadastrar_apolice: {
+        Args: { p_usuario: string; p: Json }
+        Returns: string | null
+      }
       email_criar_prospect: {
         Args: { p_usuario: string; p: Json }
         Returns: string | null

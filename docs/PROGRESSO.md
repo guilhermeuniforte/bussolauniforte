@@ -324,3 +324,4 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
 - 15/12/2026 — Módulo 37: faturas da Porto Seguro com senha (4 primeiros dígitos do CPF/CNPJ do cliente) passam a ser abertas e lidas (D171).
 - 15/12/2026 — Módulo 38: compromisso particular visível para todos, com a marca de particular (D172).
 - 15/12/2026 — Módulo 39: prospect e oportunidade criados a partir dos e-mails de cotação/efetivação; apólice nova fecha a oportunidade (D173). Ronaldo Zanoni Filho ME cadastrada como prospect com oportunidade em Negociação.
+- 15/12/2026 — Módulo 40: apólice enviada ao segurado é cadastrada a partir do PDF (D174).
