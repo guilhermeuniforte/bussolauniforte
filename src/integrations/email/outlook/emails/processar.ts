@@ -35,7 +35,14 @@ type Mensagem = {
 }
 type Pagina = { value?: Mensagem[]; '@odata.nextLink'?: string; '@odata.deltaLink'?: string }
 type Anexo = { id: string; name: string; contentType?: string; size: number; isInline?: boolean }
-export type Pdf = { nome: string; bytes: Buffer; texto: string; hash: string }
+export type Pdf = {
+  nome: string
+  bytes: Buffer
+  texto: string
+  hash: string
+  /** PDF com senha que ainda não foi aberto. */
+  protegido?: boolean
+}
 
 type ApoliceAchada = {
   id: string
@@ -66,18 +73,36 @@ export type ResultadoEmails = {
   pendentes: number
 }
 
-/** Texto do PDF. Documentos: as 6 primeiras páginas; faturas: até 30 (o boleto costuma vir no fim). */
-async function textoDoPdf(bytes: Buffer, maxPaginas = 6) {
+/**
+ * Texto do PDF. Documentos: as 6 primeiras páginas; faturas: até 30 (o boleto costuma vir no fim).
+ * `protegido`: o PDF pede senha (ex.: faturas da Porto Seguro, senha = 4 primeiros dígitos do
+ * CPF/CNPJ do cliente; Módulo 37). PDF escaneado segue sem o texto (o arquivo ainda é guardado).
+ */
+async function lerTextoPdf(bytes: Buffer, maxPaginas: number, senha?: string) {
   try {
     const { extractText, getDocumentProxy } = await import('unpdf')
-    const pdf = await getDocumentProxy(new Uint8Array(bytes))
+    // Cópia: o pdf.js toma posse do buffer.
+    const pdf = await getDocumentProxy(new Uint8Array(bytes), senha ? { password: senha } : {})
     const total = Math.min(pdf.numPages, maxPaginas)
     const pages = Array.from({ length: total }, (_, i) => i + 1)
     const { text } = await extractText(pdf, { mergePages: true, pages })
-    return text.slice(0, maxPaginas > 6 ? 200_000 : 60_000)
-  } catch {
-    return '' // PDF escaneado ou protegido: segue sem o texto (o PDF ainda é guardado)
+    return { texto: text.slice(0, maxPaginas > 6 ? 200_000 : 60_000), protegido: false }
+  } catch (e) {
+    return { texto: '', protegido: (e as { name?: string })?.name === 'PasswordException' }
   }
+}
+
+/** Tenta abrir um PDF protegido com cada senha; na certa, preenche o texto. */
+export async function abrirPdfComSenhas(pdf: Pdf, senhas: string[], maxPaginas = 30) {
+  for (const senha of senhas) {
+    const r = await lerTextoPdf(pdf.bytes, maxPaginas, senha)
+    if (!r.protegido) {
+      pdf.texto = r.texto
+      pdf.protegido = false
+      return true
+    }
+  }
+  return false
 }
 
 export async function baixarPdfs(token: string, msgId: string, maxPaginas = 6): Promise<Pdf[]> {
@@ -103,7 +128,7 @@ export async function baixarPdfs(token: string, msgId: string, maxPaginas = 6): 
     resultado.push({
       nome: a.name.replace(/[\\/:*?"<>|]+/g, '-').slice(0, 180) || 'anexo.pdf',
       bytes,
-      texto: await textoDoPdf(bytes, maxPaginas),
+      ...(await lerTextoPdf(bytes, maxPaginas)),
       hash: createHash('sha256').update(bytes).digest('hex'),
     })
   }

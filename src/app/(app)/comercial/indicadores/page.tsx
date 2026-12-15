@@ -12,7 +12,7 @@ import {
 import { NavegacaoComercial } from '@/features/comercial/componentes/navegacao-comercial'
 import { intervaloPeriodo, PERIODOS } from '@/features/comercial/periodo'
 
-export const metadata: Metadata = { title: 'Indicadores · Comercial' }
+export const metadata: Metadata = { title: 'Indicadores · Prospecções' }
 
 type Params = Promise<Record<string, string | string[] | undefined>>
 const uuid = (v: unknown) => (typeof v === 'string' && z.uuid().safeParse(v).success ? v : null)
@@ -45,7 +45,7 @@ export default function PaginaIndicadoresComercial({ searchParams }: { searchPar
   return (
     <div className="space-y-6">
       <CabecalhoPagina
-        titulo="Comercial"
+        titulo="Prospecções"
         descricao="Conversão, prêmio ganho e motivos de perda das oportunidades criadas no período."
       />
       <NavegacaoComercial />

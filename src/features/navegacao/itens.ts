@@ -3,7 +3,7 @@ import {
   Building2,
   Bot,
   CalendarCheck,
-  FileStack,
+  Coins,
   FileText,
   Handshake,
   HandCoins,
@@ -73,10 +73,10 @@ export const SECOES_MENU: SecaoMenu[] = [
     titulo: 'Vendas',
     itens: [
       {
-        rotulo: 'Comercial',
+        rotulo: 'Prospecções',
         href: '/comercial',
         icone: Handshake,
-        palavras: ['cotações', 'funil', 'oportunidades', 'venda cruzada', 'prospect'],
+        palavras: ['comercial', 'cotações', 'funil', 'oportunidades', 'venda cruzada', 'prospect'],
       },
       {
         rotulo: 'Renovações',
@@ -114,12 +114,6 @@ export const SECOES_MENU: SecaoMenu[] = [
         icone: FileCheck2,
         palavras: ['faturas', 'boletos', 'averbação', 'transporte', 'cobrança'],
       },
-      {
-        rotulo: 'Documentos',
-        href: '/documentos',
-        icone: FileStack,
-        palavras: ['arquivos', 'cnh', 'crlv', 'apólice pdf', 'lixeira'],
-      },
     ],
   },
   {
@@ -129,7 +123,13 @@ export const SECOES_MENU: SecaoMenu[] = [
         rotulo: 'Operações',
         href: '/credito',
         icone: HandCoins,
-        palavras: ['consórcio', 'home equity', 'financiamento', 'crédito com garantia', 'carta'],
+        palavras: ['home equity', 'financiamento', 'crédito com garantia'],
+      },
+      {
+        rotulo: 'Consórcios',
+        href: '/credito/consorcios',
+        icone: Coins,
+        palavras: ['consórcio', 'carta', 'contemplação', 'lance'],
       },
     ],
   },

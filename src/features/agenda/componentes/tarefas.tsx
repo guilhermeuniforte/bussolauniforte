@@ -342,6 +342,51 @@ export function DialogoTarefa({
   )
 }
 
+/** Caixinha para concluir/reabrir a tarefa (lista e calendário da agenda). */
+export function CaixaConcluir({
+  t,
+  marcada,
+  aoMarcar,
+  className,
+}: {
+  t: Pick<LinhaTarefa, 'id' | 'titulo' | 'status' | 'recorrencia'>
+  marcada: boolean
+  aoMarcar: (v: boolean) => void
+  className?: string
+}) {
+  const router = useRouter()
+  const [pendente, iniciar] = useTransition()
+  return (
+    <input
+      type="checkbox"
+      className={cn('size-5 shrink-0 accent-[var(--menu-ativo)]', className)}
+      aria-label={marcada ? `Reabrir ${t.titulo}` : `Concluir ${t.titulo}`}
+      checked={marcada}
+      disabled={pendente || t.status === 'cancelada'}
+      onClick={(ev) => ev.stopPropagation()}
+      onChange={(ev) => {
+        const concluir = ev.target.checked
+        aoMarcar(concluir)
+        iniciar(async () => {
+          const r = await mudarStatusTarefa(t.id, concluir ? 'concluida' : 'aberta')
+          if (r.erro) {
+            aoMarcar(!concluir)
+            toast.error(r.erro)
+          } else {
+            if (concluir)
+              toast.success(
+                t.recorrencia !== 'nenhuma'
+                  ? 'Concluída. A próxima já foi criada.'
+                  : 'Tarefa concluída.',
+              )
+            router.refresh()
+          }
+        })
+      }}
+    />
+  )
+}
+
 function ItemTarefa({
   t,
   hoje,
@@ -353,8 +398,6 @@ function ItemTarefa({
   aoAbrir: () => void
   mostrarResponsavel: boolean
 }) {
-  const router = useRouter()
-  const [pendente, iniciar] = useTransition()
   const [marcada, setMarcada] = useState(t.status === 'concluida')
   const atrasada = grupoDaTarefa(t, hoje) === 'atrasadas'
   return (
@@ -362,32 +405,7 @@ function ItemTarefa({
       className={cn('flex items-start gap-3 px-4 py-3', marcada && 'opacity-60')}
       data-testid="tarefa"
     >
-      <input
-        type="checkbox"
-        className="mt-1 size-5 shrink-0 accent-[var(--menu-ativo)]"
-        aria-label={marcada ? `Reabrir ${t.titulo}` : `Concluir ${t.titulo}`}
-        checked={marcada}
-        disabled={pendente || t.status === 'cancelada'}
-        onChange={(ev) => {
-          const concluir = ev.target.checked
-          setMarcada(concluir)
-          iniciar(async () => {
-            const r = await mudarStatusTarefa(t.id, concluir ? 'concluida' : 'aberta')
-            if (r.erro) {
-              setMarcada(!concluir)
-              toast.error(r.erro)
-            } else {
-              if (concluir)
-                toast.success(
-                  t.recorrencia !== 'nenhuma'
-                    ? 'Concluída. A próxima já foi criada.'
-                    : 'Tarefa concluída.',
-                )
-              router.refresh()
-            }
-          })
-        }}
-      />
+      <CaixaConcluir t={t} marcada={marcada} aoMarcar={setMarcada} className="mt-1" />
       <button
         type="button"
         onClick={aoAbrir}

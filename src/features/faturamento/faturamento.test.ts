@@ -10,6 +10,7 @@ import {
   lerBoleto,
   linhaDigitavelValida,
   pareceFatura,
+  senhasDoDocumento,
   textoParaBusca,
   vencimentoPeloFator,
 } from './fatura-email'
@@ -312,5 +313,14 @@ describe('fila de faturas (Módulo 25.3)', () => {
     expect(inicioVarredura('2026-12-11')).toBe('2026-12-01T03:00:00Z')
     expect(inicioVarredura('2027-01-05')).toBe('2026-12-01T03:00:00Z')
     expect(inicioVarredura('2027-03-20')).toBe('2027-02-01T03:00:00Z')
+  })
+})
+
+describe('senha do PDF protegido (Porto Seguro, Módulo 37)', () => {
+  it('usa os 4 primeiros dígitos do CPF ou CNPJ', () => {
+    expect(senhasDoDocumento('11.444.777/0001-61')).toEqual(['1144'])
+    expect(senhasDoDocumento('529.982.247-25')).toEqual(['5299'])
+    expect(senhasDoDocumento(null)).toEqual([])
+    expect(senhasDoDocumento('12')).toEqual([])
   })
 })

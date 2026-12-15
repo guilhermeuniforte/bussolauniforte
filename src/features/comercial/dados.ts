@@ -47,7 +47,7 @@ export async function carregarOportunidade(supabase: Cliente, id: string) {
   const { data } = await supabase
     .from('oportunidades')
     .select(
-      '*, clientes(id, nome, status, tipo), ramos(id, nome), perfis!oportunidades_corretor_id_fkey(id, nome)',
+      '*, clientes(id, nome, status, tipo), ramos(id, nome), perfis!oportunidades_corretor_id_fkey(id, nome), corretor2:perfis!oportunidades_corretor2_id_fkey(id, nome), corretor3:perfis!oportunidades_corretor3_id_fkey(id, nome)',
     )
     .eq('id', id)
     .maybeSingle()

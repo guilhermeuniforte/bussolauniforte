@@ -130,12 +130,13 @@ async function Conteudo({ params, searchParams }: Props) {
                 {TIPOS_OPORTUNIDADE[o.tipo as keyof typeof TIPOS_OPORTUNIDADE] ?? o.tipo}
               </Linha>
               <Linha rotulo="Ramo">{o.ramos?.nome ?? '—'}</Linha>
-              <Linha rotulo="Corretor">{o.perfis?.nome ?? '—'}</Linha>
+              <Linha rotulo="Corretores">
+                {[o.perfis?.nome, o.corretor2?.nome, o.corretor3?.nome]
+                  .filter(Boolean)
+                  .join(', ') || '—'}
+              </Linha>
               <Linha rotulo="Prêmio estimado">
                 {o.valor_estimado ? formatarMoeda(o.valor_estimado) : '—'}
-              </Linha>
-              <Linha rotulo="Chance">
-                {o.probabilidade !== null ? `${o.probabilidade}%` : '—'}
               </Linha>
               <Linha rotulo="Previsão">
                 {o.data_prevista ? formatarData(o.data_prevista) : '—'}

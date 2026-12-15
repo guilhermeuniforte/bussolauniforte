@@ -93,19 +93,31 @@ export const prospectSchema = z.object({
   email: z.preprocess(vazio, z.email('E-mail inválido.').nullable()),
 })
 
-export const oportunidadeSchema = z.object({
-  cliente_id: uuidOpcional,
-  corretor_id: z.uuid({ error: 'Escolha o corretor.' }),
-  ramo_id: uuidOpcional,
-  tipo: z.enum(chaves(TIPOS_OPORTUNIDADE)),
-  titulo: textoOpcional(160),
-  valor_estimado: moedaOpcional,
-  probabilidade: percentual.transform((v) => (v === null ? null : Math.round(v))),
-  data_prevista: dataOpcional,
-  proximo_contato: dataOpcional,
-  origem: z.preprocess(vazio, z.enum(chaves(ORIGENS_OPORTUNIDADE)).nullable()),
-  observacoes: textoOpcional(3000),
-})
+/** Corretor 1 é obrigatório; 2 e 3 opcionais e sem repetir (D170). */
+export const oportunidadeSchema = z
+  .object({
+    cliente_id: uuidOpcional,
+    corretor_id: z.uuid({ error: 'Escolha o corretor 1.' }),
+    corretor2_id: uuidOpcional,
+    corretor3_id: uuidOpcional,
+    ramo_id: uuidOpcional,
+    tipo: z.enum(chaves(TIPOS_OPORTUNIDADE)),
+    titulo: textoOpcional(160),
+    valor_estimado: moedaOpcional,
+    data_prevista: dataOpcional,
+    proximo_contato: dataOpcional,
+    origem: z.preprocess(vazio, z.enum(chaves(ORIGENS_OPORTUNIDADE)).nullable()),
+    observacoes: textoOpcional(3000),
+  })
+  .transform((d) => {
+    const c2 = d.corretor2_id && d.corretor2_id !== d.corretor_id ? d.corretor2_id : null
+    const c3 =
+      d.corretor3_id && d.corretor3_id !== d.corretor_id && d.corretor3_id !== c2
+        ? d.corretor3_id
+        : null
+    // Sem o 2, o 3 sobe para o lugar do 2.
+    return { ...d, corretor2_id: c2 ?? c3, corretor3_id: c2 ? c3 : null }
+  })
 export type DadosOportunidade = z.infer<typeof oportunidadeSchema>
 
 export const etapaOportunidadeSchema = z

@@ -265,3 +265,10 @@ export function inicioVarredura(hoje: string, primeiroMes = '2026-12'): string {
   const mes = ant < primeiroMes ? primeiroMes : ant
   return `${mes}-01T03:00:00Z`
 }
+
+/** Senha de PDF protegido pelo documento do cliente: os 4 primeiros dígitos do CPF/CNPJ. */
+export function senhasDoDocumento(documento: string | null | undefined): string[] {
+  const digitos = (documento ?? '').replace(/\D/g, '')
+  const alfa = (documento ?? '').replace(/[^0-9A-Za-z]/g, '').toUpperCase()
+  return [...new Set([digitos.slice(0, 4), alfa.slice(0, 4)])].filter((s) => s.length === 4)
+}

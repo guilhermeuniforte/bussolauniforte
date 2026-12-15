@@ -1,9 +1,11 @@
 'use client'
 
-import { useTransition } from 'react'
+import { useState, useTransition } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import {
+  CalendarPlus,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   ListTodo,
@@ -15,6 +17,13 @@ import {
   Video,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
+import { formatarData } from '@/lib/formatadores'
 import { cn } from '@/lib/utils'
 import {
   NOMES_MES,
@@ -29,6 +38,7 @@ import {
   type TipoCompromisso,
   type VisaoAgenda,
 } from '../esquemas'
+import { CaixaConcluir, DialogoTarefa, type LinhaTarefa } from './tarefas'
 
 export type ItemAgenda = {
   id: string
@@ -56,13 +66,8 @@ export type BlocoOcupado = {
   fim: string
   dia_inteiro: boolean
 }
-export type TarefaDoDia = {
-  id: string
-  titulo: string
-  prazo: string | null
-  hora: string | null
-  responsavel_id: string
-  status: string
+/** Tarefa na agenda (Módulo 36): aparece no dia do prazo, junto com os compromissos. */
+export type TarefaDoDia = LinhaTarefa & {
   /** Responsável e as outras pessoas da tarefa. */
   pessoas: string[]
 }
@@ -160,7 +165,164 @@ function CartaoCompromisso({
   )
 }
 
-/** Agenda nas visões dia, semana e mês (D141). */
+function CartaoTarefa({
+  t,
+  compacto,
+  grande,
+  mostrarDono,
+  nomes,
+  atrasada,
+  prazo,
+  aoAbrir,
+}: {
+  t: TarefaDoDia
+  /** Data do prazo, para as tarefas fora do calendário. */
+  prazo?: string
+  compacto?: boolean
+  grande?: boolean
+  mostrarDono?: boolean
+  nomes?: Map<string, string>
+  atrasada?: boolean
+  aoAbrir: () => void
+}) {
+  const [marcada, setMarcada] = useState(t.status === 'concluida')
+  const quem = t.pessoas
+    .map((id) => nomes?.get(id)?.split(' ')[0])
+    .filter(Boolean)
+    .join(', ')
+  return (
+    <div
+      className={cn(
+        'border-border bg-card hover:bg-muted flex items-start gap-1.5 rounded-lg border border-dashed text-xs',
+        compacto ? 'px-1.5 py-1' : grande ? 'px-3 py-2 sm:text-sm' : 'px-2 py-1.5',
+        marcada && 'opacity-60',
+      )}
+      data-testid="tarefa-agenda"
+    >
+      <CaixaConcluir
+        t={t}
+        marcada={marcada}
+        aoMarcar={setMarcada}
+        className={compacto ? 'size-3.5' : 'mt-0.5 size-4'}
+      />
+      <button
+        type="button"
+        onClick={aoAbrir}
+        className="min-w-0 flex-1 text-left focus-visible:underline focus-visible:outline-none"
+      >
+        {compacto ? (
+          <span className={cn('block truncate font-medium', marcada && 'line-through')}>
+            {t.hora ? `${t.hora.slice(0, 5)} ` : ''}
+            {t.titulo}
+          </span>
+        ) : (
+          <>
+            <span className="text-muted-foreground flex items-center gap-1 tabular-nums">
+              <ListTodo className="size-3" aria-hidden />
+              {prazo
+                ? `${prazo}${t.hora ? ` ${t.hora.slice(0, 5)}` : ''}`
+                : t.hora
+                  ? t.hora.slice(0, 5)
+                  : 'Tarefa'}
+              {atrasada && <span className="text-status-erro">· atrasada</span>}
+            </span>
+            <span className={cn('line-clamp-2 font-medium', marcada && 'line-through')}>
+              {t.titulo}
+            </span>
+            {(t.clientes || (mostrarDono && quem)) && (
+              <span className="text-muted-foreground mt-0.5 block truncate">
+                {[mostrarDono ? quem : null, t.clientes?.nome].filter(Boolean).join(' · ')}
+              </span>
+            )}
+          </>
+        )}
+      </button>
+    </div>
+  )
+}
+
+/** Horário para ordenar o dia: dia inteiro e tarefa sem hora primeiro, depois pela hora. */
+const chaveOrdem = (
+  x: { tipo: 'c'; c: ItemAgenda } | { tipo: 't'; t: TarefaDoDia },
+  dia: string,
+) =>
+  x.tipo === 'c'
+    ? x.c.dia_inteiro
+      ? '0'
+      : `1${partesSP(x.c.inicio).dia === dia ? partesSP(x.c.inicio).hora : '00:00'}`
+    : x.t.hora
+      ? `1${x.t.hora.slice(0, 5)}`
+      : '0'
+
+/** Tarefas atrasadas e sem data, acima do calendário. */
+function TarefasPendentes({
+  tarefas,
+  hoje,
+  nomes,
+  mostrarDono,
+  aoAbrir,
+}: {
+  tarefas: TarefaDoDia[]
+  hoje: string
+  nomes: Map<string, string>
+  mostrarDono: boolean
+  aoAbrir: (t: TarefaDoDia) => void
+}) {
+  const atrasadas = tarefas.filter((t) => t.prazo && t.prazo < hoje)
+  const semData = tarefas.filter((t) => !t.prazo)
+  if (atrasadas.length + semData.length === 0) return null
+  const grupo = (titulo: string, lista: TarefaDoDia[], erro?: boolean) =>
+    lista.length > 0 && (
+      <div className="space-y-1.5">
+        <p className={cn('text-xs font-semibold uppercase', erro && 'text-status-erro')}>
+          {titulo} <span className="text-muted-foreground font-normal">({lista.length})</span>
+        </p>
+        <ul className="grid gap-1.5 sm:grid-cols-2 xl:grid-cols-3">
+          {lista.map((t) => (
+            <li key={t.id}>
+              <CartaoTarefa
+                t={t}
+                nomes={nomes}
+                mostrarDono={mostrarDono}
+                prazo={t.prazo ? formatarData(t.prazo) : undefined}
+                atrasada={erro}
+                aoAbrir={() => aoAbrir(t)}
+              />
+            </li>
+          ))}
+        </ul>
+      </div>
+    )
+  return (
+    <details
+      className="border-border bg-card rounded-cartao group border p-3"
+      open={atrasadas.length > 0}
+    >
+      <summary className="flex cursor-pointer list-none items-center gap-2 text-sm font-medium">
+        <ListTodo className="size-4" aria-hidden />
+        Tarefas pendentes fora do calendário
+        <span className="text-muted-foreground font-normal">
+          {[
+            atrasadas.length > 0 && `${atrasadas.length} atrasada(s)`,
+            semData.length > 0 && `${semData.length} sem data`,
+          ]
+            .filter(Boolean)
+            .join(' · ')}
+        </span>
+        <ChevronDown
+          className="ml-auto size-4 transition-transform group-open:rotate-180"
+          aria-hidden
+        />
+      </summary>
+      <div className="mt-3 space-y-3">
+        {grupo('Atrasadas', atrasadas, true)}
+        {grupo('Sem data', semData)}
+      </div>
+    </details>
+  )
+}
+
+/** Agenda nas visões dia, semana e mês (D141), com compromissos e tarefas juntos (Módulo 36). */
 export function AgendaPeriodo({
   visao,
   data,
@@ -169,8 +331,11 @@ export function AgendaPeriodo({
   compromissos,
   ocupado,
   tarefas,
+  pendentes,
   pessoas,
   usuarioId,
+  ehAdmin,
+  tarefaAberta,
 }: {
   visao: VisaoAgenda
   data: string
@@ -179,13 +344,19 @@ export function AgendaPeriodo({
   compromissos: ItemAgenda[]
   ocupado: BlocoOcupado[]
   tarefas: TarefaDoDia[]
+  /** Atrasadas e sem data (não aparecem em nenhum dia do período). */
+  pendentes: TarefaDoDia[]
   pessoas: { id: string; nome: string }[]
   usuarioId: string
+  ehAdmin: boolean
+  /** Tarefa aberta pelo endereço (?tarefa=id), vinda de um aviso ou do Jarvis. */
+  tarefaAberta: TarefaDoDia | null
 }) {
   const router = useRouter()
   const caminho = usePathname()
   const params = useSearchParams()
   const [carregando, iniciar] = useTransition()
+  const [aberta, setAberta] = useState<TarefaDoDia | 'nova' | null>(tarefaAberta)
   const pessoa = params.get('pessoa') ?? 'todos'
   const ano = Number(data.slice(0, 4))
   const mes = Number(data.slice(5, 7))
@@ -210,7 +381,14 @@ export function AgendaPeriodo({
   const nomes = new Map(pessoas.map((p) => [p.id, p.nome]))
   const visiveis = compromissos.filter((c) => daPessoa(c.dono_id, c.pessoas))
   const blocos = ocupado.filter((o) => daPessoa(o.dono_id))
-  const tarefasVisiveis = tarefas.filter((t) => pessoa === 'todos' || t.pessoas.includes(pessoa))
+  const daPessoaTarefa = (t: TarefaDoDia) => pessoa === 'todos' || t.pessoas.includes(pessoa)
+  const tarefasVisiveis = tarefas.filter(daPessoaTarefa)
+  const pendentesVisiveis = pendentes.filter(daPessoaTarefa)
+
+  function fecharTarefa() {
+    setAberta(null)
+    if (params.get('tarefa')) ir({ tarefa: null })
+  }
 
   const doDia = (dia: string) =>
     visiveis
@@ -221,6 +399,12 @@ export function AgendaPeriodo({
   const ocupadoDoDia = (dia: string) =>
     blocos.filter((o) => diasOcupados(o.inicio, o.fim).includes(dia))
   const tarefasDoDia = (dia: string) => tarefasVisiveis.filter((t) => t.prazo === dia)
+  /** Compromissos e tarefas do dia, na ordem do horário. */
+  const itensDoDia = (dia: string) =>
+    [
+      ...doDia(dia).map((c) => ({ tipo: 'c' as const, c })),
+      ...tarefasDoDia(dia).map((t) => ({ tipo: 't' as const, t })),
+    ].sort((a, b) => chaveOrdem(a, dia).localeCompare(chaveOrdem(b, dia)))
 
   const nomeVisao = { dia: 'Dia anterior', semana: 'Semana anterior', mes: 'Mês anterior' }[visao]
   const nomeProxima = { dia: 'Próximo dia', semana: 'Próxima semana', mes: 'Próximo mês' }[visao]
@@ -320,12 +504,32 @@ export function AgendaPeriodo({
         {carregando && (
           <Loader2 className="text-muted-foreground size-4 animate-spin" aria-hidden />
         )}
-        <Button asChild size="sm" className="ml-auto">
-          <Link href="/agenda/novo">
-            <Plus aria-hidden /> Novo compromisso
-          </Link>
-        </Button>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button size="sm" className="ml-auto">
+              <Plus aria-hidden /> Novo <ChevronDown aria-hidden />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuItem asChild>
+              <Link href="/agenda/novo">
+                <CalendarPlus aria-hidden /> Compromisso
+              </Link>
+            </DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => setAberta('nova')}>
+              <ListTodo aria-hidden /> Tarefa
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
+
+      <TarefasPendentes
+        tarefas={pendentesVisiveis}
+        hoje={hoje}
+        nomes={nomes}
+        mostrarDono={pessoa === 'todos'}
+        aoAbrir={setAberta}
+      />
 
       {visao === 'mes' ? (
         <div className="overflow-x-auto">
@@ -339,10 +543,9 @@ export function AgendaPeriodo({
               </div>
             ))}
             {dias.map((dia) => {
-              const itens = doDia(dia)
+              const itens = itensDoDia(dia)
               const ocupados = ocupadoDoDia(dia)
               const total = itens.length + ocupados.length
-              const nTarefas = tarefasDoDia(dia).length
               const foraDoMes = Number(dia.slice(5, 7)) !== mes
               const ehHoje = dia === hoje
               return (
@@ -367,16 +570,20 @@ export function AgendaPeriodo({
                     {dia.slice(8, 10)}
                   </button>
                   {/* Celular: só a quantidade; toque no dia abre a visão do dia. */}
-                  {total + nTarefas > 0 && (
+                  {total > 0 && (
                     <span
                       className="bg-azul-violeta mx-auto size-1.5 rounded-full sm:hidden"
                       aria-hidden
                     />
                   )}
                   <ul className="hidden flex-col gap-1 sm:flex">
-                    {itens.slice(0, 3).map((c) => (
-                      <li key={c.id}>
-                        <CartaoCompromisso c={c} dia={dia} mostrarDono={false} compacto />
+                    {itens.slice(0, 3).map((x) => (
+                      <li key={x.tipo === 'c' ? x.c.id : `t${x.t.id}`}>
+                        {x.tipo === 'c' ? (
+                          <CartaoCompromisso c={x.c} dia={dia} mostrarDono={false} compacto />
+                        ) : (
+                          <CartaoTarefa t={x.t} compacto aoAbrir={() => setAberta(x.t)} />
+                        )}
                       </li>
                     ))}
                     {itens.length < 3 &&
@@ -389,15 +596,13 @@ export function AgendaPeriodo({
                         </li>
                       ))}
                   </ul>
-                  {(total > 3 || nTarefas > 0) && (
+                  {total > 3 && (
                     <button
                       type="button"
                       onClick={() => ir({ visao: 'dia', data: dia === hoje ? null : dia })}
                       className="text-muted-foreground hover:text-foreground mt-auto hidden text-left text-xs sm:block"
                     >
-                      {total > 3 && `+${total - 3} mais`}
-                      {total > 3 && nTarefas > 0 && ' · '}
-                      {nTarefas > 0 && `${nTarefas} tarefa(s)`}
+                      +{total - 3} mais
                     </button>
                   )}
                 </section>
@@ -413,9 +618,8 @@ export function AgendaPeriodo({
           )}
         >
           {dias.map((dia) => {
-            const itens = doDia(dia)
+            const itens = itensDoDia(dia)
             const ocupados = ocupadoDoDia(dia)
-            const tarefasDia = tarefasDoDia(dia)
             const ehHoje = dia === hoje
             return (
               <section
@@ -446,20 +650,35 @@ export function AgendaPeriodo({
                   </header>
                 )}
                 {visao === 'dia' && itens.length + ocupados.length === 0 && (
-                  <p className="text-muted-foreground text-sm">Nenhum compromisso neste dia.</p>
+                  <p className="text-muted-foreground text-sm">
+                    Nenhum compromisso ou tarefa neste dia.
+                  </p>
                 )}
                 <ul className={cn('flex flex-col gap-1.5', visao === 'dia' && 'gap-2 sm:text-sm')}>
-                  {itens.map((c) => (
-                    <li key={c.id}>
-                      <CartaoCompromisso
-                        c={c}
-                        dia={dia}
-                        mostrarDono={pessoa === 'todos'}
-                        grande={visao === 'dia'}
-                        nomes={nomes}
-                      />
-                    </li>
-                  ))}
+                  {itens.map((x) =>
+                    x.tipo === 'c' ? (
+                      <li key={x.c.id}>
+                        <CartaoCompromisso
+                          c={x.c}
+                          dia={dia}
+                          mostrarDono={pessoa === 'todos'}
+                          grande={visao === 'dia'}
+                          nomes={nomes}
+                        />
+                      </li>
+                    ) : (
+                      <li key={`t${x.t.id}`}>
+                        <CartaoTarefa
+                          t={x.t}
+                          grande={visao === 'dia'}
+                          mostrarDono={pessoa === 'todos'}
+                          nomes={nomes}
+                          atrasada={!!x.t.prazo && x.t.prazo < hoje && x.t.status !== 'concluida'}
+                          aoAbrir={() => setAberta(x.t)}
+                        />
+                      </li>
+                    ),
+                  )}
                   {ocupados.map((o) => (
                     <li
                       key={o.chave}
@@ -471,37 +690,22 @@ export function AgendaPeriodo({
                     </li>
                   ))}
                 </ul>
-                {visao === 'dia' && tarefasDia.length > 0 && (
-                  <div className="border-border mt-2 border-t pt-3">
-                    <p className="text-muted-foreground mb-1.5 flex items-center gap-1 text-xs font-medium uppercase">
-                      <ListTodo className="size-3.5" aria-hidden /> Tarefas com prazo neste dia
-                    </p>
-                    <ul className="space-y-1 text-sm">
-                      {tarefasDia.map((t) => (
-                        <li key={t.id}>
-                          <Link href="/agenda/tarefas" className="hover:underline">
-                            {t.hora ? `${t.hora.slice(0, 5)} · ` : ''}
-                            {t.titulo}
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-                {visao === 'semana' && tarefasDia.length > 0 && (
-                  <Link
-                    href="/agenda/tarefas"
-                    className="text-muted-foreground hover:text-foreground mt-auto flex items-center gap-1 px-1 text-xs"
-                  >
-                    <ListTodo className="size-3.5" aria-hidden /> {tarefasDia.length} tarefa(s) com
-                    prazo
-                  </Link>
-                )}
               </section>
             )
           })}
         </div>
       )}
+
+      <DialogoTarefa
+        aberto={!!aberta}
+        aoFechar={fecharTarefa}
+        tarefa={aberta === 'nova' ? null : aberta}
+        corretores={pessoas}
+        usuarioId={usuarioId}
+        podeExcluir={
+          aberta !== null && aberta !== 'nova' && (aberta.criado_por === usuarioId || ehAdmin)
+        }
+      />
     </div>
   )
 }

@@ -9,6 +9,7 @@ const CAMPOS_TAREFA =
 export async function listarTarefas(
   supabase: Cliente,
   f: {
+    id?: string
     responsavel?: string | null
     criadoPor?: string | null
     cliente?: string | null
@@ -31,6 +32,7 @@ export async function listarTarefas(
       ? q.or(`responsavel_id.eq.${f.responsavel},id.in.(${ids.join(',')})`)
       : q.eq('responsavel_id', f.responsavel)
   }
+  if (f.id) q = q.eq('id', f.id)
   if (f.criadoPor) q = q.eq('criado_por', f.criadoPor)
   if (f.cliente) q = q.eq('cliente_id', f.cliente)
   if (f.compromisso) q = q.eq('compromisso_id', f.compromisso)
