@@ -332,4 +332,5 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
 - 15/12/2026 — Faturamento: varredura das faturas em todas as pastas do Outlook (ex.: pasta Faturamento) e troca para a cópia movida (D177).
 - 15/12/2026 — Jarvis: assistência 24h da seguradora de cada apólice do cliente e correção das apólices que não apareciam (D178).
 - 15/12/2026 — Menu: Cadastros passa para dentro de Configurações (o item Configurações fica ativo nas telas de cadastros).
+- 15/12/2026 — Consórcios: a aba abre nas cotas ativas (contratada, contemplada, liberada), com filtros Em negociação, Encerradas e Todas; 9 cotas da Porto Consórcio cadastradas pela planilha.
 - 15/12/2026 — Faturamento (Porto): o demonstrativo de prêmios com mais de um ramo vale para todas as apólices do e-mail, mesmo quando o número foi achado em outro PDF (D177).
