@@ -272,3 +272,70 @@ export function senhasDoDocumento(documento: string | null | undefined): string[
   const alfa = (documento ?? '').replace(/[^0-9A-Za-z]/g, '').toUpperCase()
   return [...new Set([digitos.slice(0, 4), alfa.slice(0, 4)])].filter((s) => s.length === 4)
 }
+
+export type ItemDemonstrativo = {
+  /** Ramo como aparece no PDF (ex.: "654-RCTR-C"). */
+  ramo: string
+  /** Sucursal/apólice só com dígitos (o número da apólice vem dentro, ex.: 6-10654060040052150011). */
+  apolice: string
+  premio_liquido: number | null
+  iof: number | null
+  valor: number | null
+}
+
+/**
+ * Demonstrativo de prêmios da fatura de transportes da Porto Seguro: uma coluna por ramo
+ * (RCTR-C e RC-DC vêm na mesma fatura e no mesmo boleto) e, quando há mais de um, a coluna
+ * "Totais". Devolve um item por ramo, com o prêmio de cada um.
+ */
+export function lerDemonstrativoPorto(texto: string): ItemDemonstrativo[] {
+  const inicio = texto.search(/demonstrativo\s+de\s+pr[eê]mios/i)
+  if (inicio < 0) return []
+  const trecho = texto.slice(inicio, inicio + 3000)
+  const fimTotal = /pr[eê]mio\s+total[^\n]*/i.exec(trecho)
+  const bloco = fimTotal ? trecho.slice(0, fimTotal.index + fimTotal[0].length) : trecho
+  const corte = bloco.search(/sucursal\s*\/\s*ap[oó]lice/i)
+  const cabecalho = corte >= 0 ? bloco.slice(0, corte) : bloco
+  const ramos = (cabecalho.match(/\b\d{2,4}-[A-Z][A-Z0-9-]*(?: [A-Z][A-Z0-9-]*)*/g) ?? []).map(
+    (r) => r.trim(),
+  )
+  if (!ramos.length) return []
+  const apolices =
+    /sucursal\s*\/\s*ap[oó]lice([^\n]*)/i
+      .exec(bloco)?.[1]
+      ?.match(/[\d.\-/]{8,}/g)
+      ?.map((x) => x.replace(/\D/g, '')) ?? []
+  const valores = (rotulo: RegExp) => {
+    const linha = rotulo.exec(bloco)?.[1] ?? ''
+    const nums = [...linha.matchAll(/\d{1,3}(?:\.\d{3})*,\d{2}/g)].map((m) => valorBr(m[0]))
+    // Com mais de um ramo, o último número é a coluna "Totais".
+    return ramos.length > 1 && nums.length === ramos.length + 1 ? nums.slice(0, -1) : nums
+  }
+  const liq = valores(/pr[eê]mio\s+l[ií]quido([^\n]*)/i)
+  const iof = valores(/\bI\.?O\.?F\.?([^\n]*)/i)
+  const tot = valores(/pr[eê]mio\s+total([^\n]*)/i)
+  return ramos.map((ramo, i) => ({
+    ramo,
+    apolice: apolices[i] ?? '',
+    premio_liquido: liq.length === ramos.length ? liq[i]! : null,
+    iof: iof.length === ramos.length ? iof[i]! : null,
+    valor: tot.length === ramos.length ? tot[i]! : null,
+  }))
+}
+
+/** Item do demonstrativo de uma apólice: pelo número dentro da sucursal/apólice ou pelo ramo. */
+export function itemDaApolice(
+  itens: ItemDemonstrativo[],
+  apolice: { numero: string | null; ramo: string | null },
+): ItemDemonstrativo | null {
+  const num = (apolice.numero ?? '').replace(/\D/g, '').replace(/^0+/, '')
+  if (num.length >= 5) {
+    const achados = itens.filter((i) => i.apolice.includes(num))
+    if (achados.length === 1) return achados[0]!
+  }
+  const chave = (t: string) => t.toUpperCase().replace(/[^A-Z]/g, '')
+  const ramo = chave(apolice.ramo ?? '')
+  if (!ramo) return null
+  const porRamo = itens.filter((i) => chave(i.ramo.replace(/^\d+-/, '')) === ramo)
+  return porRamo.length === 1 ? porRamo[0]! : null
+}

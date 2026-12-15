@@ -371,7 +371,7 @@ export function apolicesCadastradasEmail(itens: ApoliceCadastradaEmail[]): Mensa
     assunto: `Conferir comissão: ${itens.length} apólice(s) cadastrada(s) pelo e-mail — Bússola`,
     html: moldura(
       'Apólices cadastradas pelo e-mail',
-      `<p style="margin:0 0 12px;font-size:15px">O Bússola cadastrou estas apólices a partir dos e-mails enviados aos segurados, com a comissão no padrão mais comum da seguradora e do ramo. Confira e ajuste o que estiver diferente.</p>${h2('Apólices', itens.length)}${lista(linhas)}`,
+      `<p style="margin:0 0 12px;font-size:15px">O Bússola cadastrou estas apólices a partir dos e-mails enviados aos segurados. O relatório completo, na identidade da Uniforte, vai em PDF anexo. Confira a comissão e ajuste o que estiver diferente.</p>${h2('Apólices', itens.length)}${lista(linhas)}`,
     ),
     texto: `Apólices cadastradas pelo e-mail (confira a comissão):\n${textoLista(linhas)}\n${URL_APP}/apolices`,
   }
