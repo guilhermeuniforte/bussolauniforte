@@ -7,6 +7,8 @@ import {
   ehCandidataFatura,
   inicioVarredura,
   lerBoleto,
+  itemDaApolice,
+  lerDemonstrativoPorto,
   pareceFatura,
   textoParaBusca,
 } from '@/features/faturamento/fatura-email'
@@ -216,7 +218,9 @@ export async function lerFaturaDoEmail(
   for (const a of achadas) {
     const atual = porApolice.get(a.apolice_id)
     const pdf = a.indice > 0 ? (pdfs[a.indice - 1] ?? null) : pdfs.length === 1 ? pdfs[0]! : null
-    if (!atual || (!atual.pdf && pdf))
+    // Entre vários PDFs, vale o da fatura (o que tem o demonstrativo de prêmios).
+    const demonstrativo = (p: Pdf | null) => !!p && /demonstrativo\s+de\s+pr[eê]mios/i.test(p.texto)
+    if (!atual || (!atual.pdf && pdf) || (pdf && !demonstrativo(atual.pdf) && demonstrativo(pdf)))
       porApolice.set(a.apolice_id, { cliente_id: a.cliente_id, pdf })
   }
   // Um PDF que serve a mais de uma apólice não dá o valor de nenhuma (não dá para separar).
@@ -224,16 +228,43 @@ export async function lerFaturaDoEmail(
   for (const v of porApolice.values()) if (v.pdf) usos.set(v.pdf, (usos.get(v.pdf) ?? 0) + 1)
 
   const referencia = dataSP(enviadoEm)
+  // PDF com mais de uma apólice (Porto: RCTR-C e RC-DC no mesmo boleto): o demonstrativo de
+  // prêmios separa o valor de cada uma.
+  const compartilhadas = [...porApolice].filter(([, v]) => v.pdf && (usos.get(v.pdf) ?? 0) > 1)
+  const dadosApolice = new Map<string, { numero: string | null; ramo: string | null }>()
+  if (compartilhadas.length) {
+    const { data } = await db
+      .from('apolices')
+      .select('id, numero_apolice, ramos(nome)')
+      .in(
+        'id',
+        compartilhadas.map(([id]) => id),
+      )
+    for (const a of data ?? [])
+      dadosApolice.set(a.id, {
+        numero: a.numero_apolice,
+        ramo: (a.ramos as { nome: string } | null)?.nome ?? null,
+      })
+  }
   let marcadas = 0
   for (const [apoliceId, { cliente_id, pdf }] of porApolice) {
+    const item =
+      pdf && (usos.get(pdf) ?? 0) > 1
+        ? itemDaApolice(
+            lerDemonstrativoPorto(pdf.texto),
+            dadosApolice.get(apoliceId) ?? { numero: null, ramo: null },
+          )
+        : null
     const boleto =
       pdf && usos.get(pdf) === 1
         ? lerBoleto(`${pdf.texto}\n${corpo}`, referencia)
         : {
-            valor: null,
-            vencimento: lerBoleto(corpo, referencia).vencimento,
-            premio_liquido: null,
-            iof: null,
+            valor: item?.valor ?? null,
+            vencimento:
+              (pdf ? lerBoleto(`${pdf.texto}\n${corpo}`, referencia).vencimento : null) ??
+              lerBoleto(corpo, referencia).vencimento,
+            premio_liquido: item?.premio_liquido ?? null,
+            iof: item?.iof ?? null,
           }
     const documentoId = pdf ? await guardarPdf(db, usuarioId, cliente_id, apoliceId, pdf) : null
     const { data, error: erro } = await db.rpc('fatura_registrar', {

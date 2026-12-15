@@ -327,3 +327,4 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
 - 15/12/2026 — Módulo 40: apólice enviada ao segurado é cadastrada a partir do PDF (D174).
 - 15/12/2026 — Módulo 40 (ajuste): comissão informada em e-mail anterior usada no cadastro da apólice e relatório diário para o administrador conferir (D175).
 - 15/12/2026 — Relatório das apólices cadastradas pelo e-mail passa a ir em PDF na identidade visual da Uniforte (D175).
+- 15/12/2026 — Ajuste no Faturamento: fatura da Porto com RCTR-C e RC-DC no mesmo boleto separa o valor de cada apólice (D177).
