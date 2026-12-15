@@ -14,6 +14,18 @@ const SITUACOES = [
   { valor: 'todas', rotulo: 'Todas' },
 ] as const
 
+// Consórcio: a cota contratada é o normal (fica meses ou anos ativa), então a aba abre nas ativas.
+const SITUACOES_CONSORCIO = [
+  { valor: 'ativas', rotulo: 'Ativas', etapas: ['contratada', 'contemplada', 'liberada'] },
+  {
+    valor: 'abertas',
+    rotulo: 'Em negociação',
+    etapas: ['simulacao', 'documentacao', 'em_analise', 'aprovada'],
+  },
+  { valor: 'encerradas', rotulo: 'Encerradas', etapas: ['recusada', 'cancelada'] },
+  { valor: 'todas', rotulo: 'Todas', etapas: null },
+] as const
+
 /** Lista de operações (Módulo 9). `consorcio`: só consórcios (aba própria, 15/12/2026). */
 export async function ConteudoOperacoes({
   searchParams,
@@ -24,12 +36,17 @@ export async function ConteudoOperacoes({
 }) {
   const base = consorcio ? '/credito/consorcios' : '/credito'
   const p = await searchParams
-  const situacao = SITUACOES.find((s) => s.valor === p.situacao)?.valor ?? 'abertas'
+  const opcoes: readonly { valor: string; rotulo: string }[] = consorcio
+    ? SITUACOES_CONSORCIO
+    : SITUACOES
+  const padrao = consorcio ? 'ativas' : 'abertas'
+  const situacao = opcoes.find((s) => s.valor === p.situacao)?.valor ?? padrao
+  const etapasConsorcio = SITUACOES_CONSORCIO.find((s) => s.valor === situacao)?.etapas ?? null
   const { supabase } = await contextoClientes()
   const mes = `${hojeSP().slice(0, 7)}-01`
   const [linhas, ind, produtos] = await Promise.all([
     buscarOperacoes(supabase, {
-      etapa: situacao === 'todas' ? null : situacao,
+      etapa: consorcio || situacao === 'todas' ? null : situacao,
       modalidade: consorcio ? 'consorcio' : null,
     }),
     supabase.rpc('indicadores_credito', { p_mes: mes }),
@@ -37,7 +54,11 @@ export async function ConteudoOperacoes({
   ])
   const d = consorcio ? null : ind.data
   // Operações: crédito e financiamentos; os consórcios têm a aba deles.
-  const lista = consorcio ? linhas : linhas.filter((o) => o.modalidade !== 'consorcio')
+  const lista = consorcio
+    ? linhas.filter(
+        (o) => !etapasConsorcio || (etapasConsorcio as readonly string[]).includes(o.etapa),
+      )
+    : linhas.filter((o) => o.modalidade !== 'consorcio')
   return (
     <div className="space-y-6">
       {!produtos.count && (
@@ -83,10 +104,10 @@ export async function ConteudoOperacoes({
         </section>
       )}
       <nav aria-label="Situação" className="flex flex-wrap gap-2">
-        {SITUACOES.map((s) => (
+        {opcoes.map((s) => (
           <Link
             key={s.valor}
-            href={s.valor === 'abertas' ? base : `${base}?situacao=${s.valor}`}
+            href={s.valor === padrao ? base : `${base}?situacao=${s.valor}`}
             aria-current={situacao === s.valor ? 'page' : undefined}
             className={cn(
               'inline-flex min-h-10 items-center rounded-full border px-4 text-sm',
