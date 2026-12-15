@@ -20,12 +20,11 @@ describe('menu', () => {
       'Consórcios',
       'Financeiro',
       'Relatórios',
-      'Cadastros',
       'Configurações',
     ])
   })
 
-  it('Início, Clientes, Apólices, Renovações, Documentos, Cadastros e Configurações estão disponíveis no Módulo 15 (todos)', () => {
+  it('Início, Clientes, Apólices, Renovações, Documentos e Configurações estão disponíveis no Módulo 15 (todos)', () => {
     const disponiveis = TODOS_ITENS.filter((i) => !i.emBreveModulo).map((i) => i.rotulo)
     expect(disponiveis).toEqual([
       'Início',
@@ -44,7 +43,6 @@ describe('menu', () => {
       'Consórcios',
       'Financeiro',
       'Relatórios',
-      'Cadastros',
       'Configurações',
     ])
   })
@@ -71,5 +69,13 @@ describe('menu', () => {
     expect(itemAtivo('/clientes/aniversariantes', '/clientes/aniversariantes')).toBe(true)
     expect(itemAtivo('/clientes', '/clientes/aniversariantes')).toBe(false)
     expect(itemAtivo('/clientes', '/clientes/123')).toBe(true)
+  })
+})
+
+describe('Cadastros dentro de Configurações', () => {
+  it('as telas de cadastros acendem o item Configurações', () => {
+    expect(itemAtivo('/configuracoes', '/cadastros/seguradoras')).toBe(true)
+    expect(itemAtivo('/configuracoes', '/configuracoes/telefones')).toBe(true)
+    expect(itemAtivo('/apolices', '/cadastros/ramos')).toBe(false)
   })
 })
