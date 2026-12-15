@@ -330,4 +330,5 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
 - 15/12/2026 — Ajuste no Faturamento: fatura da Porto com RCTR-C e RC-DC no mesmo boleto separa o valor de cada apólice (D177).
 - 15/12/2026 — Módulo 41: fluxo completo do seguro acompanhado pelos e-mails, aba "Fluxo do seguro" no cliente, alertas de fluxo parado e prospect pessoa física (D176).
 - 15/12/2026 — Faturamento: varredura das faturas em todas as pastas do Outlook (ex.: pasta Faturamento) e troca para a cópia movida (D177).
+- 15/12/2026 — Jarvis: assistência 24h da seguradora de cada apólice do cliente e correção das apólices que não apareciam (D178).
 - 15/12/2026 — Menu: Cadastros passa para dentro de Configurações (o item Configurações fica ativo nas telas de cadastros).
