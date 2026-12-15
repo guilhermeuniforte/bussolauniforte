@@ -15,7 +15,8 @@ import { BUCKET_DOCUMENTOS, caminhoDocumento } from '@/lib/storage'
 import { criarClienteServico } from '@/lib/supabase/cliente-servico'
 import { ErroMicrosoft, graph } from '../microsoft'
 import { tokensDoUsuario } from '../token'
-import { baixarPdfs, type Pdf } from './processar'
+import { abrirPdfComSenhas, baixarPdfs, type Pdf } from './processar'
+import { senhasDoDocumento } from '@/features/faturamento/fatura-email'
 
 export const DOMINIO_INTERNO = 'uniforteseguros.com.br'
 
@@ -134,6 +135,37 @@ export async function enfileirarFatura(
  * do arquivo), marca a fatura do mês, lança a averbação com o valor do boleto e guarda o PDF
  * (Módulos 25.1 e 25.2). Erro de rede ou da Microsoft sobe para a fila tentar de novo.
  */
+/**
+ * Senhas para abrir a fatura protegida (Porto Seguro: 4 primeiros dígitos do CPF/CNPJ do
+ * cliente). Primeiro os clientes das apólices citadas no e-mail; depois os das apólices abertas
+ * (averbáveis) da Porto Seguro.
+ */
+async function senhasCandidatas(db: Db, textoEmail: string) {
+  const [{ data: doEmail }, { data: porto }] = await Promise.all([
+    db.rpc('fatura_achar_no_email', {
+      p_competencia: null as unknown as string,
+      p_enviado_em: new Date().toISOString(),
+      p_textos: [textoEmail],
+    }),
+    db
+      .from('apolices')
+      .select('cliente_id, seguradoras!inner(nome)')
+      .eq('tipo', 'aberta_averbavel')
+      .ilike('seguradoras.nome', '%porto%')
+      .limit(300),
+  ])
+  const ids = [
+    ...new Set([
+      ...(doEmail ?? []).map((a) => a.cliente_id),
+      ...(porto ?? []).map((a) => a.cliente_id),
+    ]),
+  ]
+  if (!ids.length) return []
+  const { data: clientes } = await db.from('clientes').select('id, documento').in('id', ids)
+  const doc = new Map((clientes ?? []).map((c) => [c.id, c.documento]))
+  return [...new Set(ids.flatMap((id) => senhasDoDocumento(doc.get(id))))].slice(0, 80)
+}
+
 export async function lerFaturaDoEmail(
   db: Db,
   token: string,
@@ -156,6 +188,13 @@ export async function lerFaturaDoEmail(
   const anexos = lista?.value ?? []
   if (!pareceFatura({ assunto, corpo, anexos })) return nada
   const pdfs = anexos.some(anexoDeFatura) ? await baixarPdfs(token, msg.id, 30) : []
+  if (pdfs.some((p) => p.protegido)) {
+    const senhas = await senhasCandidatas(
+      db,
+      textoParaBusca(assunto, corpo, ...anexos.map((a) => a.name)),
+    )
+    for (const p of pdfs) if (p.protegido) await abrirPdfComSenhas(p, senhas)
+  }
 
   const enviadoEm = msg.sentDateTime ?? msg.receivedDateTime ?? new Date().toISOString()
   const competencia = competenciaDoEmail(assunto, corpo)
