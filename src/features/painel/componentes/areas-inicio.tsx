@@ -210,11 +210,11 @@ export function AreasInicioVista({
         </div>
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           <Numero valor={p.dia.compromissos_hoje} rotulo="compromissos hoje" href="/agenda" />
-          <Numero valor={p.dia.tarefas_hoje} rotulo="tarefas para hoje" href="/agenda/tarefas" />
+          <Numero valor={p.dia.tarefas_hoje} rotulo="tarefas para hoje" href="/agenda" />
           <Numero
             valor={p.dia.tarefas_atrasadas}
             rotulo="tarefas atrasadas"
-            href="/agenda/tarefas"
+            href="/agenda"
             alerta
           />
           <Numero
@@ -270,7 +270,7 @@ export function AreasInicioVista({
             },
           ]}
           atalhos={[
-            { rotulo: 'Comercial', href: '/comercial' },
+            { rotulo: 'Prospecções', href: '/comercial' },
             { rotulo: 'Renovações', href: '/renovacoes' },
             { rotulo: 'Metas', href: '/metas' },
           ]}
@@ -309,7 +309,6 @@ export function AreasInicioVista({
             { rotulo: 'Em andamento', href: '/andamentos' },
             { rotulo: 'Apólices', href: '/apolices' },
             { rotulo: 'Sinistros', href: '/sinistros' },
-            { rotulo: 'Documentos', href: '/documentos' },
           ]}
         />
 

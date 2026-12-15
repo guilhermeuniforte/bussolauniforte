@@ -20,11 +20,12 @@ export type ValoresOportunidade = Partial<{
   cliente_id: string
   cliente_nome: string
   corretor_id: string
+  corretor2_id: string | null
+  corretor3_id: string | null
   ramo_id: string | null
   tipo: string
   titulo: string | null
   valor_estimado: number | null
-  probabilidade: number | null
   data_prevista: string | null
   proximo_contato: string | null
   origem: string | null
@@ -203,11 +204,37 @@ export function FormularioOportunidade({
           </div>
           <CampoSelecao
             nome="corretor_id"
-            rotulo="Corretor responsável"
+            rotulo="Corretor 1"
             value={corretor}
             onChange={(ev) => setCorretor(ev.target.value)}
             erro={e.corretor_id}
           >
+            {corretores.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.nome}
+              </option>
+            ))}
+          </CampoSelecao>
+          <CampoSelecao
+            nome="corretor2_id"
+            rotulo="Corretor 2 (opcional)"
+            defaultValue={inicial.corretor2_id ?? ''}
+            erro={e.corretor2_id}
+          >
+            <option value="">Nenhum</option>
+            {corretores.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.nome}
+              </option>
+            ))}
+          </CampoSelecao>
+          <CampoSelecao
+            nome="corretor3_id"
+            rotulo="Corretor 3 (opcional)"
+            defaultValue={inicial.corretor3_id ?? ''}
+            erro={e.corretor3_id}
+          >
+            <option value="">Nenhum</option>
             {corretores.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.nome}
@@ -234,18 +261,6 @@ export function FormularioOportunidade({
             valorInicial={centavos(inicial.valor_estimado)}
             erro={e.valor_estimado}
           />
-          <div className="space-y-1.5">
-            <Label htmlFor="probabilidade">Chance de fechar (%)</Label>
-            <Input
-              id="probabilidade"
-              name="probabilidade"
-              inputMode="numeric"
-              defaultValue={inicial.probabilidade ?? ''}
-              placeholder="Ex.: 50"
-              aria-invalid={e.probabilidade ? true : undefined}
-            />
-            {e.probabilidade && <p className="text-status-erro text-sm">{e.probabilidade}</p>}
-          </div>
           <CampoMascara
             nome="data_prevista"
             rotulo="Previsão de fechamento"

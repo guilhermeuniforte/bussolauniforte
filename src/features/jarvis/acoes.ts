@@ -256,7 +256,7 @@ export async function executarComando(
         itens: (data ?? []).map((t) => ({
           titulo: t.titulo,
           detalhe: [t.clientes?.nome, t.hora?.slice(0, 5)].filter(Boolean).join(' · ') || undefined,
-          href: '/agenda/tarefas',
+          href: '/agenda',
           selo: t.prazo
             ? {
                 texto: t.prazo < hoje ? `Atrasada ${ddmm(t.prazo)}` : ddmm(t.prazo),
@@ -265,7 +265,7 @@ export async function executarComando(
             : undefined,
         })),
         vazio: `Nenhuma tarefa ${rotulo}.`,
-        verTudo: '/agenda/tarefas',
+        verTudo: '/agenda',
       }
     }
 
@@ -574,7 +574,7 @@ export async function confirmarTarefa(formData: FormData): Promise<EstadoConfirm
   if (error) return { erro: 'Não foi possível criar a tarefa. Tente de novo.' }
   revalidatePath('/agenda', 'layout')
   revalidatePath('/')
-  return { ok: true, href: '/agenda/tarefas' }
+  return { ok: true, href: '/agenda' }
 }
 
 export async function confirmarCompromisso(formData: FormData): Promise<EstadoConfirmacao> {

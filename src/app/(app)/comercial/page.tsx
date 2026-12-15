@@ -10,9 +10,9 @@ import { contextoClientes } from '@/features/clientes/dados'
 import { NavegacaoComercial } from '@/features/comercial/componentes/navegacao-comercial'
 import { PainelFunil } from '@/features/comercial/componentes/painel-funil'
 import { buscarFunil, hojeSP, opcoesComercial } from '@/features/comercial/dados'
-import { TIPOS_FUNIL } from '@/features/comercial/esquemas'
+import { TIPOS_OPORTUNIDADE } from '@/features/comercial/esquemas'
 
-export const metadata: Metadata = { title: 'Comercial' }
+export const metadata: Metadata = { title: 'Prospecções' }
 
 type Params = Promise<Record<string, string | string[] | undefined>>
 const texto = (v: string | string[] | undefined) => (typeof v === 'string' ? v : undefined)
@@ -27,8 +27,9 @@ async function Conteudo({ searchParams }: { searchParams: Params }) {
     buscarFunil(supabase, {
       corretor: uuid(p.corretor),
       ramo: uuid(p.ramo),
-      tipo: tipo && tipo in TIPOS_FUNIL ? tipo : null,
-      incluirRenovacoes: texto(p.renovacoes) !== 'nao',
+      tipo: tipo && tipo in TIPOS_OPORTUNIDADE ? tipo : null,
+      // Renovações ficam só na tela de Renovações (pedido de 15/12/2026).
+      incluirRenovacoes: false,
     }),
     opcoesComercial(supabase),
   ])
@@ -47,8 +48,8 @@ export default function PaginaComercial({ searchParams }: { searchParams: Params
   return (
     <div className="space-y-6">
       <CabecalhoPagina
-        titulo="Comercial"
-        descricao="Funil de vendas: seguros novos, venda cruzada, endossos e as renovações em andamento."
+        titulo="Prospecções"
+        descricao="Funil de vendas: seguros novos, venda cruzada e endossos. As renovações ficam na tela Renovações."
         acoes={
           <Button asChild>
             <Link href="/comercial/nova">

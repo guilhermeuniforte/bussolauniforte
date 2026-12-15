@@ -1756,6 +1756,8 @@ export type Database = {
           id: string
           cliente_id: string
           corretor_id: string
+          corretor2_id: string | null
+          corretor3_id: string | null
           ramo_id: string | null
           tipo: string
           etapa: string
@@ -1778,6 +1780,8 @@ export type Database = {
           id?: string
           cliente_id: string
           corretor_id: string
+          corretor2_id?: string | null
+          corretor3_id?: string | null
           ramo_id?: string | null
           tipo?: string
           etapa?: string
@@ -1795,6 +1799,8 @@ export type Database = {
         Update: {
           cliente_id?: string
           corretor_id?: string
+          corretor2_id?: string | null
+          corretor3_id?: string | null
           ramo_id?: string | null
           tipo?: string
           etapa?: string
@@ -1819,6 +1825,20 @@ export type Database = {
           {
             foreignKeyName: 'oportunidades_corretor_id_fkey'
             columns: ['corretor_id']
+            isOneToOne: false
+            referencedRelation: 'perfis'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'oportunidades_corretor2_id_fkey'
+            columns: ['corretor2_id']
+            isOneToOne: false
+            referencedRelation: 'perfis'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'oportunidades_corretor3_id_fkey'
+            columns: ['corretor3_id']
             isOneToOne: false
             referencedRelation: 'perfis'
             referencedColumns: ['id']

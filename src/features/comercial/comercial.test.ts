@@ -22,7 +22,8 @@ describe('oportunidade', () => {
       tipo: 'seguro_novo',
       titulo: ' Frota ',
       valor_estimado: 'R$ 12.345,67',
-      probabilidade: '33,6',
+      corretor2_id: V,
+      corretor3_id: U,
       data_prevista: '31/12/2026',
       proximo_contato: '',
       origem: 'indicacao',
@@ -32,21 +33,32 @@ describe('oportunidade', () => {
       ramo_id: null,
       titulo: 'Frota',
       valor_estimado: 12345.67,
-      probabilidade: 34,
+      corretor2_id: U,
+      corretor3_id: null,
       data_prevista: '2026-12-31',
       proximo_contato: null,
       observacoes: null,
     })
   })
 
-  it('recusa probabilidade acima de 100 e data inválida', () => {
+  it('recusa data inválida e oportunidade sem o corretor 1', () => {
     const r = oportunidadeSchema.safeParse({
       corretor_id: V,
       tipo: 'endosso',
-      probabilidade: '120',
       data_prevista: '31/02/2026',
     })
     expect(r.success).toBe(false)
+    expect(oportunidadeSchema.safeParse({ corretor_id: '', tipo: 'endosso' }).success).toBe(false)
+  })
+
+  it('corretor 2 e 3 não repetem o 1 e o 3 sobe quando falta o 2', () => {
+    const r = oportunidadeSchema.parse({
+      corretor_id: V,
+      corretor2_id: '',
+      corretor3_id: U,
+      tipo: 'endosso',
+    })
+    expect(r).toMatchObject({ corretor_id: V, corretor2_id: U, corretor3_id: null })
   })
 
   it('prospect precisa de nome e aceita e-mail vazio', () => {

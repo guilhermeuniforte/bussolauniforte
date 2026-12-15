@@ -3,9 +3,8 @@ import type { Metadata } from 'next'
 import { CabecalhoPagina } from '@/components/padroes/cabecalho-pagina'
 import { CarregandoLista } from '@/components/padroes/estados'
 import { contextoClientes, listarCorretores } from '@/features/clientes/dados'
-import { NavegacaoAgenda } from '@/features/agenda/componentes/navegacao-agenda'
-import { AgendaPeriodo } from '@/features/agenda/componentes/agenda-periodo'
-import { compromissosDoPeriodo } from '@/features/agenda/dados'
+import { AgendaPeriodo, type TarefaDoDia } from '@/features/agenda/componentes/agenda-periodo'
+import { compromissosDoPeriodo, listarTarefas } from '@/features/agenda/dados'
 import {
   diasDaVisao,
   hojeIso,
@@ -26,17 +25,31 @@ async function Conteudo({ searchParams }: { searchParams: Params }) {
   const ultimo = dias[dias.length - 1]
   const inicio = `${dias[0]}T00:00:00-03:00`
   const fim = `${somarDias(ultimo, 1)}T00:00:00-03:00`
-  const { supabase, perfil } = await contextoClientes()
-  const [{ compromissos, ocupado }, pessoas, tarefas] = await Promise.all([
+  const { supabase, perfil, ehAdmin } = await contextoClientes()
+  const [{ compromissos, ocupado }, pessoas, doPeriodo, abertas] = await Promise.all([
     compromissosDoPeriodo(supabase, inicio, fim),
     listarCorretores(supabase),
-    supabase
-      .from('tarefas')
-      .select('id, titulo, prazo, hora, responsavel_id, status, tarefa_participantes(usuario_id)')
-      .in('status', ['aberta', 'em_andamento'])
-      .gte('prazo', dias[0])
-      .lte('prazo', ultimo),
+    // Tarefas com prazo no período (as concluídas aparecem riscadas).
+    listarTarefas(supabase, { prazoDe: dias[0], prazoAte: ultimo, concluidasDesde: dias[0] }),
+    // Abertas de qualquer data: as atrasadas e as sem data ficam acima do calendário.
+    listarTarefas(supabase, { concluidasDesde: null }),
   ])
+  const comPessoas = (t: (typeof abertas)[number]): TarefaDoDia => ({
+    ...t,
+    pessoas: [t.responsavel_id, ...(t.tarefa_participantes ?? []).map((x) => x.usuario_id)],
+  })
+  const tarefas = doPeriodo.map(comPessoas)
+  const pendentes = abertas
+    .filter((t) => !t.prazo || (t.prazo < hoje && (t.prazo < dias[0] || t.prazo > ultimo)))
+    .map(comPessoas)
+  const idAberta = typeof p.tarefa === 'string' ? p.tarefa : null
+  let tarefaAberta = idAberta
+    ? ([...tarefas, ...pendentes].find((t) => t.id === idAberta) ?? null)
+    : null
+  if (idAberta && !tarefaAberta) {
+    const [t] = await listarTarefas(supabase, { id: idAberta })
+    tarefaAberta = t ? comPessoas(t) : null
+  }
   return (
     <AgendaPeriodo
       visao={visao}
@@ -45,15 +58,12 @@ async function Conteudo({ searchParams }: { searchParams: Params }) {
       hoje={hoje}
       compromissos={unificarCompromissos(compromissos, perfil.id)}
       ocupado={ocupado}
-      tarefas={(tarefas.data ?? []).map((t) => ({
-        ...t,
-        pessoas: [
-          t.responsavel_id,
-          ...(t.tarefa_participantes ?? []).map((x: { usuario_id: string }) => x.usuario_id),
-        ],
-      }))}
+      tarefas={tarefas}
+      pendentes={pendentes}
       pessoas={pessoas}
       usuarioId={perfil.id}
+      ehAdmin={ehAdmin}
+      tarefaAberta={tarefaAberta}
     />
   )
 }
@@ -63,9 +73,8 @@ export default function PaginaAgenda({ searchParams }: { searchParams: Params })
     <div className="space-y-6">
       <CabecalhoPagina
         titulo="Agenda"
-        descricao="Compromissos e tarefas de todos. O mesmo compromisso em várias agendas aparece uma vez, com todas as pessoas. Os particulares aparecem só para o dono."
+        descricao="Compromissos e tarefas de todos, no mesmo calendário. A tarefa aparece no dia do prazo, com a caixinha para concluir. O mesmo compromisso em várias agendas aparece uma vez; os particulares aparecem só para o dono."
       />
-      <NavegacaoAgenda />
       <Suspense fallback={<CarregandoLista />}>
         <Conteudo searchParams={searchParams} />
       </Suspense>

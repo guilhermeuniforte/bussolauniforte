@@ -6,6 +6,7 @@ import { cn } from '@/lib/utils'
 
 const ABAS = [
   { href: '/credito', rotulo: 'Operações', exata: true },
+  { href: '/credito/consorcios', rotulo: 'Consórcios' },
   { href: '/credito/comissoes', rotulo: 'Comissões' },
   { href: '/credito/cadastros', rotulo: 'Instituições e produtos' },
 ]

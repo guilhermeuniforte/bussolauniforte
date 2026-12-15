@@ -201,7 +201,7 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
           },
           {
             valor: 'comercial',
-            rotulo: 'Comercial',
+            rotulo: 'Prospecções',
             contador:
               funil.filter((l) => !['ganha', 'perdida'].includes(l.etapa)).length || undefined,
             conteudo: <ComercialCliente clienteId={id} linhas={funil} />,

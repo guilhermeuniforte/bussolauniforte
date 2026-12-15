@@ -255,7 +255,7 @@ export function resumoDiario(
   const itensTar = tarefas.map((t) => ({
     principal: `${t.hora ? `${t.hora.slice(0, 5)} — ` : ''}${t.titulo}`,
     detalhe: t.cliente ?? undefined,
-    link: '/agenda/tarefas',
+    link: '/agenda',
   }))
   const comuns = blocosComuns(d)
   const html = moldura(

@@ -32,6 +32,7 @@ import {
   ETAPAS_FUNIL,
   MOTIVOS_PERDA_OPORTUNIDADE,
   TIPOS_FUNIL,
+  TIPOS_OPORTUNIDADE,
   TOM_FUNIL,
   textoFollowUp,
   totaisFunil,
@@ -336,21 +337,12 @@ export function PainelFunil({
           onChange={(e) => filtrar({ tipo: e.target.value || null })}
         >
           <option value="">Tipo: todos</option>
-          {Object.entries(TIPOS_FUNIL).map(([k, r]) => (
+          {Object.entries(TIPOS_OPORTUNIDADE).map(([k, r]) => (
             <option key={k} value={k}>
               {r}
             </option>
           ))}
         </select>
-        <label className="flex min-h-11 items-center gap-2 px-2 text-sm">
-          <input
-            type="checkbox"
-            checked={params.get('renovacoes') !== 'nao'}
-            onChange={(e) => filtrar({ renovacoes: e.target.checked ? null : 'nao' })}
-            className="size-5 accent-[var(--menu-ativo)]"
-          />
-          Mostrar renovações
-        </label>
         <div className="ml-auto flex items-center gap-2">
           {carregando && (
             <Loader2 className="text-muted-foreground size-4 animate-spin" aria-hidden />

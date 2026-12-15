@@ -8,7 +8,7 @@ import { Carteira } from '@/features/comercial/componentes/carteira'
 import { FiltroCorretor } from '@/features/comercial/componentes/filtro-corretor'
 import { NavegacaoComercial } from '@/features/comercial/componentes/navegacao-comercial'
 
-export const metadata: Metadata = { title: 'Carteira · Comercial' }
+export const metadata: Metadata = { title: 'Carteira · Prospecções' }
 
 type Params = Promise<Record<string, string | string[] | undefined>>
 const uuid = (v: unknown) => (typeof v === 'string' && z.uuid().safeParse(v).success ? v : null)
@@ -39,7 +39,7 @@ export default function PaginaCarteira({ searchParams }: { searchParams: Params 
   return (
     <div className="space-y-6">
       <CabecalhoPagina
-        titulo="Comercial"
+        titulo="Prospecções"
         descricao="Oportunidades na carteira atual: o que cada cliente ainda não tem."
       />
       <NavegacaoComercial />
