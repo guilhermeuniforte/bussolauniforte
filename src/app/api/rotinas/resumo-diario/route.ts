@@ -13,6 +13,7 @@ import {
   type TarefaDia,
 } from '@/features/emails/modelos'
 import { linkAniversario } from '@/features/clientes/aniversarios'
+import { relatorioApolicesEmailPdf } from '@/features/relatorios/apolices-email-pdf'
 import { enviarEmail } from '@/integrations/email/gmail'
 import { autorizarRotina, enviarUmaVez, naoAutorizado } from '@/lib/rotinas'
 
@@ -136,7 +137,15 @@ export async function POST(request: Request) {
     const admins = (perfis ?? []).filter((p) => p.papel === 'admin').map((p) => p.email)
     if (admins.length)
       resultado.apolices_email = await enviarUmaVez(db, `apolices-email:${hoje}`, () =>
-        enviarEmail(admins, apolicesCadastradasEmail(itens)),
+        relatorioApolicesEmailPdf(itens, hoje).then((pdf) =>
+          enviarEmail(admins, apolicesCadastradasEmail(itens), [
+            {
+              nome: `apolices-cadastradas-pelo-email-${hoje}.pdf`,
+              conteudo: Buffer.from(pdf),
+              tipo: 'application/pdf',
+            },
+          ]),
+        ),
       )
   }
   resultado.central = await enviarUmaVez(db, `resumo:${hoje}:central`, () =>
