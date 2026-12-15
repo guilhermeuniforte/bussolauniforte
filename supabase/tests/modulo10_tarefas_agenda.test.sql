@@ -49,16 +49,16 @@ select throws_ok($$ insert into public.tarefas (titulo, responsavel_id, compromi
   '00000000-0000-0000-0000-0000000000b1', 'c0000000-0000-0000-0000-000000000001') $$, '23514', null,
   'Tarefa não pode ser ligada a compromisso particular');
 
--- Outro corretor e o admin não veem o compromisso privado; veem só "Ocupado".
+-- Particular visível para todos, com a etiqueta (D172); "Ocupado" não é mais usado.
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000c1","role":"authenticated"}', true);
-select is((select count(*)::int from public.compromissos where id in ('c0000000-0000-0000-0000-000000000001', 'c0000000-0000-0000-0000-000000000002')), 1,
-  'Outro corretor vê o compromisso público, mas não o privado');
-select results_eq($$ select dono, count(*)::int from public.agenda_ocupado(now(), now() + interval '1 day') where dono = 'Bruno Dez' group by dono $$,
-  $$ values ('Bruno Dez'::text, 1) $$, 'Outro corretor vê o privado só como ocupado');
+select is((select count(*)::int from public.compromissos where id in ('c0000000-0000-0000-0000-000000000001', 'c0000000-0000-0000-0000-000000000002')), 2,
+  'Outro corretor vê o compromisso público e o particular (D172)');
+select is((select count(*)::int from public.agenda_ocupado(now(), now() + interval '1 day')), 0,
+  'Sem blocos "Ocupado": o particular aparece inteiro');
 update public.compromissos set titulo = 'Mudado' where id = 'c0000000-0000-0000-0000-000000000001';
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000a1","role":"authenticated"}', true);
-select is((select count(*)::int from public.compromissos where id = 'c0000000-0000-0000-0000-000000000001'), 0,
-  'Nem o admin vê o compromisso privado (D05)');
+select is((select count(*)::int from public.compromissos where id = 'c0000000-0000-0000-0000-000000000001'), 1,
+  'O admin também vê o particular (D172)');
 delete from public.compromissos where id = 'c0000000-0000-0000-0000-000000000001';
 reset role;
 select is((select titulo from public.compromissos where id = 'c0000000-0000-0000-0000-000000000001'), 'Dentista',
@@ -69,11 +69,11 @@ select is((select count(*)::int from public.auditoria where tabela = 'compromiss
             and registro_id = 'c0000000-0000-0000-0000-000000000001' and (dados_depois is not null or dados_antes is not null)), 0,
   'Auditoria não guarda o conteúdo do compromisso privado');
 
--- Lembretes: privado sem título; público para dono e participantes.
+-- Lembretes: o particular leva o título e a etiqueta; dono e participantes recebem.
 select public.rotina_lembretes_agenda();
-select is((select titulo from public.notificacoes where chave like 'lembrete:c0000000-0000-0000-0000-000000000001:%'),
-  'Compromisso particular às ' || to_char((select inicio from public.compromissos where id = 'c0000000-0000-0000-0000-000000000001') at time zone 'America/Sao_Paulo', 'HH24:MI'),
-  'Lembrete do privado não mostra o título');
+select is((select titulo || ' | ' || mensagem from public.notificacoes where chave like 'lembrete:c0000000-0000-0000-0000-000000000001:%'),
+  'Compromisso particular às ' || to_char((select inicio from public.compromissos where id = 'c0000000-0000-0000-0000-000000000001') at time zone 'America/Sao_Paulo', 'HH24:MI') || ' | Dentista',
+  'Lembrete do particular leva a etiqueta e o título');
 select is((select count(*)::int from public.notificacoes where chave like 'lembrete:c0000000-0000-0000-0000-000000000002:%'), 2,
   'Lembrete do compromisso vai para o dono e os participantes');
 

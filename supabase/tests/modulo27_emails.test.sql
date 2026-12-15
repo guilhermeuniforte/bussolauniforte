@@ -1,5 +1,5 @@
--- Módulo 27 — E-mails automáticos: lembrete entra na fila só com o id, particular não leva
--- participantes, agenda do dia por pessoa e funções só da rotina.
+-- Módulo 27 — E-mails automáticos: lembrete entra na fila só com o id, particular leva os
+-- participantes (D172), agenda do dia por pessoa e funções só da rotina.
 begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
@@ -30,10 +30,10 @@ select is((select count(*)::int from public.emails_saida where compromisso_id = 
 set local role service_role;
 select is(jsonb_array_length(public.emails_compromisso('30000000-0000-0000-0000-0000000027c1') -> 'participantes'), 1,
   'Compromisso normal leva os participantes');
-select is(jsonb_array_length(public.emails_compromisso('30000000-0000-0000-0000-0000000027c2') -> 'participantes'), 0,
-  'Particular: só o dono recebe');
+select is(jsonb_array_length(public.emails_compromisso('30000000-0000-0000-0000-0000000027c2') -> 'participantes'), 1,
+  'Particular também leva os participantes (D172)');
 select is((select count(*)::int from public.emails_agenda_dia('00000000-0000-0000-0000-0000000027a2', (now() at time zone 'America/Sao_Paulo')::date)
-            where titulo like '% 27'), 1, 'Participante vê na agenda do dia só o compromisso que não é particular');
+            where titulo like 'Reunião 27'), 1, 'Participante vê o compromisso na agenda do dia');
 reset role;
 
 set local role authenticated;

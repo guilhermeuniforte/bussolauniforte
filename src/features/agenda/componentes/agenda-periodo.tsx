@@ -155,6 +155,7 @@ function CartaoCompromisso({
             {c.link && <Video className="size-3" aria-label="Online" />}
             {c.local && <MapPin className="size-3" aria-label={c.local} />}
             {c.clientes && <span className="truncate">{c.clientes.nome}</span>}
+            {c.privado && <span className="font-medium">Particular</span>}
             {!c.privado && TIPOS_COMPROMISSO[c.tipo as TipoCompromisso] && c.tipo !== 'reuniao' && (
               <span>{TIPOS_COMPROMISSO[c.tipo as TipoCompromisso]}</span>
             )}

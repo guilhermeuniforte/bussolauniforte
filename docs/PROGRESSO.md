@@ -322,3 +322,4 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
 - 14/12/2026 — Módulo 35: Em andamento só com cliente (nome no assunto; sem cliente não abre caso; aba "A vincular" removida) e histórico com trecho do que foi tratado em cada e-mail (D169).
 - 15/12/2026 — Módulo 36: Agenda unificada (compromissos e tarefas no mesmo calendário), Prospecções (ex-Comercial, sem renovações, 3 corretores, sem chance), Apólices/Endossos em abas e ordem alfabética, Documentos fora do menu, aba Consórcios (D170).
 - 15/12/2026 — Módulo 37: faturas da Porto Seguro com senha (4 primeiros dígitos do CPF/CNPJ do cliente) passam a ser abertas e lidas (D171).
+- 15/12/2026 — Módulo 38: compromisso particular visível para todos, com a marca de particular (D172).

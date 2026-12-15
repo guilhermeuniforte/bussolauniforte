@@ -132,8 +132,8 @@ export function FormularioCompromisso({
         {particular ? (
           <p className="bg-muted text-muted-foreground rounded-campo flex items-start gap-2 p-3 text-sm">
             <Lock className="mt-0.5 size-4 shrink-0" aria-hidden />
-            Só você vê este compromisso. Os colegas (inclusive o administrador) veem apenas
-            “Ocupado” no horário. O conteúdo não vai para o histórico do sistema.
+            Compromisso particular: todos veem na agenda, com a marca de particular. Só você pode
+            alterar ou excluir. O conteúdo não vai para o histórico do sistema.
           </p>
         ) : (
           <CampoSelecao

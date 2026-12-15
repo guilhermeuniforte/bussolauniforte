@@ -64,6 +64,8 @@ async function Conteudo({ params, searchParams }: Props) {
     : await Promise.all([listarTarefas(supabase, { compromisso: id }), listarCorretores(supabase)])
   const tipo = c.tipo as TipoCompromisso
   const podeExcluir = c.dono_id === perfil.id || (!c.privado && ehAdmin)
+  // Particular: todos veem, só o dono altera (D172).
+  const podeEditar = !c.privado || c.dono_id === perfil.id
   const lembrete =
     LEMBRETES[String(c.lembrete_minutos ?? '') as keyof typeof LEMBRETES] ??
     `${c.lembrete_minutos} min antes`
@@ -75,11 +77,13 @@ async function Conteudo({ params, searchParams }: Props) {
         descricao={quando(c)}
         voltarPara="/agenda"
         acoes={
-          <Button asChild variant="contorno">
-            <Link href={`/agenda/${id}/editar`}>
-              <Pencil aria-hidden /> Editar
-            </Link>
-          </Button>
+          podeEditar ? (
+            <Button asChild variant="contorno">
+              <Link href={`/agenda/${id}/editar`}>
+                <Pencil aria-hidden /> Editar
+              </Link>
+            </Button>
+          ) : undefined
         }
       />
       {sp.salvo === 'novo' && <Alert tom="sucesso">Compromisso criado.</Alert>}
@@ -89,7 +93,9 @@ async function Conteudo({ params, searchParams }: Props) {
           {c.privado ? (
             <Card className="text-muted-foreground flex items-start gap-2 p-5 text-sm">
               <Lock className="mt-0.5 size-4 shrink-0" aria-hidden />
-              Compromisso particular: só você vê. Os colegas veem apenas “Ocupado” neste horário.
+              {c.dono_id === perfil.id
+                ? 'Compromisso particular. Todos veem na agenda, com esta observação; só você pode alterar ou excluir.'
+                : `Compromisso particular de ${c.dono?.nome ?? 'um colega'}. Só ${c.dono?.nome?.split(' ')[0] ?? 'o dono'} pode alterar ou excluir.`}
             </Card>
           ) : (
             <>

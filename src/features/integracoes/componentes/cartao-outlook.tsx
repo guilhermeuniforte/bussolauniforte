@@ -49,8 +49,8 @@ export function CartaoOutlook({ conexao }: { conexao: ConexaoOutlook | null }) {
           </div>
           <p className="text-muted-foreground mt-1 text-sm">
             Seus compromissos da Bússola vão para o seu calendário do Outlook, e o que você marca lá
-            aparece aqui. Compromissos particulares ficam como &quot;Ocupado&quot; para os colegas.
-            A Bússola não lê seus e-mails.
+            aparece aqui. Compromissos particulares aparecem para os colegas com a marca de
+            particular. A Bússola não lê seus e-mails.
           </p>
         </div>
       </div>
