@@ -85,3 +85,37 @@ export async function adicionarComoProspeccao(
   revalidatePath('/clientes')
   return { clienteId: novo.id, oportunidadeId: op?.id ?? null }
 }
+
+/** ANTT (Módulo 44): o cliente desse CPF/CNPJ, para gravar o RNTRC achado na consulta da ANTT. */
+export async function clienteParaRntrc(
+  documento: string,
+): Promise<{ id: string; nome: string; rntrc: string | null } | null> {
+  await obterUsuarioAtual()
+  const doc = soAlfanumerico(documento)
+  if (doc.length !== 11 && doc.length !== 14) return null
+  const supabase = await criarClienteServidor()
+  const { data } = await supabase
+    .from('clientes')
+    .select('id, nome, rntrc')
+    .eq('documento', doc)
+    .maybeSingle()
+  return data ?? null
+}
+
+/** Grava o RNTRC no cadastro do cliente (só números, até 20). */
+export async function gravarRntrc(
+  clienteId: string,
+  rntrc: string,
+): Promise<{ ok?: boolean; erro?: string }> {
+  await obterUsuarioAtual()
+  const numero = rntrc.replace(/\D/g, '')
+  if (numero.length < 6 || numero.length > 20) return { erro: 'Confira o número do RNTRC.' }
+  const supabase = await criarClienteServidor()
+  const { error, count } = await supabase
+    .from('clientes')
+    .update({ rntrc: numero }, { count: 'exact' })
+    .eq('id', clienteId)
+  if (error || !count) return { erro: 'Não foi possível gravar o RNTRC.' }
+  revalidatePath(`/clientes/${clienteId}`)
+  return { ok: true }
+}

@@ -11,6 +11,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/compone
 import { CampoMascara } from '@/components/padroes/campo-mascara'
 import { adicionarComoProspeccao, consultarCnpjInicio, type ResultadoConsulta } from '../acoes'
 import { formatarCnpj, secoesConsulta } from '../formato'
+import { ConsultaAntt } from './consulta-antt'
 
 type Ok = Exclude<ResultadoConsulta, { erro: string }>
 
@@ -61,6 +62,9 @@ export function ConsultaCnpj() {
           {erro}
         </p>
       )}
+      <div className="border-border mt-5 border-t pt-5">
+        <ConsultaAntt />
+      </div>
 
       <Dialog open={!!resultado} onOpenChange={(aberto) => !aberto && setResultado(null)}>
         <DialogContent className="max-h-[90dvh] max-w-2xl overflow-y-auto">
