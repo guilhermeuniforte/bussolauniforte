@@ -96,8 +96,8 @@ export function criarFerramentas(comando: (frase: string) => Promise<unknown>): 
       descricao:
         'Tudo de um cliente pelo id: apólices (seguradora com os telefones de assistência 24h, ramo, ' +
         'número, vigência, prêmio, comissão), renovações, sinistros abertos e casos em andamento. ' +
-        'Para "assistência 24h do seguro do cliente", responda com os telefones da seguradora de ' +
-        'cada apólice vigente. Link da ficha: /clientes/<id>.',
+        'Para "assistência 24h", "0800", "guincho" ou "socorro" do seguro do cliente, responda com ' +
+        'os telefones da seguradora de cada apólice vigente. Link da ficha: /clientes/<id>.',
       entrada: z.object({ cliente_id: z.uuid() }),
       executar: async (s, e: { cliente_id: string }) => {
         const [
@@ -195,7 +195,7 @@ export function criarFerramentas(comando: (frase: string) => Promise<unknown>): 
     {
       nome: 'assistencia_24h',
       descricao:
-        'Telefones de assistência 24h (e outros telefones úteis) cadastrados de uma seguradora, ' +
+        'Telefones de assistência 24h ("0800", guincho, socorro) e outros telefones úteis de uma seguradora, ' +
         'pelo nome (parte do nome serve). Para o seguro de um cliente, use detalhes_cliente, que ' +
         'já traz os telefones da seguradora de cada apólice.',
       entrada: z.object({ seguradora: z.string().trim().min(2).max(60) }),
@@ -367,6 +367,9 @@ export function sistemaJarvis(p: { nome: string; hoje: string; papel: string }) 
     '- Responda em português do Brasil, curto e direto. Datas dd/mm/aaaa, valores R$ 1.234,56.',
     '- Use as ferramentas para consultar o sistema. Nunca invente números, clientes ou apólices:',
     '  se a ferramenta não trouxe, diga que não encontrou.',
+    '- "0800", "guincho" e "socorro" de um cliente ou seguradora = telefone de assistência 24h:',
+    '  busque o cliente, veja as apólices vigentes (detalhes_cliente) e responda com os telefones',
+    '  da seguradora de cada uma.',
     '- Prêmio (pago pelo cliente à seguradora) e comissão (receita da corretora) são coisas',
     '  diferentes; não misture.',
     '- Para criar tarefa ou compromisso use propor_tarefa/propor_compromisso: a pessoa confere e',
