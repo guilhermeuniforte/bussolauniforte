@@ -329,7 +329,10 @@ const NAO_NOME = new Set(
     'RESIDENCIA EMPRESARIAL VIDA RENOVACAO PROPOSTA PROPOSTAS APOLICE EMITIDA ATENDIMENTO UNIFORTE ' +
     'EFETIVACAO SOLICITACAO NOVO NOVA ENDOSSO SINISTRO FROTA CONDOMINIO VIAGEM SAUDE ODONTO PREVIDENCIA ' +
     'ATUALIZACAO STATUS URGENTE RES RE ENC FW FWD TR LTDA EPP EIRELI TRANSPORTES TRANSPORTE LOGISTICA ' +
-    'PORTO ALLIANZ SOMPO TOKIO MAPFRE HDI ZURICH BRADESCO AZUL SUHAI YELUM ITAU LIBERTY PARA DE'
+    'PORTO ALLIANZ SOMPO TOKIO MAPFRE HDI ZURICH BRADESCO AZUL SUHAI YELUM ITAU LIBERTY PARA DE ' +
+    'EMBARQUE ESPORADICO CURSO AVERBACAO AVERBACOES CLAUDE REFORMA COMPRA INVESTIMENTO INVESTIMENTOS ' +
+    'FATURA FATURAMENTO BOLETO RELATORIO REUNIAO TREINAMENTO CONTRATO PEDIDO ENVIO DOCUMENTOS ' +
+    'ME MEI SA CIA COMERCIO SERVICOS INDUSTRIA'
   ).split(' '),
 )
 
@@ -347,6 +350,9 @@ export function nomePessoaDoAssunto(assunto: string): string | null {
     const palavras = p.split(/\s+/).filter(Boolean)
     if (palavras.length < 3 || palavras.length > 6) continue
     if (!palavras.every((w) => /^[A-Za-zÀ-ÿ'.]+$/.test(w))) continue
+    // Nome próprio: cada palavra com inicial maiúscula (exceto de/da/do/dos/das/e).
+    if (!palavras.every((w) => /^(d[aeo]s?|e)$/.test(w) || /^[A-ZÀ-Ý]/.test(w))) continue
+    if (palavras.filter((w) => !/^(d[aeo]s?|e)$/i.test(w)).length < 3) continue
     const chaves = palavras.map((w) =>
       normalizarTexto(w)
         .toUpperCase()

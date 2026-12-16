@@ -27,8 +27,12 @@ begin
   if v_doc is not null then
     select c.id into v_id from public.clientes c where c.documento = v_doc limit 1;
   else
+    -- Sem CPF, o nome não pode ser o começo de um cliente que já existe (ex.: "Ronaldo Zanoni
+    -- Filho" quando já há "Ronaldo Zanoni Filho ME").
     select c.id into v_id from public.clientes c
-     where seguranca.texto_busca(c.nome) = seguranca.texto_busca(v_nome) limit 1;
+     where seguranca.texto_busca(c.nome) = seguranca.texto_busca(v_nome)
+        or seguranca.texto_busca(c.nome) like seguranca.texto_busca(v_nome) || ' %'
+     order by (seguranca.texto_busca(c.nome) = seguranca.texto_busca(v_nome)) desc limit 1;
   end if;
   if v_id is not null then
     return v_id;
