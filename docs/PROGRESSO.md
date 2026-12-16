@@ -338,4 +338,5 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
 - 16/12/2026 — Apólice pelo e-mail: o ramo do assunto (ex.: RC-DC) vale mais que o texto do PDF (3 apólices Allianz RC-DC estavam como Viagem e foram corrigidas). Em andamento sem sinistros (eles têm aba própria).
 - 16/12/2026 — Cadastro automático completo pela consulta do CNPJ (nome fantasia, CNAE, IE, contato e endereço) e "cliente desde" pela primeira apólice; aba Fluxo do seguro fora da ficha do cliente (D180).
 - 16/12/2026 — Cabeçalho: removida a barra de busca superior (Ctrl+K); o Jarvis (Ctrl+J) continua.
+- 16/12/2026 — Painel dos consórcios: blocos do mês em cima; abaixo só as 3 cotas mais próximas da contemplação, sem as colunas de assembleia e lance.
 - 16/12/2026 — Módulo 43 (parte 1): sinistros de transporte abertos e atualizados pelo assunto dos e-mails (D181).
