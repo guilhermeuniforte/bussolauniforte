@@ -187,5 +187,9 @@ describe('nome de pessoa no assunto (prospect PF, Módulo 41)', () => {
   it('não confunde termos de seguro com nome', () => {
     expect(nomePessoaDoAssunto('COTAÇÃO SEGURO - VEICULOS - AZ LOG')).toBe(null)
     expect(nomePessoaDoAssunto('Seguro Residencial Porto')).toBe(null)
+    expect(nomePessoaDoAssunto('ENC: Embarque esporadico SP x RS')).toBe(null)
+    expect(nomePessoaDoAssunto('RE: investimentos na reforma e compra')).toBe(null)
+    expect(nomePessoaDoAssunto('Curso Averbacao Claude')).toBe(null)
+    expect(nomePessoaDoAssunto('EFETIVAÇÃO SEGURO CARGA - RONALDO ZANONI FILHO ME')).toBe(null)
   })
 })

@@ -2,6 +2,12 @@
 
 Cada decisão tem data, o que foi decidido e o motivo. Decisões novas entram no topo.
 
+## 16/12/2026 — Cadastro automático completo
+
+| Nº   | Decisão                                                                                                                                                                                                                                                                                                                                                                                                                                     | Motivo                                                           |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| D180 | **Cliente cadastrado pelo Bússola sai o mais completo possível:** a consulta do CNPJ junta a BrasilAPI e a CNPJ.ws (a inscrição estadual só vem da CNPJ.ws) e grava nome fantasia, CNAE, inscrição estadual, e-mail, telefone e endereço. "Cliente desde" passa a ser o início da primeira apólice, quando estiver em branco. A aba "Fluxo do seguro" sai da ficha do cliente; as etapas continuam registradas por dentro (avisos e funil). | Pedido do Guilherme sobre o cadastro do Ronaldo Zanoni Filho ME. |
+
 ## 15/12/2026 — Produtos Financeiros: só consórcios
 
 | Nº   | Decisão                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | Motivo                                                                |
