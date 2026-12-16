@@ -1,5 +1,5 @@
 import 'server-only'
-import { consultarCnpjServidor } from '@/integrations/dados-publicos/cnpj-servidor'
+import { consultarCnpjCompleto } from '@/integrations/dados-publicos/cnpj-servidor'
 import type { criarClienteServico } from '@/lib/supabase/cliente-servico'
 import { nomeBateComAssunto, nomePessoaDoAssunto, type Reconhecido } from './reconhecer'
 
@@ -23,7 +23,7 @@ export async function prospectDoEmail(
 ): Promise<{ id: string; nome: string } | null> {
   const cnpjs = [...new Set(r.documentos.filter((d) => d.length === 14))].slice(0, MAX_CONSULTAS)
   for (const cnpj of cnpjs) {
-    const dados = await consultarCnpjServidor(cnpj)
+    const dados = await consultarCnpjCompleto(cnpj)
     if (!dados?.razaoSocial) continue
     if (/segur|corretor/i.test(`${dados.razaoSocial} ${dados.nomeFantasia}`)) continue
     if (!nomeBateComAssunto([dados.razaoSocial, dados.nomeFantasia], assunto)) continue
@@ -36,6 +36,15 @@ export async function prospectDoEmail(
         email: dados.email,
         telefone: dados.telefone,
         cnae: dados.cnae,
+        // Cadastro o mais completo possível (16/12/2026): inscrição estadual e endereço.
+        inscricao_estadual: dados.inscricaoEstadual,
+        cep: dados.cep,
+        logradouro: dados.logradouro,
+        numero: dados.numero,
+        complemento: dados.complemento,
+        bairro: dados.bairro,
+        cidade: dados.cidade,
+        uf: dados.uf,
         remetente,
         assunto,
       },

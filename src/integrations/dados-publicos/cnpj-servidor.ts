@@ -129,3 +129,25 @@ export async function consultarCnpjServidor(cnpj: string): Promise<DadosCnpj | n
   const w = await buscarJson(`https://publica.cnpj.ws/cnpj/${c}`)
   return w ? deCnpjWs(w) : null
 }
+
+/**
+ * Consulta completa para o cadastro automático (16/12/2026): BrasilAPI e, para a inscrição
+ * estadual (que a BrasilAPI não traz), a CNPJ.ws. Campos vazios de uma são completados pela outra.
+ */
+export async function consultarCnpjCompleto(cnpj: string): Promise<DadosCnpj | null> {
+  const c = cnpj.toUpperCase().replace(/[^0-9A-Z]/g, '')
+  if (c.length !== 14 || !/^\d+$/.test(c)) return null
+  const b = await buscarJson(`https://brasilapi.com.br/api/cnpj/v1/${c}`)
+  const deB = b ? deBrasilApi(b) : null
+  const w = await buscarJson(`https://publica.cnpj.ws/cnpj/${c}`)
+  const deW = w ? deCnpjWs(w) : null
+  if (!deB) return deW
+  if (!deW) return deB
+  const juntos = { ...deB }
+  for (const k of Object.keys(deW) as (keyof DadosCnpj)[]) {
+    const atual = juntos[k]
+    if ((atual === '' || atual === null || (Array.isArray(atual) && !atual.length)) && deW[k])
+      (juntos as Record<string, unknown>)[k] = deW[k]
+  }
+  return juntos
+}
