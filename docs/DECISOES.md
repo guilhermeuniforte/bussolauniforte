@@ -2,6 +2,12 @@
 
 Cada decisão tem data, o que foi decidido e o motivo. Decisões novas entram no topo.
 
+## 16/12/2026 — Consulta CNPJ no Início
+
+| Nº   | Decisão                                                                                                                                                                                                                                                                                                                                                                                            | Motivo                            |
+| ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- |
+| D182 | **Consulta CNPJ no Início:** a consulta (BrasilAPI + CNPJ.ws) abre uma janela com identificação, atividades, endereço/contato e sócios, avisa se o CNPJ já é cliente, baixa um PDF na identidade da Uniforte (não substitui o comprovante oficial da Receita, que exige captcha) e cadastra o prospect já preenchido com uma oportunidade de seguro novo em Prospecções no nome de quem consultou. | Pedido do Guilherme (16/12/2026). |
+
 ## 16/12/2026 — Sinistros de transporte pelos e-mails
 
 | Nº   | Decisão                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | Motivo                                                                                 |

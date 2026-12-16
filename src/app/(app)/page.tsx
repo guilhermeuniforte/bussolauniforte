@@ -4,6 +4,7 @@ import { Alert } from '@/components/ui/alert'
 import { obterUsuarioAtual } from '@/features/auth/sessao'
 import { PendenciasDocumentos } from '@/features/documentos/componentes/pendencias-documentos'
 import { AreasInicio } from '@/features/painel/componentes/areas-inicio'
+import { ConsultaCnpj } from '@/features/consulta-cnpj/componentes/consulta-cnpj'
 import { AvisoAtivarLembretes } from '@/features/notificacoes/componentes/aviso-ativar-lembretes'
 
 type Parametros = Promise<{ aviso?: string }>
@@ -45,6 +46,8 @@ async function Inicio({ searchParams }: { searchParams: Parametros }) {
       </header>
 
       <AvisoAtivarLembretes />
+
+      <ConsultaCnpj />
 
       <Suspense fallback={<CarregandoLista linhas={4} />}>
         <AreasInicio />

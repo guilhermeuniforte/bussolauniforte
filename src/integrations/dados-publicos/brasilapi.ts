@@ -23,6 +23,11 @@ export type DadosCnpj = Endereco & {
   situacao: string
   inscricaoEstadual: string
   socios: SocioReceita[]
+  /** Extras para a consulta do Início (Módulo 44). */
+  naturezaJuridica?: string
+  porte?: string
+  capitalSocial?: number | null
+  cnaesSecundarios?: string[]
 }
 
 /** Sócio do quadro societário. Empresa sócia vem com o CNPJ; de pessoa, a Receita esconde parte do CPF. */
