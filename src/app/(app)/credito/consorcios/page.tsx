@@ -19,7 +19,7 @@ async function Conteudo({ searchParams }: { searchParams: Params }) {
   const mes = mesDoFiltro(p.mes)
   const { supabase } = await contextoClientes()
   const [{ data: cotas }, { data: painel }] = await Promise.all([
-    supabase.rpc('consorcios_contemplacao', { p_limite: 10 }),
+    supabase.rpc('consorcios_contemplacao', { p_limite: 3 }),
     supabase.rpc('painel_consorcios', { p_mes: mesParaData(mes)! }),
   ])
   return (
