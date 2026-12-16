@@ -337,3 +337,4 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
 - 15/12/2026 — Módulo 42: Produtos Financeiros só com Consórcios (Painel, Cotas, Comissões), assembleia e lance na cota, instituições e produtos em Cadastros (D179).
 - 16/12/2026 — Apólice pelo e-mail: o ramo do assunto (ex.: RC-DC) vale mais que o texto do PDF (3 apólices Allianz RC-DC estavam como Viagem e foram corrigidas). Em andamento sem sinistros (eles têm aba própria).
 - 16/12/2026 — Cadastro automático completo pela consulta do CNPJ (nome fantasia, CNAE, IE, contato e endereço) e "cliente desde" pela primeira apólice; aba Fluxo do seguro fora da ficha do cliente (D180).
+- 16/12/2026 — Módulo 43 (parte 1): sinistros de transporte abertos e atualizados pelo assunto dos e-mails (D181).
