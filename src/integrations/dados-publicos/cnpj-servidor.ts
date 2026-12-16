@@ -65,6 +65,14 @@ export function deBrasilApi(b: Record<string, unknown>): DadosCnpj | null {
     cidade: titulo(texto(b.municipio)),
     uf: texto(b.uf).toUpperCase(),
     inscricaoEstadual: '',
+    naturezaJuridica: texto(b.natureza_juridica),
+    porte: texto(b.porte) || texto(b.descricao_porte),
+    capitalSocial: typeof b.capital_social === 'number' ? b.capital_social : null,
+    cnaesSecundarios: Array.isArray(b.cnaes_secundarios)
+      ? (b.cnaes_secundarios as Record<string, unknown>[])
+          .filter((c) => Number(c.codigo) > 0)
+          .map((c) => [texto(c.codigo), texto(c.descricao)].filter(Boolean).join(' – '))
+      : [],
     socios: Array.isArray(b.qsa)
       ? (b.qsa as Record<string, unknown>[]).map((s) =>
           socio(
@@ -107,6 +115,14 @@ export function deCnpjWs(w: Record<string, unknown>): DadosCnpj | null {
     cidade: titulo(texto(obj(e.cidade).nome)),
     uf,
     inscricaoEstadual: ie ? texto(ie.inscricao_estadual) : '',
+    naturezaJuridica: texto(obj(w.natureza_juridica).descricao),
+    porte: texto(obj(w.porte).descricao),
+    capitalSocial: Number(texto(w.capital_social)) || null,
+    cnaesSecundarios: Array.isArray(e.atividades_secundarias)
+      ? (e.atividades_secundarias as Record<string, unknown>[]).map((a) =>
+          [texto(a.subclasse), texto(a.descricao)].filter(Boolean).join(' – '),
+        )
+      : [],
     socios: Array.isArray(w.socios)
       ? (w.socios as Record<string, unknown>[]).map((s) =>
           socio(
