@@ -240,7 +240,7 @@ async function agir(
       case 'apolice_emitida': {
         if (paraSegurado && clienteId) {
           for (const pdf of pdfs) {
-            const lida = lerApoliceDoPdf(pdf.texto, leitura)
+            const lida = lerApoliceDoPdf(pdf.texto, leitura, msg.subject ?? '')
             if (!apoliceCompleta(lida)) continue
             const numeros = [lida.numeroApolice, lida.numeroProposta]
               .filter((n): n is string => !!n)

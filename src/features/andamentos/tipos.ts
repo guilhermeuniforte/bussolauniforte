@@ -3,7 +3,8 @@
 export const TIPOS_ANDAMENTO = ['endosso', 'renovacao', 'cotacao', 'sinistro'] as const
 export type TipoAndamento = (typeof TIPOS_ANDAMENTO)[number]
 
-export const ABAS_ANDAMENTO = TIPOS_ANDAMENTO
+// Sinistros têm aba própria (Sinistros): ficam fora de Em andamento (16/12/2026).
+export const ABAS_ANDAMENTO = ['endosso', 'renovacao', 'cotacao'] as const
 export type AbaAndamento = (typeof ABAS_ANDAMENTO)[number]
 
 export const ROTULO_TIPO: Record<TipoAndamento, string> = {
@@ -17,7 +18,6 @@ export const ROTULO_ABA: Record<AbaAndamento, string> = {
   endosso: 'Endossos',
   renovacao: 'Renovações',
   cotacao: 'Cotações',
-  sinistro: 'Sinistros',
 }
 
 export function lerAbaAndamento(v: string | undefined): AbaAndamento {

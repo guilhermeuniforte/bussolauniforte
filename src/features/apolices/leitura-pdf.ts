@@ -159,11 +159,14 @@ export function lerComissao(texto: string): number | null {
 export function lerApoliceDoPdf(
   texto: string,
   ctx: { seguradoras: SeguradoraLeitura[]; ramos: RamoLeitura[] },
+  assunto = '',
 ): ApoliceLida {
   const vig = lerVigencia(texto)
   return {
     seguradoraId: lerSeguradora(texto, ctx.seguradoras),
-    ramoId: lerRamo(texto, ctx.ramos),
+    // O ramo do assunto ("APÓLICE EMITIDA RC-DC - ...") vale mais que o texto do PDF, onde
+    // palavras como "viagem" aparecem nas condições de qualquer seguro de transporte.
+    ramoId: (assunto && lerRamo(assunto, ctx.ramos)) || lerRamo(texto, ctx.ramos),
     ...lerNumeros(texto),
     inicio: vig?.inicio ?? null,
     fim: vig?.fim ?? null,

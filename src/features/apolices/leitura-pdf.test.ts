@@ -100,3 +100,20 @@ describe('comissão informada no e-mail ou na proposta', () => {
     expect(lerComissao('comissão 80%')).toBe(null)
   })
 })
+
+describe('ramo pelo assunto do e-mail', () => {
+  it('RC-DC do assunto vence "viagem" do texto do PDF', () => {
+    const ctx = {
+      seguradoras: [],
+      ramos: [
+        { id: 'rcdc', nome: 'RC-DC' },
+        { id: 'viagem', nome: 'Viagem' },
+      ],
+    }
+    const pdf = 'Condições: cobertura por viagem, cada viagem, limite por viagem. RC-DC'
+    expect(lerApoliceDoPdf(pdf, ctx).ramoId).toBe('viagem')
+    expect(
+      lerApoliceDoPdf(pdf, ctx, 'APÓLICE EMITIDA RC-DC - DESVIO DE CARGA - LEMME').ramoId,
+    ).toBe('rcdc')
+  })
+})

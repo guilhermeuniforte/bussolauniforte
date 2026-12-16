@@ -15,7 +15,9 @@ const nomes = { u1: 'Guilherme Gomes', u2: 'Marco Túlio Ferreira' }
 
 describe('abas', () => {
   it('lê a aba e a situação com padrão seguro', () => {
-    expect(lerAbaAndamento('sinistro')).toBe('sinistro')
+    expect(lerAbaAndamento('cotacao')).toBe('cotacao')
+    // Sinistros têm aba própria: fora de Em andamento.
+    expect(lerAbaAndamento('sinistro')).toBe('endosso')
     expect(lerAbaAndamento('a_vincular')).toBe('endosso')
     expect(lerAbaAndamento('qualquer')).toBe('endosso')
     expect(lerSituacaoAndamento('encerrado')).toBe('encerrado')
