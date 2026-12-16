@@ -141,9 +141,9 @@ async function Conteudo({ searchParams }: { searchParams: Params }) {
     <div className="space-y-5">
       <section
         aria-label="Casos abertos por tipo"
-        className="grid grid-cols-2 gap-3 lg:grid-cols-4"
+        className="grid grid-cols-1 gap-3 sm:grid-cols-3"
       >
-        {(['cotacao', 'endosso', 'renovacao', 'sinistro'] as const).map((t) => (
+        {(['cotacao', 'endosso', 'renovacao'] as const).map((t) => (
           <Link
             key={t}
             href={link(t, 'aberto')}

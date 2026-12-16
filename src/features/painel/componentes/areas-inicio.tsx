@@ -173,7 +173,11 @@ export async function AreasInicio() {
       p={data as unknown as Painel}
       pctMeta={pctMeta}
       faturamento={(fat.data as unknown as PainelFaturamento | null) ?? null}
-      emAndamento={Number((andamentos.data as { total?: number } | null)?.total ?? 0)}
+      emAndamento={(['endosso', 'renovacao', 'cotacao'] as const).reduce(
+        // Sinistros têm aba própria: fora do total de Em andamento.
+        (soma, t) => soma + Number((andamentos.data as Record<string, number> | null)?.[t] ?? 0),
+        0,
+      )}
     />
   )
 }

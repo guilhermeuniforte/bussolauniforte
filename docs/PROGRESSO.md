@@ -335,3 +335,4 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
 - 15/12/2026 — Consórcios: a aba abre nas cotas ativas (contratada, contemplada, liberada), com filtros Em negociação, Encerradas e Todas; 9 cotas da Porto Consórcio cadastradas pela planilha.
 - 15/12/2026 — Faturamento (Porto): o demonstrativo de prêmios com mais de um ramo vale para todas as apólices do e-mail, mesmo quando o número foi achado em outro PDF (D177).
 - 15/12/2026 — Módulo 42: Produtos Financeiros só com Consórcios (Painel, Cotas, Comissões), assembleia e lance na cota, instituições e produtos em Cadastros (D179).
+- 16/12/2026 — Apólice pelo e-mail: o ramo do assunto (ex.: RC-DC) vale mais que o texto do PDF (3 apólices Allianz RC-DC estavam como Viagem e foram corrigidas). Em andamento sem sinistros (eles têm aba própria).
