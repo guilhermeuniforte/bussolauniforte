@@ -343,3 +343,4 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
 - 16/12/2026 — Jarvis: "0800", guincho e socorro do cliente = assistência 24h da seguradora de cada apólice.
 - 16/12/2026 — Módulo 44: consulta CNPJ no Início (janela com os dados, PDF e Adicionar como prospecção) (D182).
 - 16/12/2026 — Início: consulta ANTT (RNTRC) junto à consulta CNPJ: abre o site da ANTT com o CPF/CNPJ copiado (o site tem verificação anti-robô) e grava o RNTRC no cliente.
+- 16/12/2026 — Início: o campo de consulta ANTT virou só um botão "Consulta ANTT" ao lado da consulta CNPJ, que abre o site da ANTT.
