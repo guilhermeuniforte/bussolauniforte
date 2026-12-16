@@ -3,7 +3,7 @@
 import { useState, useTransition } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { Building2, Download, Search, UserPlus } from 'lucide-react'
+import { Building2, Download, ExternalLink, Search, UserPlus } from 'lucide-react'
 import { Alert } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
@@ -11,7 +11,8 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/compone
 import { CampoMascara } from '@/components/padroes/campo-mascara'
 import { adicionarComoProspeccao, consultarCnpjInicio, type ResultadoConsulta } from '../acoes'
 import { formatarCnpj, secoesConsulta } from '../formato'
-import { ConsultaAntt } from './consulta-antt'
+
+const URL_ANTT = 'https://consultapublica.antt.gov.br/Site/ConsultaRNTRC.aspx'
 
 type Ok = Exclude<ResultadoConsulta, { erro: string }>
 
@@ -56,15 +57,18 @@ export function ConsultaCnpj() {
         <Button type="submit" disabled={pendente}>
           <Search aria-hidden /> {pendente && !resultado ? 'Consultando…' : 'Consultar'}
         </Button>
+        {/* ANTT: o site tem verificação anti-robô, então a consulta é feita lá. */}
+        <Button asChild type="button" variant="contorno">
+          <a href={URL_ANTT} target="_blank" rel="noopener noreferrer">
+            <ExternalLink aria-hidden /> Consulta ANTT
+          </a>
+        </Button>
       </form>
       {erro && (
         <p className="text-status-erro mt-2 text-sm" role="alert">
           {erro}
         </p>
       )}
-      <div className="border-border mt-5 border-t pt-5">
-        <ConsultaAntt />
-      </div>
 
       <Dialog open={!!resultado} onOpenChange={(aberto) => !aberto && setResultado(null)}>
         <DialogContent className="max-h-[90dvh] max-w-2xl overflow-y-auto">
