@@ -6,6 +6,7 @@ import type { Json } from '@/lib/supabase/database.types'
 import { trechoDoEmail } from '@/features/andamentos/trecho-email'
 import { prospectDoEmail } from './prospect'
 import { etapaJornada } from '@/features/jornada/etapas'
+import { lerAssuntoSinistroTransporte } from '@/features/sinistros/assunto-transporte'
 import {
   apoliceCompleta,
   lerApoliceDoPdf,
@@ -205,6 +206,43 @@ async function agir(
     sinistro?.cliente_id ??
     (achados.clientes.length === 1 ? achados.clientes[0]!.id : null) ??
     r.clienteRemetenteId
+
+  // Sinistro de transporte (Módulo 43): o assunto traz segurado, prejuízo, nº da seguradora e da
+  // Serra. Acha (ou abre) o sinistro do cliente na apólice de transporte da seguradora.
+  const transporte =
+    r.categoria === 'sinistro' && !sinistro ? lerAssuntoSinistroTransporte(assunto) : null
+  if (transporte && (transporte.numeroSeguradora || transporte.serra || clienteId)) {
+    const corpo = (msg.bodyPreview ?? '').trim().slice(0, 600)
+    const { data } = await db.rpc('email_sinistro_transporte', {
+      p_usuario: usuarioId,
+      p_cliente: clienteId ?? '',
+      p: {
+        ...transporte,
+        texto: `E-mail de ${remetente}: ${assunto}${corpo ? `\n${corpo}` : ''}`.slice(0, 3000),
+        quando: recebido,
+      },
+    })
+    const acao = data as {
+      tipo: string
+      id: string
+      cliente_id: string
+      apolice_id: string
+    } | null
+    if (acao) {
+      return {
+        categoria: 'sinistro' as const,
+        situacao: 'feito' as const,
+        resumo:
+          acao.tipo === 'sinistro_criado'
+            ? 'Sinistro de transporte aberto na apólice do cliente.'
+            : 'Andamento registrado no sinistro de transporte.',
+        acoes: [...acoes, acao],
+        clienteId: acao.cliente_id,
+        apoliceId: acao.apolice_id,
+        sinistroId: acao.id,
+      }
+    }
+  }
 
   if (!apoliceId && !clienteId) {
     // Nada na Bússola para ligar. Só registra se for claramente de seguro (seguradora/colega + tipo).

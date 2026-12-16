@@ -4352,6 +4352,10 @@ export type Database = {
       }
       painel_consorcios: { Args: { p_mes: string }; Returns: Json }
       comissoes_consorcio_analise: { Args: { p_de: string; p_ate: string }; Returns: Json }
+      email_sinistro_transporte: {
+        Args: { p_usuario: string; p_cliente: string; p: Json }
+        Returns: Json
+      }
       email_jornada_etapa: {
         Args: {
           p_usuario: string
