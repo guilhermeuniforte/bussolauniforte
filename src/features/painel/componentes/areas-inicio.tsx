@@ -350,19 +350,23 @@ export function AreasInicioVista({
         )}
 
         <Area
-          titulo="Crédito e Consórcio"
+          titulo="Produtos Financeiros"
           icone={HandCoins}
           linhas={[
-            { rotulo: 'Propostas em andamento', valor: p.credito.em_andamento, href: '/credito' },
-            { rotulo: 'Contratadas no mês', valor: p.credito.contratadas_mes },
+            {
+              rotulo: 'Consórcios em negociação',
+              valor: p.credito.em_andamento,
+              href: '/credito/consorcios/cotas?situacao=abertas',
+            },
+            { rotulo: 'Cotas do mês', valor: p.credito.contratadas_mes },
             {
               rotulo: 'Valor contratado no mês',
               valor: formatarMoeda(Number(p.credito.carta_mes)),
             },
           ]}
           atalhos={[
-            { rotulo: 'Operações', href: '/credito' },
-            { rotulo: 'Nova operação', href: '/credito/nova', principal: true },
+            { rotulo: 'Consórcios', href: '/credito/consorcios' },
+            { rotulo: 'Novo consórcio', href: '/credito/nova', principal: true },
           ]}
         />
 

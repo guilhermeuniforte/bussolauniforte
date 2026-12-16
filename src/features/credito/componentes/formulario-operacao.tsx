@@ -61,6 +61,8 @@ export type ValoresOperacao = Partial<{
   percentual_parceiro: number
   motivo: string | null
   observacoes: string | null
+  proxima_assembleia: string | null
+  lance_percentual: number | null
   corretores: { corretor_id: string; percentual: number }[]
 }>
 
@@ -132,6 +134,8 @@ export function FormularioOperacao({
     taxa: pct(inicial.taxa),
     data_contratacao: inicial.data_contratacao ? formatarData(inicial.data_contratacao) : '',
     data_liberacao: inicial.data_liberacao ? formatarData(inicial.data_liberacao) : '',
+    proxima_assembleia: inicial.proxima_assembleia ? formatarData(inicial.proxima_assembleia) : '',
+    lance_percentual: pct(inicial.lance_percentual),
   })
   const [base, setBase] = useState(inicial.base_comissao ?? 'carta')
   const [percComissao, setPercComissao] = useState(pct(inicial.percentual_comissao))
@@ -207,6 +211,11 @@ export function FormularioOperacao({
         type="hidden"
         name="data_contratacao"
         value={dataBrParaIso(v.data_contratacao) ?? v.data_contratacao}
+      />
+      <input
+        type="hidden"
+        name="proxima_assembleia"
+        value={consorcio ? (dataBrParaIso(v.proxima_assembleia) ?? v.proxima_assembleia) : ''}
       />
       <input
         type="hidden"
@@ -316,6 +325,24 @@ export function FormularioOperacao({
                 inputMode="decimal"
                 {...mudar('taxa')}
                 erro={e.taxa}
+              />
+              <Campo
+                key="proxima_assembleia_txt"
+                nome="proxima_assembleia_txt"
+                rotulo="Próxima assembleia"
+                placeholder="dd/mm/aaaa"
+                inputMode="numeric"
+                ajuda="Usada no Painel para as cotas mais próximas da contemplação."
+                {...mudar('proxima_assembleia', 'data')}
+                erro={e.proxima_assembleia}
+              />
+              <Campo
+                key="lance_percentual"
+                nome="lance_percentual"
+                rotulo="Lance ofertado (% da carta)"
+                inputMode="decimal"
+                {...mudar('lance_percentual')}
+                erro={e.lance_percentual}
               />
             </>
           ) : (

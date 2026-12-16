@@ -11,6 +11,7 @@ export const ABAS_CADASTROS = [
   { href: '/cadastros/parceiros', rotulo: 'Parceiros' },
   { href: '/cadastros/corretores', rotulo: 'Corretores' },
   { href: '/cadastros/comissoes', rotulo: 'Comissões' },
+  { href: '/cadastros/instituicoes-produtos', rotulo: 'Consórcios: instituições e produtos' },
   { href: '/cadastros/tipos-documento', rotulo: 'Tipos de documento' },
   { href: '/cadastros/leitura-emails', rotulo: 'Leitura de e-mails' },
 ]

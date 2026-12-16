@@ -5,7 +5,6 @@ import {
   Coins,
   FileText,
   Handshake,
-  HandCoins,
   LayoutDashboard,
   RefreshCw,
   Settings,
@@ -118,19 +117,14 @@ export const SECOES_MENU: SecaoMenu[] = [
     ],
   },
   {
-    titulo: 'Crédito e Consórcio',
+    titulo: 'Produtos Financeiros',
     itens: [
-      {
-        rotulo: 'Operações',
-        href: '/credito',
-        icone: HandCoins,
-        palavras: ['home equity', 'financiamento', 'crédito com garantia'],
-      },
       {
         rotulo: 'Consórcios',
         href: '/credito/consorcios',
         icone: Coins,
-        palavras: ['consórcio', 'carta', 'contemplação', 'lance'],
+        palavras: ['consórcio', 'carta', 'contemplação', 'lance', 'cota', 'produtos financeiros'],
+        tambem: ['/credito'],
       },
     ],
   },

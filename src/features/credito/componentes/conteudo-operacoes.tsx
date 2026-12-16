@@ -34,7 +34,7 @@ export async function ConteudoOperacoes({
   searchParams: Params
   consorcio?: boolean
 }) {
-  const base = consorcio ? '/credito/consorcios' : '/credito'
+  const base = consorcio ? '/credito/consorcios/cotas' : '/credito'
   const p = await searchParams
   const opcoes: readonly { valor: string; rotulo: string }[] = consorcio
     ? SITUACOES_CONSORCIO
@@ -64,7 +64,7 @@ export async function ConteudoOperacoes({
       {!produtos.count && (
         <Alert tom="info">
           Comece cadastrando as instituições e os produtos (com a regra de comissão) em{' '}
-          <Link href="/credito/cadastros" className="font-medium underline">
+          <Link href="/cadastros/instituicoes-produtos" className="font-medium underline">
             Instituições e produtos
           </Link>
           .

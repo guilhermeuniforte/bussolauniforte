@@ -154,18 +154,8 @@ function CamposProduto({
         erro={e.nome}
         placeholder="Ex.: Consórcio Imóvel"
       />
-      <CampoSelecao
-        nome="modalidade"
-        rotulo="Modalidade"
-        defaultValue={p?.modalidade ?? 'consorcio'}
-        erro={e.modalidade}
-      >
-        {Object.entries(MODALIDADES).map(([k, r]) => (
-          <option key={k} value={k}>
-            {r}
-          </option>
-        ))}
-      </CampoSelecao>
+      {/* Produtos Financeiros (Módulo 42): só consórcio. */}
+      <input type="hidden" name="modalidade" value={p?.modalidade ?? 'consorcio'} />
       <CampoSelecao nome="bem" rotulo="Bem" defaultValue={p?.bem ?? ''} erro={e.bem}>
         <option value="">—</option>
         {Object.entries(BENS).map(([k, r]) => (

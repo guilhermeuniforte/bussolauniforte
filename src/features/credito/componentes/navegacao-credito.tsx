@@ -4,17 +4,17 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { cn } from '@/lib/utils'
 
+// Produtos Financeiros (Módulo 42): só consórcios. Instituições e produtos ficam em Cadastros.
 const ABAS = [
-  { href: '/credito', rotulo: 'Operações', exata: true },
-  { href: '/credito/consorcios', rotulo: 'Consórcios' },
+  { href: '/credito/consorcios', rotulo: 'Painel', exata: true },
+  { href: '/credito/consorcios/cotas', rotulo: 'Cotas' },
   { href: '/credito/comissoes', rotulo: 'Comissões' },
-  { href: '/credito/cadastros', rotulo: 'Instituições e produtos' },
 ]
 
 export function NavegacaoCredito() {
   const caminho = usePathname()
   return (
-    <nav aria-label="Crédito e consórcio" className="-mx-1 overflow-x-auto pb-1">
+    <nav aria-label="Consórcios" className="-mx-1 overflow-x-auto pb-1">
       <ul className="flex w-max gap-2 px-1">
         {ABAS.map((a) => {
           const ativa = a.exata

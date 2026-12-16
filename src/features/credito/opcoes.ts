@@ -12,7 +12,12 @@ export async function opcoesOperacao(supabase: Cliente, incluirProduto?: string 
     supabase.from('perfis').select('id, nome').eq('ativo', true).order('nome'),
   ])
   const lista: ProdutoOpcao[] = produtos
-    .filter((p) => (p.ativo && p.instituicoes_financeiras?.ativa) || p.id === incluirProduto)
+    // Produtos Financeiros (Módulo 42): só consórcios.
+    .filter(
+      (p) =>
+        (p.modalidade === 'consorcio' && p.ativo && p.instituicoes_financeiras?.ativa) ||
+        p.id === incluirProduto,
+    )
     .map((p) => ({
       id: p.id,
       nome: p.nome,
