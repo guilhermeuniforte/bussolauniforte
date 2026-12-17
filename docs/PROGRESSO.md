@@ -348,3 +348,5 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
   trecho de cada e-mail (renovada, não renovar, perdida); renovação fechada cadastra a apólice nova
   sem número, preenchida depois pelo PDF; releitura `renovacoes_reler_emails(data)`; cartão de crédito
   mascarado nos trechos (TS e banco). Testes: Vitest (`cartao.test.ts`) e pgTAP (`modulo45`).
+- **17/12/2026 — Módulo 45 (complemento, D184):** apólice nova do mesmo cliente e ramo perto do
+  vencimento de outra é ligada a ela como renovação (gatilho `apolices_ligar_anterior`). Teste pgTAP `modulo45b`.
