@@ -1,6 +1,9 @@
 // Em andamento (Módulo 35): o que foi tratado em cada e-mail, em poucas linhas.
 // Só o texto NOVO da mensagem: sem a conversa citada abaixo, sem assinatura e sem avisos
 // automáticos ("[EXTERNAL]", "Esta mensagem é confidencial..."). Função pura, para testar.
+// Número de cartão de crédito sai mascarado (LGPD, Módulo 45).
+
+import { mascararCartao } from '@/lib/br/cartao'
 
 export const TAMANHO_TRECHO = 300
 
@@ -56,11 +59,13 @@ export function trechoDoEmail(corpo: string | null | undefined, tamanho = TAMANH
     if (uteis.length === 0 && SAUDACAO.test(linha)) continue
     uteis.push(linha)
   }
-  const texto = uteis
-    .join(' ')
-    .replace(/\[?\s*external\s*\]\s*/gi, '')
-    .replace(/\s+/g, ' ')
-    .trim()
+  const texto = mascararCartao(
+    uteis
+      .join(' ')
+      .replace(/\[?\s*external\s*\]\s*/gi, '')
+      .replace(/\s+/g, ' ')
+      .trim(),
+  )
   if (texto.length <= tamanho) return texto
   const corte = texto.slice(0, tamanho + 1)
   const espaco = corte.lastIndexOf(' ')

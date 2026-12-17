@@ -74,7 +74,7 @@ export function LinhasApolices({
                     ? `Apólice ${a.numero_apolice}`
                     : a.numero_proposta
                       ? `Proposta ${a.numero_proposta}`
-                      : 'Sem número',
+                      : 'Aguardando emissão',
                   `${formatarData(a.inicio_vigencia)} a ${formatarData(a.fim_vigencia)}`,
                   a.corretores,
                 ]
