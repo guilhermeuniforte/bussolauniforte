@@ -84,7 +84,9 @@ export function ResumoApolice({
           </Dado>
           <Dado rotulo="Seguradora">{seguradora}</Dado>
           <Dado rotulo="Ramo / produto">{[ramo, produto].filter(Boolean).join(' · ')}</Dado>
-          <Dado rotulo="Nº da apólice">{a.numero_apolice}</Dado>
+          <Dado rotulo="Nº da apólice">
+            {a.numero_apolice ?? (a.numero_proposta ? null : 'Aguardando emissão')}
+          </Dado>
           <Dado rotulo="Nº da proposta">{a.numero_proposta}</Dado>
           <Dado rotulo="Tipo">{TIPOS_APOLICE[a.tipo as keyof typeof TIPOS_APOLICE] ?? a.tipo}</Dado>
           <Dado rotulo="Vigência">

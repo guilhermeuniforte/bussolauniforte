@@ -197,7 +197,7 @@ async function Detalhe({ params }: { params: Promise<{ id: string }> }) {
             ? `Apólice ${a.numero_apolice}`
             : a.numero_proposta
               ? `Proposta ${a.numero_proposta}`
-              : 'Sem número',
+              : 'Aguardando emissão',
         ]
           .filter(Boolean)
           .join(' · ')}
