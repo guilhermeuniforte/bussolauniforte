@@ -65,7 +65,12 @@ declare
     || '|\mautoriz(o|amos) (a |o )?(renov|emiss|fechamento|transmiss|seguir|pagamento)'
     || '|segue (o |em anexo o )?comprovante'
     || '|fechamos (com|a renovacao)'
-    || '|pode (seguir|prosseguir)\M';
+    || '|pode (seguir|prosseguir)\M'
+    || '|(pode|podem) sim (renovar|seguir|emitir|fechar)'
+    || '|(iremos|vamos|gentileza|favor|pode|podem|por gentileza) providenciar a renovacao'
+    || '|solicito que seja (realizada|efetivada|feita|providenciada) a renovacao'
+    || '|(seguro|apolice)( [a-z0-9&]+)?( ja)?( foi)? renovad[oa]\M'
+    || '|^\s*(@[^-]+- *[a-z]+ )?autorizad[oa]\s*[.!]*\s*$';
 begin
   for f in select m[1] from regexp_matches(coalesce(p, ''), '([^.!?;\n]+[.!?;\n]?)', 'g') as m loop
     s := translate(lower(f), 'áàâãäéêèëíìîïóòôõöúùûüç', 'aaaaaeeeeiiiiooooouuuuc');
@@ -182,9 +187,13 @@ as $$
 declare
   m public.andamento_movimentos%rowtype;
   n public.andamentos%rowtype;
-  v_ap uuid;
-  v_ren public.renovacoes%rowtype;
   d jsonb;
+  v_dia date;
+  v_texto text;
+  v_ids uuid[];
+  v_filtro uuid[];
+  v_ren public.renovacoes%rowtype;
+  v_aplicou boolean := false;
 begin
   select * into m from public.andamento_movimentos where id = p_mov;
   if not found or coalesce(m.trecho, '') = '' or m.tipo not in ('recebido', 'enviado') then
@@ -198,44 +207,68 @@ begin
   if d is null then
     return null;
   end if;
+  v_dia := (m.quando at time zone 'America/Sao_Paulo')::date;
 
-  v_ap := n.apolice_id;
-  if v_ap is null then
-    -- Caso sem apólice: usa a única renovação aberta do cliente que vence perto da data do e-mail.
-    select min(r.apolice_id::text)::uuid into v_ap
-      from public.renovacoes r join public.apolices a on a.id = r.apolice_id
-     where a.cliente_id = n.cliente_id and r.etapa in ('a_iniciar', 'em_cotacao', 'proposta_enviada')
-       and r.data_vencimento between (m.quando at time zone 'America/Sao_Paulo')::date - 60
-                                 and (m.quando at time zone 'America/Sao_Paulo')::date + 75
-    having count(*) = 1;
-    if v_ap is null then
+  if n.apolice_id is not null then
+    v_ids := array(select r.id from public.renovacoes r where r.apolice_id = n.apolice_id);
+  else
+    -- Caso sem apólice: as renovações abertas do cliente que vencem perto da data do e-mail.
+    v_ids := array(select r.id from public.renovacoes r join public.apolices a on a.id = r.apolice_id
+                    where a.cliente_id = n.cliente_id and r.etapa in ('a_iniciar', 'em_cotacao', 'proposta_enviada')
+                      and r.data_vencimento between v_dia - 60 and v_dia + 75);
+    if cardinality(v_ids) > 1 then
+      -- Mais de uma: fica com as do ramo citado no assunto ou no e-mail.
+      v_texto := translate(lower(coalesce(n.titulo, '') || ' ' || m.trecho),
+                           'áàâãäéêèëíìîïóòôõöúùûüç', 'aaaaaeeeeiiiiooooouuuuc');
+      v_filtro := array(
+        select r.id from public.renovacoes r join public.apolices a on a.id = r.apolice_id
+          join public.ramos rm on rm.id = a.ramo_id
+         where r.id = any (v_ids)
+           and v_texto ~ (case upper(rm.nome)
+                 when 'AUTO' then '\m(auto|automovel|veiculo|carro)\M'
+                 when 'FROTA' then '\mfrota\M'
+                 when 'RESIDENCIAL' then '\m(residencial|residencia|apto|apartamento)\M'
+                 when 'RCTR-C' then '\m(rctr|rctrc|rctr-c)\M'
+                 when 'RC-DC' then '\m(rc-?dc|rcf-?dc)\M'
+                 when 'RC-V' then '\m(rc-?v|rcf-?v)\M'
+                 else '\m' || regexp_replace(translate(lower(rm.nome), 'áàâãäéêèëíìîïóòôõöúùûüç', 'aaaaaeeeeiiiiooooouuuuc'),
+                                             '([.+*?^$()\[\]{}|\\-])', '\\\1', 'g') || '\M' end));
+      -- Ambíguo (nenhuma ou várias com vencimentos diferentes): não mexe; fica para conferência.
+      if cardinality(v_filtro) = 0
+         or (select count(distinct r.data_vencimento) from public.renovacoes r where r.id = any (v_filtro)) > 1 then
+        return null;
+      end if;
+      v_ids := v_filtro;
+    end if;
+    if cardinality(v_ids) = 0 then
       return null;
     end if;
-    update public.andamentos
-       set apolice_id = v_ap, renovacao_id = (select r.id from public.renovacoes r where r.apolice_id = v_ap)
-     where id = n.id;
+    if cardinality(v_ids) = 1 then
+      update public.andamentos
+         set apolice_id = (select r.apolice_id from public.renovacoes r where r.id = v_ids[1]), renovacao_id = v_ids[1]
+       where id = n.id;
+    end if;
   end if;
 
-  select * into v_ren from public.renovacoes where apolice_id = v_ap;
-  if not found or v_ren.etapa not in ('a_iniciar', 'em_cotacao', 'proposta_enviada')
-     or (m.quando at time zone 'America/Sao_Paulo')::date < v_ren.data_vencimento - 120 then
-    return null;
-  end if;
-
-  if d ->> 'decisao' = 'renovada' then
-    perform seguranca.renovacao_fechar(v_ren.id, nullif(d ->> 'seguradora_id', '')::uuid, d ->> 'frase', m.usuario_id, n.id);
-  else
-    update public.renovacoes
-       set etapa = d ->> 'decisao',
-           motivo_perda = case when d ->> 'decisao' = 'perdida' then left('Informado por e-mail: ' || (d ->> 'frase'), 300) end,
-           concluida_em = coalesce(concluida_em, now()),
-           observacoes = left(coalesce(observacoes || E'\n', '') || 'Pelo e-mail: ' || (d ->> 'frase'), 2000)
-     where id = v_ren.id;
-    insert into public.andamento_movimentos (andamento_id, quando, tipo, resumo)
-    values (n.id, now(), 'nota', case when d ->> 'decisao' = 'perdida' then 'Renovação perdida (informado por e-mail).'
-                                      else 'Cliente não vai renovar (informado por e-mail).' end);
-  end if;
-  return d ->> 'decisao';
+  for v_ren in select * from public.renovacoes r where r.id = any (v_ids) loop
+    continue when v_ren.etapa not in ('a_iniciar', 'em_cotacao', 'proposta_enviada')
+               or v_dia < v_ren.data_vencimento - 120;
+    v_aplicou := true;
+    if d ->> 'decisao' = 'renovada' then
+      perform seguranca.renovacao_fechar(v_ren.id, nullif(d ->> 'seguradora_id', '')::uuid, d ->> 'frase', m.usuario_id, n.id);
+    else
+      update public.renovacoes
+         set etapa = d ->> 'decisao',
+             motivo_perda = case when d ->> 'decisao' = 'perdida' then left('Informado por e-mail: ' || (d ->> 'frase'), 300) end,
+             concluida_em = coalesce(concluida_em, now()),
+             observacoes = left(coalesce(observacoes || E'\n', '') || 'Pelo e-mail: ' || (d ->> 'frase'), 2000)
+       where id = v_ren.id;
+      insert into public.andamento_movimentos (andamento_id, quando, tipo, resumo)
+      values (n.id, now(), 'nota', case when d ->> 'decisao' = 'perdida' then 'Renovação perdida (informado por e-mail).'
+                                        else 'Cliente não vai renovar (informado por e-mail).' end);
+    end if;
+  end loop;
+  return case when v_aplicou then d ->> 'decisao' end;
 end;
 $$;
 revoke all on function seguranca.renovacao_ler_movimento(uuid) from public, anon, authenticated;
