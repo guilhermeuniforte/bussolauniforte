@@ -2,6 +2,12 @@
 
 Cada decisão tem data, o que foi decidido e o motivo. Decisões novas entram no topo.
 
+## 17/12/2026 — Apólice nova ligada à anterior
+
+| Nº   | Decisão                                                                                                                                                                                                                                                                                                                                          |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| D184 | **Apólice nova do mesmo cliente e ramo que começa até 30 dias antes ou depois do fim de uma apólice sem sucessora é ligada a ela como renovação** (no cadastro manual, pelo e-mail ou pela planilha). A renovação da anterior passa para Renovada. Motivo: Bebber e Breno tinham a apólice nova cadastrada e a renovação continuava "a iniciar". |
+
 ## 17/12/2026 — Renovações acompanhadas pelos e-mails
 
 | Nº   | Decisão                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
