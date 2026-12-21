@@ -2,7 +2,7 @@
 
 import { obterUsuarioAtual } from '@/features/auth/sessao'
 import { criarClienteServidor } from '@/lib/supabase/cliente-servidor'
-import { LIMITE_ARQUIVO, PREFIXO_R2 } from './index'
+import { ESPACO_ESGOTADO, LIMITE_ARQUIVO, PREFIXO_R2 } from './index'
 import { configR2, urlEnvioR2 } from './r2'
 
 const CAMINHO = /^clientes\/([0-9a-f-]{36})\/[0-9a-f-]{36}\/v\d+\.[a-z0-9]+$/
@@ -27,6 +27,8 @@ export async function prepararEnvio(
     .eq('id', m[1])
     .maybeSingle()
   if (!cliente) return { erro: 'Sem permissão para este cliente.' }
+  const { data: cabe } = await supabase.rpc('r2_pode_enviar', { p_tamanho: tamanho })
+  if (cabe === false) return { erro: ESPACO_ESGOTADO }
   const caminho = PREFIXO_R2 + caminhoBase
   const url = await urlEnvioR2(caminho)
   return url ? { caminho, url } : { erro: 'Armazenamento indisponível.' }

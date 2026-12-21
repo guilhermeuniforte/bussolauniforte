@@ -11,6 +11,7 @@ import { Input } from '@/components/ui/input'
 import { MASCARAS } from '@/lib/br/mascaras'
 import {
   ACEITOS,
+  ESPACO_ESGOTADO,
   LIMITE_ARQUIVO,
   arquivoAceito,
   caminhoDocumento,
@@ -155,7 +156,10 @@ export function EnvioDocumentos({
       if (envio.erro) {
         mudar(item.chave, {
           estado: 'erro',
-          erro: 'Falha no envio. Verifique a internet e tente de novo.',
+          erro:
+            envio.erro === ESPACO_ESGOTADO
+              ? ESPACO_ESGOTADO
+              : 'Falha no envio. Verifique a internet e tente de novo.',
         })
         continue
       }

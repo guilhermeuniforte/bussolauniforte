@@ -357,3 +357,5 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
 - **21/12/2026 — Módulo 47 (Cloudflare R2, D186):** `src/lib/storage/r2.ts` (links temporários,
   envio pelo servidor, remoção), `prepararEnvio` antes do envio pelo navegador, e-mails gravando
   no R2, migration `armazenamento_r2` (espaço por lugar), backup local com o bucket do R2.
+- **21/12/2026 — Trava de 99% no R2 (D187):** `r2_pode_enviar` antes de cada envio ao R2, aviso aos
+  administradores. Teste pgTAP `modulo47b`.

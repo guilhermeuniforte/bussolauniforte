@@ -4763,6 +4763,10 @@ export type Database = {
           total: number
         }[]
       }
+      r2_pode_enviar: {
+        Args: { p_tamanho: number }
+        Returns: boolean
+      }
       espaco_armazenamento: {
         Args: Record<string, never>
         Returns: { r2: number; supabase: number }[]

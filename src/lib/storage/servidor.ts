@@ -58,6 +58,10 @@ export async function enviarArquivoServidor(
   tipo: string,
 ): Promise<string | null> {
   if (configR2()) {
+    const { data: cabe } = await criarClienteServico().rpc('r2_pode_enviar', {
+      p_tamanho: bytes.byteLength,
+    })
+    if (cabe === false) return null
     const caminho = PREFIXO_R2 + caminhoBase
     return (await enviarR2(caminho, bytes, tipo)) ? caminho : null
   }
