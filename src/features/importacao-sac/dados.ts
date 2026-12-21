@@ -13,18 +13,32 @@ export type ApoliceSac = {
 /** O que a aba receptora precisa: as apólices, os tipos, o espaço usado e os arquivos que já existem. */
 export async function dadosReceptorSac() {
   const supabase = await criarClienteServidor()
+  // O PostgREST devolve no máximo 1.000 linhas por vez: busca em páginas.
+  async function todas<T>(pagina: (de: number, ate: number) => PromiseLike<{ data: T[] | null }>) {
+    const tudo: T[] = []
+    for (let de = 0; ; de += 1000) {
+      const { data } = await pagina(de, de + 999)
+      tudo.push(...(data ?? []))
+      if (!data || data.length < 1000) return tudo
+    }
+  }
   const [aps, tipos, { data: espaco }, hashes] = await Promise.all([
-    supabase
-      .from('apolices')
-      .select('id, cliente_id, numero_apolice, seguradoras(nome), clientes(nome)')
-      .not('numero_apolice', 'is', null)
-      .order('fim_vigencia', { ascending: false })
-      .range(0, 9999),
+    todas((de, ate) =>
+      supabase
+        .from('apolices')
+        .select('id, cliente_id, numero_apolice, seguradoras(nome), clientes(nome)')
+        .not('numero_apolice', 'is', null)
+        .order('fim_vigencia', { ascending: false })
+        .order('id')
+        .range(de, ate),
+    ),
     listarTipos(supabase),
     supabase.rpc('espaco_documentos'),
-    supabase.from('documento_versoes').select('hash_sha256').range(0, 49999),
+    todas((de, ate) =>
+      supabase.from('documento_versoes').select('hash_sha256').order('id').range(de, ate),
+    ),
   ])
-  const apolices: ApoliceSac[] = (aps.data ?? []).map((a) => ({
+  const apolices: ApoliceSac[] = aps.map((a) => ({
     id: a.id,
     clienteId: a.cliente_id,
     cliente: (a.clientes as { nome: string } | null)?.nome ?? '',
@@ -35,6 +49,6 @@ export async function dadosReceptorSac() {
     apolices,
     tipos: tipos.map((t) => ({ id: t.id, nome: t.nome })),
     espaco: Number(espaco ?? 0),
-    hashes: (hashes.data ?? []).map((h) => h.hash_sha256),
+    hashes: hashes.map((h) => h.hash_sha256),
   }
 }
