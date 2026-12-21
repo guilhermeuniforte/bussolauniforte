@@ -40,6 +40,7 @@ import { MASCARAS } from '@/lib/br/mascaras'
 import { formatarData, formatarDataHora } from '@/lib/formatadores'
 import {
   ACEITOS,
+  ESPACO_ESGOTADO,
   LIMITE_ARQUIVO,
   arquivoAceito,
   caminhoDocumento,
@@ -397,7 +398,10 @@ function useNovaVersao() {
         mime,
       )
       const caminho = envio.caminho
-      if (envio.erro) return void toast.error('Falha no envio. Tente de novo.')
+      if (envio.erro)
+        return void toast.error(
+          envio.erro === ESPACO_ESGOTADO ? ESPACO_ESGOTADO : 'Falha no envio. Tente de novo.',
+        )
       const r = await registrarEnvio({
         documentoId: doc.id,
         clienteId: doc.cliente_id,

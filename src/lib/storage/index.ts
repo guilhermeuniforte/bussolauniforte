@@ -15,6 +15,8 @@ export const LIMITE_ARQUIVO = 20 * 1024 * 1024 // 20 MB
 export const LIMITE_GRATIS = 1024 * 1024 * 1024 // 1 GB do Supabase Free
 export const LIMITE_GRATIS_R2 = 10 * 1024 * 1024 * 1024 // 10 GB do Cloudflare R2
 export const PREFIXO_R2 = 'r2/'
+export const ESPACO_ESGOTADO =
+  'O espaço de arquivos chegou a 99% do limite grátis. Nenhum arquivo novo pode ser guardado; avise o administrador.'
 export const ehR2 = (caminho: string) => caminho.startsWith(PREFIXO_R2)
 
 /** Validade das URLs: abrir no sistema (10 min) e links para o cliente. */

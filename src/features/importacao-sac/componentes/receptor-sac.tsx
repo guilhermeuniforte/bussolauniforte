@@ -5,6 +5,7 @@ import { Alert } from '@/components/ui/alert'
 import { registrarEnvio } from '@/features/documentos/acoes'
 import {
   caminhoDocumento,
+  ESPACO_ESGOTADO,
   LIMITE_ARQUIVO,
   LIMITE_GRATIS,
   LIMITE_GRATIS_R2,
@@ -80,6 +81,8 @@ export function ReceptorSac({ apolices, tipos, espaco, hashes, usaR2 }: Props) {
         mime,
       )
       const caminho = envio.caminho
+      if (envio.erro === ESPACO_ESGOTADO)
+        return { situacao: 'pulado', motivo: 'espaço grátis esgotado' }
       if (envio.erro) return { situacao: 'erro', motivo: 'falha no envio ao armazenamento' }
       const r = await registrarEnvio({
         documentoId,

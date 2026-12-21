@@ -2,6 +2,12 @@
 
 Cada decisão tem data, o que foi decidido e o motivo. Decisões novas entram no topo.
 
+## 21/12/2026 — Trava de 99% no R2
+
+| Nº   | Decisão                                                                                                                                                                                           |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| D187 | **Com 99% dos 10 GB do R2 ocupados, nenhum arquivo novo entra** (tela, e-mail ou SAC) e os administradores recebem uma notificação por mês (`r2_pode_enviar`). Pedido do Guilherme em 21/12/2026. |
+
 ## 21/12/2026 — Arquivos no Cloudflare R2
 
 | Nº   | Decisão                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
