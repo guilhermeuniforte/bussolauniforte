@@ -1,23 +1,43 @@
 'use client'
 
 import { criarClienteNavegador } from '@/lib/supabase/cliente-navegador'
+import { prepararEnvio } from './acoes'
 import { BUCKET_AVATARES, BUCKET_DOCUMENTOS } from './index'
 
 /**
- * Envio direto do navegador para o Storage, com a sessão do usuário (as políticas do bucket
- * conferem se ele pode editar o cliente do caminho). Assim o arquivo não passa pelo servidor
- * da Vercel, que tem limite de 4,5 MB por requisição.
+ * Envio direto do navegador. Com o R2 (Módulo 47), o servidor confere a permissão e devolve um link
+ * temporário de envio; sem ele, vai ao Supabase Storage com a sessão do usuário (as políticas do
+ * bucket conferem). O arquivo não passa pelo servidor da Vercel (limite de 4,5 MB por requisição).
+ * Devolve o caminho gravado (no R2 ele começa com "r2/") para registrar o documento.
  */
 export async function enviarArquivo(
-  caminho: string,
+  caminhoBase: string,
   arquivo: Blob,
   tipoMime: string,
-): Promise<string | null> {
+): Promise<{ erro: string | null; caminho: string }> {
+  const prep = await prepararEnvio(caminhoBase, arquivo.size)
+  if ('erro' in prep) return { erro: prep.erro, caminho: caminhoBase }
+  if (prep.url) {
+    try {
+      const r = await fetch(prep.url, {
+        method: 'PUT',
+        body: new Blob([arquivo], { type: tipoMime }),
+        headers: { 'content-type': tipoMime },
+      })
+      return { erro: r.ok ? null : `Falha no envio (${r.status}).`, caminho: prep.caminho }
+    } catch {
+      return { erro: 'Falha no envio.', caminho: prep.caminho }
+    }
+  }
   const supabase = criarClienteNavegador()
   const { error } = await supabase.storage
     .from(BUCKET_DOCUMENTOS)
-    .upload(caminho, arquivo, { contentType: tipoMime, upsert: false, cacheControl: '3600' })
-  return error ? error.message : null
+    .upload(caminhoBase, new Blob([arquivo], { type: tipoMime }), {
+      contentType: tipoMime,
+      upsert: false,
+      cacheControl: '3600',
+    })
+  return { erro: error ? error.message : null, caminho: caminhoBase }
 }
 
 /** SHA-256 do conteúdo, para detectar arquivo repetido. */

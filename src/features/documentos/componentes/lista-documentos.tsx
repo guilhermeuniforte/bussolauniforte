@@ -391,9 +391,13 @@ function useNovaVersao() {
       const nomeArquivo =
         blob === arquivo ? arquivo.name : arquivo.name.replace(/\.[a-z0-9]+$/i, '.jpg')
       const mime = blob === arquivo ? tipoMime(arquivo.name, arquivo.type) : 'image/jpeg'
-      const caminho = caminhoDocumento(doc.cliente_id, doc.id, prox.versao, nomeArquivo)
-      const erro = await enviarArquivo(caminho, blob, mime)
-      if (erro) return void toast.error('Falha no envio. Tente de novo.')
+      const envio = await enviarArquivo(
+        caminhoDocumento(doc.cliente_id, doc.id, prox.versao, nomeArquivo),
+        blob,
+        mime,
+      )
+      const caminho = envio.caminho
+      if (envio.erro) return void toast.error('Falha no envio. Tente de novo.')
       const r = await registrarEnvio({
         documentoId: doc.id,
         clienteId: doc.cliente_id,

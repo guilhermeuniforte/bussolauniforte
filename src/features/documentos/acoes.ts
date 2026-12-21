@@ -58,7 +58,7 @@ export async function registrarEnvio(
       campos: errosPorCampo(v.error),
     }
   const d = v.data
-  if (!d.caminho.startsWith(`clientes/${d.clienteId}/${d.documentoId}/`))
+  if (!d.caminho.replace(/^r2\//, '').startsWith(`clientes/${d.clienteId}/${d.documentoId}/`))
     return { erro: 'Caminho inválido.' }
 
   const supabase = await criarClienteServidor()

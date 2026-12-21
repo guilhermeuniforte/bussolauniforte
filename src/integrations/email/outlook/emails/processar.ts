@@ -1,6 +1,7 @@
 import 'server-only'
 import { createHash, randomUUID } from 'node:crypto'
-import { BUCKET_DOCUMENTOS, caminhoDocumento } from '@/lib/storage'
+import { caminhoDocumento } from '@/lib/storage'
+import { enviarArquivoServidor, removerArquivos } from '@/lib/storage/servidor'
 import { criarClienteServico } from '@/lib/supabase/cliente-servico'
 import type { Json } from '@/lib/supabase/database.types'
 import { trechoDoEmail } from '@/features/andamentos/trecho-email'
@@ -416,11 +417,12 @@ async function agir(
         continue
       }
       const documentoId = randomUUID()
-      const caminho = caminhoDocumento(clienteId, documentoId, 1, pdf.nome)
-      const envio = await db.storage
-        .from(BUCKET_DOCUMENTOS)
-        .upload(caminho, pdf.bytes, { contentType: 'application/pdf', upsert: false })
-      if (envio.error) continue
+      const caminho = await enviarArquivoServidor(
+        caminhoDocumento(clienteId, documentoId, 1, pdf.nome),
+        pdf.bytes,
+        'application/pdf',
+      )
+      if (!caminho) continue
       const { error } = await db.rpc('email_registrar_documento', {
         p_usuario: usuarioId,
         p_documento: documentoId,
@@ -436,7 +438,7 @@ async function agir(
         p_hash: pdf.hash,
       })
       if (error) {
-        await db.storage.from(BUCKET_DOCUMENTOS).remove([caminho])
+        await removerArquivos([caminho])
         continue
       }
       acoes.push({ tipo: 'documento', id: documentoId })

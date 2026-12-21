@@ -146,9 +146,13 @@ export function EnvioDocumentos({
           : item.arquivo.name.replace(/\.[a-z0-9]+$/i, '.jpg')
       const mime =
         item.blob === item.arquivo ? tipoMime(item.arquivo.name, item.arquivo.type) : 'image/jpeg'
-      const caminho = caminhoDocumento(clienteId, documentoId, 1, nomeArquivo)
-      const erroEnvio = await enviarArquivo(caminho, item.blob, mime)
-      if (erroEnvio) {
+      const envio = await enviarArquivo(
+        caminhoDocumento(clienteId, documentoId, 1, nomeArquivo),
+        item.blob,
+        mime,
+      )
+      const caminho = envio.caminho
+      if (envio.erro) {
         mudar(item.chave, {
           estado: 'erro',
           erro: 'Falha no envio. Verifique a internet e tente de novo.',

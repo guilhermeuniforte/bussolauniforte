@@ -30,7 +30,7 @@ export const registroSchema = z.object({
   tipoId: z.uuid('Escolha o tipo.'),
   nome: z.string().trim().min(1, 'Informe o nome.').max(200),
   validade: dataOpcional,
-  caminho: z.string().regex(/^clientes\/[0-9a-f-]{36}\/[0-9a-f-]{36}\/v\d+\.[a-z0-9]+$/),
+  caminho: z.string().regex(/^(r2\/)?clientes\/[0-9a-f-]{36}\/[0-9a-f-]{36}\/v\d+\.[a-z0-9]+$/),
   nomeArquivo: z.string().min(1).max(255),
   tamanho: z.number().int().positive().max(LIMITE_ARQUIVO, 'Arquivo acima de 20 MB.'),
   mime: z.string().min(3),

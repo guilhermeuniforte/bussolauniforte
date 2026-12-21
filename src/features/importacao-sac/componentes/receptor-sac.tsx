@@ -7,6 +7,7 @@ import {
   caminhoDocumento,
   LIMITE_ARQUIVO,
   LIMITE_GRATIS,
+  LIMITE_GRATIS_R2,
   tamanhoLegivel,
   tipoMime,
 } from '@/lib/storage'
@@ -27,6 +28,7 @@ type Props = {
   tipos: { id: string; nome: string }[]
   espaco: number
   hashes: string[]
+  usaR2: boolean
 }
 type Linha = { quando: string; texto: string; tom: 'ok' | 'pulado' | 'erro' | 'info' }
 type Resultado = { situacao: 'enviado' | 'pulado' | 'erro'; motivo?: string }
@@ -38,7 +40,9 @@ const agora = () => new Date().toLocaleTimeString('pt-BR', { timeZone: 'America/
  * SacWeb; cada arquivo recebido vai para o Storage com a sessão de quem está logado e vira um
  * documento da apólice. Nunca apaga nada.
  */
-export function ReceptorSac({ apolices, tipos, espaco, hashes }: Props) {
+export function ReceptorSac({ apolices, tipos, espaco, hashes, usaR2 }: Props) {
+  const limite = usaR2 ? LIMITE_GRATIS_R2 : LIMITE_GRATIS
+  const limiteSoPdf = usaR2 ? LIMITE_GRATIS_R2 * 0.9 : LIMITE_SO_PDF
   const [conectado, setConectado] = useState(false)
   const [linhas, setLinhas] = useState<Linha[]>([])
   const [contagem, setContagem] = useState({ enviados: 0, pulados: 0, erros: 0, bytes: 0 })
@@ -63,16 +67,20 @@ export function ReceptorSac({ apolices, tipos, espaco, hashes }: Props) {
       if (blob.size === 0 || blob.size > LIMITE_ARQUIVO)
         return { situacao: 'pulado', motivo: 'arquivo vazio ou acima de 20 MB' }
       const st = estado.current
-      if (st.usado + blob.size > LIMITE_SO_PDF && !ehPdfDaApolice(m.nomeArquivo, m.tipoSac))
+      if (st.usado + blob.size > limiteSoPdf && !ehPdfDaApolice(m.nomeArquivo, m.tipoSac))
         return { situacao: 'pulado', motivo: 'espaço grátis perto do limite: só o PDF da apólice' }
-      if (st.usado + blob.size > LIMITE_GRATIS * 0.97)
+      if (st.usado + blob.size > limite * (usaR2 ? 0.97 : 0.9))
         return { situacao: 'pulado', motivo: 'espaço grátis esgotado' }
       const hash = await calcularHash(blob)
       if (st.hashes.has(hash)) return { situacao: 'pulado', motivo: 'já está na Bússola' }
       const documentoId = crypto.randomUUID()
-      const caminho = caminhoDocumento(ap.clienteId, documentoId, 1, m.nomeArquivo)
-      const erroEnvio = await enviarArquivo(caminho, blob, mime)
-      if (erroEnvio) return { situacao: 'erro', motivo: 'falha no envio ao Storage' }
+      const envio = await enviarArquivo(
+        caminhoDocumento(ap.clienteId, documentoId, 1, m.nomeArquivo),
+        blob,
+        mime,
+      )
+      const caminho = envio.caminho
+      if (envio.erro) return { situacao: 'erro', motivo: 'falha no envio ao armazenamento' }
       const r = await registrarEnvio({
         documentoId,
         clienteId: ap.clienteId,
@@ -112,6 +120,7 @@ export function ReceptorSac({ apolices, tipos, espaco, hashes }: Props) {
             cliente: a.cliente,
           })),
           espaco: estado.current.usado,
+          limiteSoPdf,
         })
       } else if (dados?.tipo === 'log' && typeof dados.texto === 'string') {
         anotar(dados.texto.slice(0, 300), 'info')
@@ -148,9 +157,9 @@ export function ReceptorSac({ apolices, tipos, espaco, hashes }: Props) {
     window.addEventListener('message', aoReceber)
     window.opener?.postMessage({ tipo: 'pronto' }, ORIGEM_SAC)
     return () => window.removeEventListener('message', aoReceber)
-  }, [apolices, tipos])
+  }, [apolices, tipos, limite, limiteSoPdf, usaR2])
 
-  const pct = Math.round((usado / LIMITE_GRATIS) * 100)
+  const pct = Math.round((usado / limite) * 100)
   return (
     <div className="space-y-4">
       <Alert tom={conectado ? 'sucesso' : 'atencao'}>
@@ -164,7 +173,7 @@ export function ReceptorSac({ apolices, tipos, espaco, hashes }: Props) {
           ['Anexados', String(contagem.enviados)],
           ['Pulados', String(contagem.pulados)],
           ['Erros', String(contagem.erros)],
-          ['Espaço usado', `${tamanhoLegivel(usado)} (${pct}%)`],
+          [usaR2 ? 'Espaço no R2' : 'Espaço usado', `${tamanhoLegivel(usado)} (${pct}%)`],
         ].map(([r, v]) => (
           <div key={r} className="rounded-lg border p-3">
             <dt className="text-muted-foreground text-xs">{r}</dt>
