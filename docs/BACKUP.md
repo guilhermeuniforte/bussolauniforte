@@ -115,3 +115,10 @@ O roteiro completo e cronometrado fica em `docs/RECUPERACAO.md` (Módulo 17). Em
 
 Os valores das variáveis de ambiente de produção ficam na Vercel; mantenha uma cópia no
 gerenciador de senhas do Guilherme.
+
+## Cloudflare R2 (Módulo 47)
+
+Desde 21/12/2026 os arquivos novos ficam no bucket `bussola-prod` do Cloudflare R2. A máquina de
+backup sincroniza o bucket em `storage-r2` (rclone, incremental) e inclui a pasta no restic. Para
+ligar: preencha `R2Endpoint`/`R2Bucket` no `config.ps1` e rode `configurar-segredos.ps1` com as
+chaves de um token **só de leitura** do R2. Restauração: `rclone sync` no sentido contrário.

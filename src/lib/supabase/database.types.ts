@@ -4763,6 +4763,10 @@ export type Database = {
           total: number
         }[]
       }
+      espaco_armazenamento: {
+        Args: Record<string, never>
+        Returns: { r2: number; supabase: number }[]
+      }
       espaco_documentos: {
         Args: Record<string, never>
         Returns: number

@@ -1,5 +1,6 @@
 import 'server-only'
 import { listarTipos } from '@/features/documentos/dados'
+import { configR2 } from '@/lib/storage/r2'
 import { criarClienteServidor } from '@/lib/supabase/cliente-servidor'
 
 export type ApoliceSac = {
@@ -22,7 +23,7 @@ export async function dadosReceptorSac() {
       if (!data || data.length < 1000) return tudo
     }
   }
-  const [aps, tipos, { data: espaco }, hashes] = await Promise.all([
+  const [aps, tipos, { data: espacos }, hashes] = await Promise.all([
     todas((de, ate) =>
       supabase
         .from('apolices')
@@ -33,7 +34,7 @@ export async function dadosReceptorSac() {
         .range(de, ate),
     ),
     listarTipos(supabase),
-    supabase.rpc('espaco_documentos'),
+    supabase.rpc('espaco_armazenamento').maybeSingle(),
     todas((de, ate) =>
       supabase.from('documento_versoes').select('hash_sha256').order('id').range(de, ate),
     ),
@@ -48,7 +49,9 @@ export async function dadosReceptorSac() {
   return {
     apolices,
     tipos: tipos.map((t) => ({ id: t.id, nome: t.nome })),
-    espaco: Number(espaco ?? 0),
+    // Com o R2, o limite que importa é o dele (10 GB); sem ele, o do Supabase (1 GB).
+    usaR2: !!configR2(),
+    espaco: Number((configR2() ? espacos?.r2 : espacos?.supabase) ?? 0),
     hashes: hashes.map((h) => h.hash_sha256),
   }
 }

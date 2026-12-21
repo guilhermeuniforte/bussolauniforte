@@ -354,3 +354,6 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
   e script `scripts/sacweb-anexos.js` para a aba do SacWeb; regras puras em
   `src/features/importacao-sac/protocolo.ts` (número normalizado, seguradora, tipo do documento,
   PDF da apólice). Testes: Vitest (`protocolo.test.ts`).
+- **21/12/2026 — Módulo 47 (Cloudflare R2, D186):** `src/lib/storage/r2.ts` (links temporários,
+  envio pelo servidor, remoção), `prepararEnvio` antes do envio pelo navegador, e-mails gravando
+  no R2, migration `armazenamento_r2` (espaço por lugar), backup local com o bucket do R2.

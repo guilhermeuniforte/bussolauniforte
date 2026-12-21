@@ -20,8 +20,9 @@ try {
   $pg = $Config.PastaPostgres
   $banco = Join-Path $Config.PastaStaging 'banco'
   $storage = Join-Path $Config.PastaStaging 'storage'
+  $storageR2 = Join-Path $Config.PastaStaging 'storage-r2'
   $codigo = Join-Path $Config.PastaStaging 'codigo'
-  foreach ($p in @($banco, $storage)) { if (-not (Test-Path $p)) { New-Item -ItemType Directory $p | Out-Null } }
+  foreach ($p in @($banco, $storage, $storageR2)) { if (-not (Test-Path $p)) { New-Item -ItemType Directory $p | Out-Null } }
 
   # --- 1 e 2. Banco ---------------------------------------------------------------
   $env:PGPASSWORD = $Segredos.SenhaBanco
@@ -57,7 +58,17 @@ order by table_name
 
   Executar 'rclone' @('sync', 'supabase:', $storage, '--fast-list', '--transfers', '4', '--checksum', '--log-level', 'NOTICE') `
     'Sincronizando os arquivos do Storage (só o que mudou)'
-  $qtdArquivos = @(Get-ChildItem $storage -Recurse -File).Count
+  # Cloudflare R2 (Módulo 47): só quando configurado.
+  if ($Config.R2Endpoint -and $Config.R2Endpoint -notmatch 'COLOQUE' -and $Segredos.R2AccessKey) {
+    $env:RCLONE_CONFIG_R2_TYPE = 's3'
+    $env:RCLONE_CONFIG_R2_PROVIDER = 'Cloudflare'
+    $env:RCLONE_CONFIG_R2_ENDPOINT = $Config.R2Endpoint
+    $env:RCLONE_CONFIG_R2_ACCESS_KEY_ID = $Segredos.R2AccessKey
+    $env:RCLONE_CONFIG_R2_SECRET_ACCESS_KEY = $Segredos.R2SecretKey
+    Executar 'rclone' @('sync', "r2:$($Config.R2Bucket)", $storageR2, '--fast-list', '--transfers', '4', '--checksum', '--log-level', 'NOTICE') `
+      'Sincronizando os arquivos do Cloudflare R2 (só o que mudou)'
+  }
+  $qtdArquivos = @(Get-ChildItem $storage, $storageR2 -Recurse -File).Count
 
   # --- 4. Código --------------------------------------------------------------------
   $cabecalhoGit = 'Authorization: Basic ' + [Convert]::ToBase64String(
@@ -76,7 +87,7 @@ order by table_name
   if (-not (Test-Path (Join-Path $Config.PastaRestic 'config'))) {
     Executar 'restic' @('init') 'Criando o repositório de backups (primeira vez)'
   }
-  Executar 'restic' @('backup', $banco, $storage, (Join-Path $Config.PastaStaging 'codigo.bundle'), '--tag', 'diario', '--host', $Config.NomeMaquina) `
+  Executar 'restic' @('backup', $banco, $storage, $storageR2, (Join-Path $Config.PastaStaging 'codigo.bundle'), '--tag', 'diario', '--host', $Config.NomeMaquina) `
     'Guardando a versão de hoje (criptografada)'
   Executar 'restic' @('forget', '--prune', '--tag', 'diario',
     '--keep-daily', $Config.ManterDiarios, '--keep-weekly', $Config.ManterSemanais, '--keep-monthly', $Config.ManterMensais) `

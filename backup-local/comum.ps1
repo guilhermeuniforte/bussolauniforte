@@ -74,7 +74,8 @@ function Configurar-Restic {
 
 function Limpar-Ambiente {
   foreach ($v in 'PGPASSWORD', 'RESTIC_PASSWORD', 'RCLONE_CONFIG_SUPABASE_ACCESS_KEY_ID',
-    'RCLONE_CONFIG_SUPABASE_SECRET_ACCESS_KEY') {
+    'RCLONE_CONFIG_SUPABASE_SECRET_ACCESS_KEY', 'RCLONE_CONFIG_R2_ACCESS_KEY_ID',
+    'RCLONE_CONFIG_R2_SECRET_ACCESS_KEY') {
     Remove-Item "Env:$v" -ErrorAction SilentlyContinue
   }
 }

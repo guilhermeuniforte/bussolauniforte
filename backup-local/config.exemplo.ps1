@@ -26,6 +26,10 @@ $Config = @{
   StorageEndpoint     = 'https://COLOQUE-O-PROJECT-ID.supabase.co/storage/v1/s3'
   StorageRegiao       = 'sa-east-1'
 
+  # Cloudflare R2 (Módulo 47): arquivos novos. Deixe em branco enquanto não usar.
+  R2Endpoint          = 'https://COLOQUE-O-ACCOUNT-ID.r2.cloudflarestorage.com'
+  R2Bucket            = 'bussola-prod'
+
   # Repositório do código no GitHub (somente leitura).
   RepositorioGit      = 'https://github.com/COLOQUE-O-DONO/COLOQUE-O-REPOSITORIO.git'
 

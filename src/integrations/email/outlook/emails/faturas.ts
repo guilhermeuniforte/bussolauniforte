@@ -13,7 +13,8 @@ import {
   textoParaBusca,
 } from '@/features/faturamento/fatura-email'
 import { erroCurto } from '@/lib/rotinas'
-import { BUCKET_DOCUMENTOS, caminhoDocumento } from '@/lib/storage'
+import { caminhoDocumento } from '@/lib/storage'
+import { enviarArquivoServidor, removerArquivos } from '@/lib/storage/servidor'
 import { criarClienteServico } from '@/lib/supabase/cliente-servico'
 import { ErroMicrosoft, graph } from '../microsoft'
 import { tokensDoUsuario } from '../token'
@@ -60,11 +61,12 @@ async function guardarPdf(
   const { data: existente } = await db.rpc('email_documento_por_hash', { p_hash: pdf.hash })
   if (existente) return existente as unknown as string
   const documentoId = randomUUID()
-  const caminho = caminhoDocumento(clienteId, documentoId, 1, pdf.nome)
-  const envio = await db.storage
-    .from(BUCKET_DOCUMENTOS)
-    .upload(caminho, pdf.bytes, { contentType: 'application/pdf', upsert: false })
-  if (envio.error) return null
+  const caminho = await enviarArquivoServidor(
+    caminhoDocumento(clienteId, documentoId, 1, pdf.nome),
+    pdf.bytes,
+    'application/pdf',
+  )
+  if (!caminho) return null
   const { error } = await db.rpc('email_registrar_documento', {
     p_usuario: usuarioId,
     p_documento: documentoId,
@@ -80,7 +82,7 @@ async function guardarPdf(
     p_hash: pdf.hash,
   })
   if (error) {
-    await db.storage.from(BUCKET_DOCUMENTOS).remove([caminho])
+    await removerArquivos([caminho])
     return null
   }
   return documentoId

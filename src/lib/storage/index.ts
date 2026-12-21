@@ -2,8 +2,9 @@
  * Camada de armazenamento de arquivos.
  *
  * Todo acesso a arquivos passa por aqui (e por ./navegador e ./servidor), nunca direto pelo SDK.
- * Hoje: Supabase Storage (bucket privado "documentos", 1 GB grátis).
- * Amanhã: Cloudflare R2 (10 GB grátis), trocando só as implementações destes arquivos.
+ * Supabase Storage (bucket privado "documentos", 1 GB grátis) para os arquivos antigos e
+ * Cloudflare R2 (10 GB grátis, Módulo 47) para os novos, quando as variáveis R2_* existem.
+ * O caminho de um arquivo no R2 começa com "r2/".
  */
 
 export const BUCKET_DOCUMENTOS = 'documentos'
@@ -12,6 +13,9 @@ export const BUCKET_AVATARES = 'avatares'
 export const VALIDADE_AVATAR = 24 * 3600
 export const LIMITE_ARQUIVO = 20 * 1024 * 1024 // 20 MB
 export const LIMITE_GRATIS = 1024 * 1024 * 1024 // 1 GB do Supabase Free
+export const LIMITE_GRATIS_R2 = 10 * 1024 * 1024 * 1024 // 10 GB do Cloudflare R2
+export const PREFIXO_R2 = 'r2/'
+export const ehR2 = (caminho: string) => caminho.startsWith(PREFIXO_R2)
 
 /** Validade das URLs: abrir no sistema (10 min) e links para o cliente. */
 export const VALIDADE_VER = 10 * 60
