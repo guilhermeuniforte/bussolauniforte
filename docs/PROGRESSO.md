@@ -350,3 +350,7 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
   mascarado nos trechos (TS e banco). Testes: Vitest (`cartao.test.ts`) e pgTAP (`modulo45`).
 - **17/12/2026 — Módulo 45 (complemento, D184):** apólice nova do mesmo cliente e ramo perto do
   vencimento de outra é ligada a ela como renovação (gatilho `apolices_ligar_anterior`). Teste pgTAP `modulo45b`.
+- **21/12/2026 — Módulo 46 (anexos do SacWeb, D185):** página receptora `/configuracoes/importar-sac`
+  e script `scripts/sacweb-anexos.js` para a aba do SacWeb; regras puras em
+  `src/features/importacao-sac/protocolo.ts` (número normalizado, seguradora, tipo do documento,
+  PDF da apólice). Testes: Vitest (`protocolo.test.ts`).

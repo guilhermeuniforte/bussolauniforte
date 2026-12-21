@@ -2,6 +2,12 @@
 
 Cada decisão tem data, o que foi decidido e o motivo. Decisões novas entram no topo.
 
+## 21/12/2026 — Anexos do SacWeb
+
+| Nº   | Decisão                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| D185 | **Anexos das apólices vêm do SacWeb por uma ponte entre duas abas do navegador.** A aba do SacWeb (logada pelo usuário, que passa ele mesmo pelo reCAPTCHA) roda um script (`scripts/sacweb-anexos.js`) que busca cada apólice pela seguradora + número, abre os anexos e manda cada arquivo por `postMessage` para a página `/configuracoes/importar-sac` (só admin). Ela só aceita mensagens do endereço do SacWeb e grava no Storage com a sessão de quem está logado, sem senha nem chave. O script nunca aciona excluir, alterar, enviar ou sair. Não duplica (hash) e retoma de onde parou. Passando de 900 MB no Storage, só o PDF da apólice entra. |
+
 ## 17/12/2026 — Apólice nova ligada à anterior
 
 | Nº   | Decisão                                                                                                                                                                                                                                                                                                                                          |
