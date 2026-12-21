@@ -56,8 +56,9 @@ export function ReceptorSac({ apolices, tipos, espaco, hashes }: Props) {
       const m = v.data
       const ap = porId.current.get(m.apoliceId)
       if (!ap) return { situacao: 'erro', motivo: 'apólice não encontrada na Bússola' }
-      const blob = m.arquivo
-      const mime = tipoMime(m.nomeArquivo, blob.type)
+      // O SacWeb devolve tudo como application/octet-stream; o Storage só aceita os tipos liberados.
+      const blob = new Blob([m.arquivo], { type: tipoMime(m.nomeArquivo, '') || m.arquivo.type })
+      const mime = tipoMime(m.nomeArquivo, '')
       if (!mime) return { situacao: 'pulado', motivo: 'formato não aceito' }
       if (blob.size === 0 || blob.size > LIMITE_ARQUIVO)
         return { situacao: 'pulado', motivo: 'arquivo vazio ou acima de 20 MB' }
