@@ -44,6 +44,7 @@ type ApoliceLinha = {
   cliente_id: string
   numero_apolice: string | null
   numero_proposta: string | null
+  apolice_anterior_id: string | null
   inicio_vigencia: string | null
   fim_vigencia: string | null
   ramos: { nome: string } | null
@@ -114,7 +115,7 @@ async function apolicesDosClientes(supabase: Supabase, clientes: string[]) {
   const { data } = await supabase
     .from('apolices')
     .select(
-      'id, cliente_id, numero_apolice, numero_proposta, inicio_vigencia, fim_vigencia, ramos(nome), seguradoras(nome), itens_apolice(descricao, ativo)',
+      'id, cliente_id, numero_apolice, numero_proposta, apolice_anterior_id, inicio_vigencia, fim_vigencia, ramos(nome), seguradoras(nome), itens_apolice(descricao, ativo)',
     )
     .in('cliente_id', clientes.slice(0, 50))
     .is('cancelada_em', null)
@@ -162,7 +163,7 @@ export async function resolverDocumento(
     const { data } = await supabase
       .from('apolices')
       .select(
-        'id, cliente_id, numero_apolice, numero_proposta, inicio_vigencia, fim_vigencia, ramos(nome), seguradoras(nome), itens_apolice(descricao, ativo), clientes(nome)',
+        'id, cliente_id, numero_apolice, numero_proposta, apolice_anterior_id, inicio_vigencia, fim_vigencia, ramos(nome), seguradoras(nome), itens_apolice(descricao, ativo), clientes(nome)',
       )
       .eq('id', pedido.apoliceId)
       .maybeSingle()
@@ -287,6 +288,7 @@ export async function resolverDocumento(
     ap: ApoliceLinha,
     nomeCliente: string,
     jaLidos?: DocumentoLinha[],
+    jaTentouAnterior = false,
   ): Promise<RespostaDocumento> {
     const daApolice = (jaLidos ?? (await documentosDoTipo(s, [ap.id], tipoNome))).filter(
       (d) => d.apolice_id === ap.id,
@@ -309,6 +311,31 @@ export async function resolverDocumento(
           href: `/apolices/${ap.id}`,
         })
     }
+    if (!arquivos.length && ap.apolice_anterior_id && !jaTentouAnterior) {
+      // Renovação ainda sem arquivo (aguardando emissão): oferece o da apólice anterior.
+      const { data: anterior } = await s
+        .from('apolices')
+        .select(
+          'id, cliente_id, numero_apolice, numero_proposta, apolice_anterior_id, inicio_vigencia, fim_vigencia, ramos(nome), seguradoras(nome), itens_apolice(descricao, ativo)',
+        )
+        .eq('id', ap.apolice_anterior_id)
+        .maybeSingle()
+      if (anterior) {
+        const r2 = await entregar(
+          s,
+          p,
+          anterior as unknown as ApoliceLinha,
+          nomeCliente,
+          undefined,
+          true,
+        )
+        if (r2.tipo === 'arquivos')
+          return {
+            ...r2,
+            texto: `A apólice atual (${descricao}, ${vigencia(ap)}) ainda não tem ${r.um} anexad${r.artigo}. Segue ${r.artigo} ${r.um} da apólice anterior: ${r2.texto ?? ''}`,
+          }
+      }
+    }
     if (!arquivos.length)
       return {
         tipo: 'texto',
@@ -316,8 +343,9 @@ export async function resolverDocumento(
         texto: `A apólice ${descricao} (${vigencia(ap)}) não tem ${r.artigo === 'a' ? 'nenhuma' : 'nenhum'} ${r.um} anexad${r.artigo} no sistema.`,
         itens: [{ titulo: 'Abrir a apólice', detalhe: descricao, href: `/apolices/${ap.id}` }],
       }
+    // Apólice e proposta mostram só o arquivo mais novo; o aviso é só para boletos e endossos.
     const extra =
-      daApolice.length > arquivos.length ? ` Mostrando os ${arquivos.length} mais recentes.` : ''
+      usar.length > arquivos.length ? ` Mostrando os ${arquivos.length} mais recentes.` : ''
     return {
       tipo: 'arquivos',
       entendi,
