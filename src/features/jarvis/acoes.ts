@@ -6,6 +6,7 @@ import { z } from 'zod'
 import type { TomStatus } from '@/components/ui/badge'
 import { compromissoSchema, intervaloCompromisso, tarefaSchema } from '@/features/agenda/esquemas'
 import { todosOsTelefones } from '@/features/telefones/dados'
+import { resolverDocumento, type ArquivoJarvis, type OpcaoJarvis } from './documentos-servidor'
 import { filtrarTelefones, linkLigar } from '@/features/telefones/esquemas'
 import { obterUsuarioAtual } from '@/features/auth/sessao'
 import { errosPorCampo } from '@/features/auth/esquemas'
@@ -62,6 +63,10 @@ export type Resposta =
       dados: { titulo: string; tipo: string; data: string | null; hora: string | null }
     }
   | { tipo: 'ajuda'; entendi: string; exemplos: string[] }
+  /** Arquivos para abrir, baixar ou compartilhar (Módulo 48). */
+  | { tipo: 'arquivos'; entendi: string; texto?: string; arquivos: ArquivoJarvis[] }
+  /** Pergunta com botões; cada botão manda um comando ao Jarvis. */
+  | { tipo: 'escolher'; entendi: string; texto: string; opcoes: OpcaoJarvis[] }
   | { tipo: 'nao_entendi'; entendi: string; sugestoes: string[]; aviso?: string }
 
 const ETAPAS_ABERTAS_RENOVACAO = ['a_iniciar', 'em_cotacao', 'proposta_enviada']
@@ -469,6 +474,11 @@ export async function executarComando(
       }
     }
 
+    case 'documento': {
+      const r = await resolverDocumento(supabase, intencao.pedido, hoje)
+      return { ...r, entendi: `${prefixo}${r.entendi}` }
+    }
+
     case 'buscar_cliente':
     case 'buscar_apolice': {
       const resultado = await buscar(intencao.termo, intencao.tipo === 'buscar_apolice')
@@ -737,5 +747,13 @@ export async function perguntarJarvis(
       dados: { titulo: p.titulo, tipo: p.tipoCompromisso, data: p.data, hora: p.hora },
     }
   if (p?.tipo === 'abrir') return { tipo: 'navegar', entendi: r.texto, href: p.href }
+  if (p?.tipo === 'documento') {
+    const doc = await resolverDocumento(
+      supabase,
+      { documento: p.documento, ramo: p.ramo, termo: p.cliente },
+      hojeSP(),
+    )
+    return doc.tipo === 'texto' ? { ...doc, ia: true } : doc
+  }
   return { tipo: 'texto', entendi: 'Resposta do Jarvis', texto: r.texto, ia: true }
 }

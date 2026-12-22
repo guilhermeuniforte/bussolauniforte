@@ -2,6 +2,12 @@
 
 Cada decisão tem data, o que foi decidido e o motivo. Decisões novas entram no topo.
 
+## 22/12/2026 — Jarvis envia documentos da apólice
+
+| Nº   | Decisão                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| D188 | **O Jarvis entrega o arquivo da apólice (e boleto, proposta, endosso) de um cliente** ("me envia a apólice do auto do Marcos Afonso"), pelas regras e sem custo; com a IA ligada, ela usa a ferramenta `enviar_documento`. Acha o cliente sem acento e por partes do nome, filtra pelo ramo e escolhe a apólice vigente; com mais de um cliente ou mais de uma apólice, pergunta com botões. "Enviar" = mostrar no Jarvis com Abrir, Baixar e Compartilhar (no celular abre o WhatsApp e os outros apps); não manda e-mail. O arquivo abre por `urlDocumento` (link de 10 min, acesso registrado na auditoria). Pedido do Guilherme em 22/12/2026. |
+
 ## 21/12/2026 — Trava de 99% no R2
 
 | Nº   | Decisão                                                                                                                                                                                           |

@@ -359,3 +359,9 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
   no R2, migration `armazenamento_r2` (espaço por lugar), backup local com o bucket do R2.
 - **21/12/2026 — Trava de 99% no R2 (D187):** `r2_pode_enviar` antes de cada envio ao R2, aviso aos
   administradores. Teste pgTAP `modulo47b`.
+- **22/12/2026 — Importação dos anexos do SAC concluída:** 1.179 apólices conferidas; 2.283 arquivos
+  na Bússola (603 já existiam); 7 apólices não achadas no SAC e 2 com anexos indisponíveis lá.
+- **22/12/2026 — Módulo 48 (Jarvis envia documentos da apólice, D188):** `src/features/jarvis/documentos.ts`
+  (entende o pedido, ramos, nomes, apólice atual) e `documentos-servidor.ts` (busca e perguntas com
+  botões); respostas `arquivos` e `escolher` no painel (Abrir, Baixar, Compartilhar); ferramenta
+  `enviar_documento` da IA. Sem migration.

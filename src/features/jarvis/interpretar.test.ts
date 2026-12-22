@@ -154,3 +154,21 @@ describe('roteamento regras × IA (Módulo 15.2)', () => {
     expect(ia('ajuda')).toBe(false)
   })
 })
+
+describe('documentos da apólice (Módulo 48)', () => {
+  it('pedido de arquivo vira intenção documento, sem IA', () => {
+    const r = i('Me envia a apólice do seguro auto do Marcos Afonso')
+    expect(r).toMatchObject({ tipo: 'documento', pedido: { documento: 'apolice', ramo: 'auto' } })
+    expect(deveUsarIA('Me envia a apólice do seguro auto do Marcos Afonso', r)).toBe(false)
+    expect(i('manda o boleto da TRG')).toMatchObject({ tipo: 'documento' })
+    expect(i('mostrar a apólice do carro da Tabitha')).toMatchObject({ tipo: 'documento' })
+  })
+  it('não atrapalha os outros comandos', () => {
+    expect(i('Apólice 123456')).toMatchObject({ tipo: 'buscar_apolice' })
+    expect(i('criar tarefa enviar a apólice do Marcos amanhã')).toMatchObject({
+      tipo: 'criar_tarefa',
+    })
+    expect(i('renovações desta semana')).toMatchObject({ tipo: 'renovacoes' })
+    expect(i('Qual o 0800 da Porto?')).toMatchObject({ tipo: 'telefones' })
+  })
+})
