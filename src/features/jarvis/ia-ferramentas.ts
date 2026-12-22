@@ -2,6 +2,7 @@ import 'server-only'
 import { z } from 'zod'
 import { competenciaDoMes } from '@/features/faturamento/periodo'
 import type { criarClienteServidor } from '@/lib/supabase/cliente-servidor'
+import { RAMOS, type TipoDocumentoPedido } from './documentos'
 
 // Ferramentas do Jarvis com IA (Módulo 15.1). Só leitura, com a sessão de quem perguntou (RLS).
 // Criar tarefa/compromisso é só PROPOSTA: a tela mostra para conferir e a pessoa confirma.
@@ -21,6 +22,12 @@ export type Proposta =
       hora: string | null
     }
   | { tipo: 'abrir'; href: string }
+  | {
+      tipo: 'documento'
+      documento: TipoDocumentoPedido
+      cliente: string
+      ramo: string | null
+    }
 
 export type Ferramenta = {
   nome: string
@@ -343,6 +350,34 @@ export function criarFerramentas(comando: (frase: string) => Promise<unknown>): 
       }),
     },
     {
+      nome: 'enviar_documento',
+      descricao:
+        'Mostra na tela o arquivo da apólice (ou boleto, proposta, endosso) de um cliente, para ' +
+        'abrir, baixar ou compartilhar. Use quando pedirem para enviar, mandar, passar ou ver o ' +
+        'PDF/documento do seguro de alguém. O sistema acha o cliente, a apólice vigente do ramo e ' +
+        'o arquivo, e pergunta na tela se houver mais de um. Ramos: ' +
+        Object.keys(RAMOS).join(', ') +
+        '.',
+      entrada: z.object({
+        cliente: termo,
+        documento: z.enum(['apolice', 'boleto', 'proposta', 'endosso']).default('apolice'),
+        ramo: z
+          .string()
+          .refine((r) => r in RAMOS, 'Ramo da lista.')
+          .nullish(),
+      }),
+      proposta: true,
+      executar: async (
+        _s,
+        e: { cliente: string; documento: TipoDocumentoPedido; ramo?: string | null },
+      ) => ({
+        tipo: 'documento',
+        documento: e.documento,
+        cliente: e.cliente,
+        ramo: e.ramo ?? null,
+      }),
+    },
+    {
       nome: 'abrir_tela',
       descricao:
         'Abre uma tela do sistema. Exemplos: /clientes/<id>, /apolices/<id>, /renovacoes, ' +
@@ -374,6 +409,8 @@ export function sistemaJarvis(p: { nome: string; hoje: string; papel: string }) 
     '  diferentes; não misture.',
     '- Para criar tarefa ou compromisso use propor_tarefa/propor_compromisso: a pessoa confere e',
     '  confirma na tela. Você não grava, não altera e não apaga nada sozinho.',
+    '- Para enviar/mandar o PDF da apólice, boleto, proposta ou endosso de um cliente, use',
+    '  enviar_documento: a tela mostra o arquivo e pergunta se houver mais de um.',
     '- Para abrir uma tela, use abrir_tela. Ao citar um cliente, pode indicar o link /clientes/<id>.',
     '- Listas longas: mostre os principais (até 10) e diga quantos são no total.',
     '- Texto simples, sem tabelas Markdown; use "•" para listas.',

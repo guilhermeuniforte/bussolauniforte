@@ -20,6 +20,15 @@ export function resumoDaResposta(r: Resposta): string {
       )
     if (r.tipo === 'lista' && !itens.length) partes.push(r.vazio)
   }
+  if (r.tipo === 'arquivos') {
+    if (r.texto) partes.push(r.texto)
+    partes.push(r.arquivos.map((a) => `• Arquivo: ${a.nome}`).join('\n'))
+  }
+  if (r.tipo === 'escolher')
+    partes.push(
+      r.texto,
+      r.opcoes.map((o) => `• ${o.titulo}${o.detalhe ? ` (${o.detalhe})` : ''}`).join('\n'),
+    )
   if (r.tipo === 'confirmar_tarefa') partes.push(`Tarefa proposta: ${r.dados.titulo}`)
   if (r.tipo === 'confirmar_compromisso') partes.push(`Compromisso proposto: ${r.dados.titulo}`)
   return partes.join('\n').slice(0, 3000)

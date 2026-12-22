@@ -1,3 +1,5 @@
+import { interpretarPedidoDocumento, type PedidoDocumento } from './documentos'
+
 /**
  * Jarvis no modo gratuito: entende comandos em português por regras (sem IA, sem custo).
  * Tudo aqui é puro (sem banco), para ser testado e usado no servidor e no navegador.
@@ -29,6 +31,7 @@ export type Intencao =
       hora: string | null
     }
   | { tipo: 'navegar'; href: string; rotulo: string }
+  | { tipo: 'documento'; pedido: PedidoDocumento }
   | { tipo: 'desconhecido'; frase: string }
 
 export type Atalho = { id: string; frase_normalizada: string; comando: string }
@@ -358,6 +361,12 @@ export function interpretar(fraseOriginal: string, hoje = hojeSP()): Intencao {
   )
     return { tipo: 'resumo' }
 
+  // Documentos da apólice (Módulo 48): "me envia a apólice do auto do Marcos Afonso".
+  if (!/^(criar|crie|cria|marcar|marque|agendar|agende|lembre|lembrar|me lembre)\b/.test(limpo)) {
+    const pedido = interpretarPedidoDocumento(original)
+    if (pedido) return { tipo: 'documento', pedido }
+  }
+
   // Criar tarefa / lembrete.
   let m =
     /^(?:criar|crie|cria|nova|novo|adicionar|adicione|anotar|anote|registrar|registre)\s+(?:uma\s+)?tarefas?\b\s*(?:[:-]|para|pra|de)?\s*/.exec(
@@ -524,6 +533,7 @@ export const EXEMPLOS = [
   'Agenda de amanhã',
   'Buscar cliente Transportes Silva',
   'Apólice 123456',
+  'Me envia a apólice do auto do Marcos Afonso',
   'Criar tarefa ligar para o João amanhã às 10h',
   'Marcar reunião com a Uniforte sexta às 15h',
   'Como estão minhas metas',
@@ -549,6 +559,8 @@ export function deveUsarIA(frase: string, intencao: Intencao): boolean {
   // Telefones: as regras acham pela seguradora/descrição, sem custo.
   if (intencao.tipo === 'telefones') return false
   if (intencao.tipo === 'divergencias') return false
+  // Documento da apólice: as regras acham o cliente, a apólice e o arquivo, sem custo.
+  if (intencao.tipo === 'documento') return false
   if (frase.includes('?') || MARCAS_DE_PERGUNTA.test(n)) return true
   // Tarefa/compromisso/abrir tela: as regras já extraem título, data e hora.
   if (['criar_tarefa', 'criar_compromisso', 'navegar'].includes(intencao.tipo)) return false

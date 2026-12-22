@@ -7,6 +7,10 @@ import {
   ArrowRight,
   Bot,
   Check,
+  Download,
+  ExternalLink,
+  FileText,
+  Share2,
   GraduationCap,
   Loader2,
   Mic,
@@ -22,10 +26,134 @@ import { Label } from '@/components/ui/label'
 import { CampoMascara } from '@/components/padroes/campo-mascara'
 import { formatarData } from '@/lib/formatadores'
 import { cn } from '@/lib/utils'
+import { urlDocumento } from '@/features/documentos/acoes'
 import { confirmarCompromisso, confirmarTarefa, perguntarJarvis, type Resposta } from '../acoes'
 import { historicoDasTrocas } from '../historico'
 
-type Troca = { id: number; frase: string; resposta: Resposta | null }
+/** `frase` vai para o Jarvis; `exibir` é o que aparece no balão (botões de escolha). */
+type Troca = { id: number; frase: string; exibir?: string; resposta: Resposta | null }
+
+type ArquivoResposta = Extract<Resposta, { tipo: 'arquivos' }>['arquivos'][number]
+
+const MIME_POR_EXTENSAO: Record<string, string> = {
+  pdf: 'application/pdf',
+  jpg: 'image/jpeg',
+  jpeg: 'image/jpeg',
+  png: 'image/png',
+  xml: 'application/xml',
+  doc: 'application/msword',
+  docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  xls: 'application/vnd.ms-excel',
+  xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+}
+
+/**
+ * Um arquivo que o Jarvis encontrou (Módulo 48): abrir, baixar ou compartilhar (no celular,
+ * Compartilhar abre o WhatsApp e os outros apps). O link vale 10 minutos e o acesso fica na
+ * auditoria. O arquivo é baixado ao aparecer, para o Compartilhar funcionar no toque.
+ */
+function Arquivo({ a }: { a: ArquivoResposta }) {
+  const [url, setUrl] = useState<string | null>(null)
+  const [arquivo, setArquivo] = useState<File | null>(null)
+  const [erro, setErro] = useState<string | null>(null)
+  const [podeCompartilhar, setPodeCompartilhar] = useState(false)
+
+  useEffect(() => {
+    let vivo = true
+    ;(async () => {
+      const r = await urlDocumento(a.versaoId)
+      if (!vivo) return
+      if (!('url' in r) || !r.url) {
+        setErro(('erro' in r && r.erro) || 'Não foi possível abrir o arquivo.')
+        return
+      }
+      setUrl(r.url)
+      try {
+        const resp = await fetch(r.url)
+        if (!resp.ok) return
+        const blob = await resp.blob()
+        const ext = a.nome.split('.').pop()?.toLowerCase() ?? ''
+        const tipo =
+          blob.type && blob.type !== 'application/octet-stream'
+            ? blob.type
+            : (MIME_POR_EXTENSAO[ext] ?? 'application/octet-stream')
+        const f = new File([blob], a.nome, { type: tipo })
+        if (!vivo) return
+        setArquivo(f)
+        setPodeCompartilhar(
+          typeof navigator !== 'undefined' &&
+            typeof navigator.share === 'function' &&
+            (navigator.canShare?.({ files: [f] }) ?? false),
+        )
+      } catch {
+        // Sem o arquivo em mãos, Abrir e Baixar continuam funcionando pelo link.
+      }
+    })()
+    return () => {
+      vivo = false
+    }
+  }, [a.versaoId, a.nome])
+
+  function baixar() {
+    if (arquivo) {
+      const link = document.createElement('a')
+      link.href = URL.createObjectURL(arquivo)
+      link.download = a.nome
+      link.click()
+      setTimeout(() => URL.revokeObjectURL(link.href), 60_000)
+      return
+    }
+    urlDocumento(a.versaoId, true).then((r) => {
+      if ('url' in r && r.url) window.location.href = r.url
+      else toast.error('Não foi possível baixar o arquivo.')
+    })
+  }
+
+  async function compartilhar() {
+    if (!arquivo) return
+    try {
+      await navigator.share({ files: [arquivo], title: a.nome })
+    } catch (e) {
+      if ((e as Error)?.name !== 'AbortError') toast.error('Não foi possível compartilhar.')
+    }
+  }
+
+  return (
+    <li className="space-y-2 px-3 py-2">
+      <div className="flex items-center gap-3 text-sm">
+        <FileText className="text-estrutura size-5 shrink-0" aria-hidden />
+        <span className="min-w-0 flex-1">
+          <span className="block truncate font-medium">{a.nome}</span>
+          <span className="text-muted-foreground block truncate text-xs">{a.detalhe}</span>
+        </span>
+      </div>
+      {erro ? (
+        <p className="text-status-atencao text-xs">{erro}</p>
+      ) : (
+        <div className="flex flex-wrap gap-2">
+          <Button
+            type="button"
+            size="sm"
+            variant="contorno"
+            disabled={!url}
+            onClick={() => url && window.open(url, '_blank', 'noopener')}
+          >
+            {url ? <ExternalLink aria-hidden /> : <Loader2 className="animate-spin" aria-hidden />}
+            Abrir
+          </Button>
+          <Button type="button" size="sm" variant="contorno" disabled={!url} onClick={baixar}>
+            <Download aria-hidden /> Baixar
+          </Button>
+          {podeCompartilhar && (
+            <Button type="button" size="sm" onClick={compartilhar}>
+              <Share2 aria-hidden /> Compartilhar
+            </Button>
+          )}
+        </div>
+      )}
+    </li>
+  )
+}
 
 // Reconhecimento de voz do próprio navegador (grátis; Chrome/Edge/Safari). Sem ele, só texto.
 type Reconhecimento = {
@@ -266,16 +394,19 @@ export function PainelJarvis({
     trocasRef.current = trocas
   }, [trocas])
 
-  function enviar(frase: string) {
+  function enviar(frase: string, exibir?: string) {
     const f = frase.trim()
     if (!f || pendente) return
     const id = ++contador.current
-    setTrocas((t) => [...t.slice(-19), { id, frase: f, resposta: null }])
+    setTrocas((t) => [...t.slice(-19), { id, frase: f, exibir, resposta: null }])
     setTexto('')
     iniciar(async () => {
       try {
         // Conversa com contexto: as últimas trocas vão junto (só ficam nesta tela).
-        const r = await perguntarJarvis(f, historicoDasTrocas(trocasRef.current))
+        const r = await perguntarJarvis(
+          f,
+          historicoDasTrocas(trocasRef.current.map((x) => ({ ...x, frase: x.exibir ?? x.frase }))),
+        )
         setTrocas((t) => t.map((x) => (x.id === id ? { ...x, resposta: r } : x)))
         if (r.tipo === 'navegar') {
           aoNavegar?.()
@@ -370,7 +501,7 @@ export function PainelJarvis({
         {trocas.map((t) => (
           <div key={t.id} className="space-y-2">
             <p className="bg-muted ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-sm px-3 py-2 text-sm">
-              {t.frase}
+              {t.exibir ?? t.frase}
             </p>
             <div className="flex gap-2">
               <span className="bg-estrutura flex size-7 shrink-0 items-center justify-center rounded-full text-white">
@@ -389,6 +520,50 @@ export function PainelJarvis({
                     </p>
                     {(t.resposta.tipo === 'lista' || t.resposta.tipo === 'texto') && (
                       <Lista r={t.resposta} aoIr={() => aoNavegar?.()} />
+                    )}
+                    {t.resposta.tipo === 'arquivos' && (
+                      <div className="space-y-2">
+                        {t.resposta.texto && <p className="text-sm">{t.resposta.texto}</p>}
+                        <ul className="divide-border border-border bg-background divide-y rounded-xl border">
+                          {t.resposta.arquivos.map((a) => (
+                            <Arquivo key={a.versaoId} a={a} />
+                          ))}
+                        </ul>
+                        <Link
+                          href={t.resposta.arquivos[0]!.href}
+                          onClick={() => aoNavegar?.()}
+                          className="text-estrutura inline-flex items-center gap-1 text-xs underline"
+                        >
+                          Ver a apólice <ArrowRight className="size-3" aria-hidden />
+                        </Link>
+                      </div>
+                    )}
+                    {t.resposta.tipo === 'escolher' && (
+                      <div className="space-y-2">
+                        <p className="text-sm">{t.resposta.texto}</p>
+                        <ul className="divide-border border-border bg-background divide-y rounded-xl border">
+                          {t.resposta.opcoes.map((o) => (
+                            <li key={o.comando}>
+                              <button
+                                type="button"
+                                disabled={pendente}
+                                onClick={() => enviar(o.comando, o.titulo)}
+                                className="hover:bg-muted flex w-full items-center gap-3 px-3 py-2 text-left text-sm disabled:opacity-60"
+                              >
+                                <span className="min-w-0 flex-1">
+                                  <span className="block truncate font-medium">{o.titulo}</span>
+                                  {o.detalhe && (
+                                    <span className="text-muted-foreground block truncate text-xs">
+                                      {o.detalhe}
+                                    </span>
+                                  )}
+                                </span>
+                                <ArrowRight className="text-muted-foreground size-4" aria-hidden />
+                              </button>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
                     )}
                     {t.resposta.tipo === 'navegar' && (
                       <p className="text-muted-foreground text-sm">Abrindo…</p>
