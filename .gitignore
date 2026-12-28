@@ -55,3 +55,8 @@ backup-local/*.clixml
 *.dump
 *.age
 backup-local/config.ps1
+
+# Cloudflare / OpenNext (Módulo 49)
+.open-next/
+.wrangler/
+.dev.vars

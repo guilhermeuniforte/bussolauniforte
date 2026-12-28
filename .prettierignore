@@ -9,3 +9,5 @@ supabase/config.jsonc
 src/lib/supabase/database.types.ts
 AGENTS.md
 src/features/relatorios/ativos/
+.open-next
+.wrangler

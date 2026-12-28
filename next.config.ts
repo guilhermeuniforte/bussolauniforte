@@ -23,6 +23,8 @@ const cabecalhosSeguranca = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Na Cloudflare não há otimizador de imagens da Vercel; as imagens (logos) já vêm no tamanho certo.
+  images: { unoptimized: true },
   async headers() {
     return [{ source: '/:path*', headers: cabecalhosSeguranca }]
   },
