@@ -19,19 +19,22 @@ residencial, empresarial, RC, garantia, garantia aduaneira, viagem etc.) e uma l
   sempre liberam; restringir no futuro é mudar só essas funções. Compromissos particulares da
   agenda também são vistos por todos, com a marca "Compromisso particular"; só o dono altera ou
   exclui (D172, 15/12/2026, substitui a regra antiga de "só o dono vê").
-- **Endereço de produção:** https://bussolauniforte.vercel.app (sem domínio próprio).
+- **Endereço de produção:** https://bussola-prod.guilhermeuniforte.workers.dev (Cloudflare Workers,
+  sem domínio próprio). Homologação: https://bussola-homolog.guilhermeuniforte.workers.dev.
 - **Dados iniciais:** não há migração da Bússola antiga. Apólices existentes vêm da planilha do
   sistema da Uniforte (Configurações → Importar planilha, Módulo 21, D129).
 
 ## Stack
 
-Next.js 16 (App Router, `proxy.ts` no lugar de `middleware.ts`, `cacheComponents` ligado) ·
-TypeScript · Tailwind CSS 4 · shadcn/ui · Supabase (Postgres, Auth, Storage, RLS, pg_cron) ·
-Zod 4 · Vitest · Playwright · GitHub Actions · hospedagem na Vercel Hobby (grátis).
+Next.js 16.5 (App Router, `proxy.ts` no lugar de `middleware.ts`, `cacheComponents` DESLIGADO e
+todas as telas dinâmicas — D189) · TypeScript · Tailwind CSS 4 · shadcn/ui · Supabase (Postgres,
+Auth, Storage, RLS, pg_cron) · Zod 4 · Vitest · Playwright · GitHub Actions · hospedagem na
+**Cloudflare Workers Paid (US$ 5/mês)** pelo adaptador OpenNext (`@opennextjs/cloudflare`).
 
-**Modo 100% gratuito:** Vercel Hobby + Supabase Free + GitHub, sem outros serviços pagos.
-Não use nada exclusivo da Vercel (Edge Config, KV, Vercel Cron como peça essencial etc.):
-o projeto precisa poder ir para o Netlify Free em poucas horas.
+**Custos:** Cloudflare Workers Paid (hospedagem) + R2 (arquivos, até 10 GB grátis) + Supabase Free +
+GitHub; a IA do Jarvis (Anthropic) é paga à parte. A Vercel Hobby pausou o projeto em 27/12/2026
+por excesso de processamento e não permite uso comercial (D189). Não use nada exclusivo de um
+provedor como peça essencial.
 
 ## Estrutura de pastas
 
@@ -72,15 +75,15 @@ docs/                    ARQUITETURA, DECISOES, MODELO-DE-DADOS, PROGRESSO, BACK
   data dd/mm/aaaa, moeda). Colunas da TabelaDados têm funções: defina-as num componente `'use client'`.
 - Toda página logada fica em `src/app/(app)/` (o layout desenha menu e cabeçalho e confere a sessão).
   Quando um módulo ficar pronto, tire `emBreveModulo` do item em `src/features/navegacao/itens.ts`.
-- Leitura de cookies/sessão em página ou layout vai dentro de `<Suspense>` (exigência do
-  `cacheComponents` do Next 16).
+- Leitura de cookies/sessão em página ou layout continua dentro de `<Suspense>` (carregamento em
+  partes). O `cacheComponents` está desligado: o OpenNext não completa as telas pré-montadas (D189).
 - Revisão visual local: `npm run dev` e abrir `http://localhost:3000/dev/vitrine` (use `localhost`,
   não `127.0.0.1`: o Next bloqueia o recarregamento automático em outra origem e a página não reage).
 
 ## REGRAS FIXAS
 
 - Nunca peça senhas, tokens ou chaves pelo chat. Diga qual variável criar e onde; o usuário
-  cadastra (Vercel, Supabase, GitHub Secrets ou o cofre da máquina de backup).
+  cadastra (Cloudflare, Supabase, GitHub Secrets ou o cofre da máquina de backup).
 - Nunca contrate serviços, mude planos ou apague dados sem aprovação explícita.
 - Toda tabela nasce com RLS ativado e políticas escritas. Toda mudança de banco é por migration.
 - Antes de programar qualquer módulo, apresente um plano curto e espere aprovação.
@@ -94,19 +97,25 @@ docs/                    ARQUITETURA, DECISOES, MODELO-DE-DADOS, PROGRESSO, BACK
 
 ## Ambientes
 
-| Ambiente    | Supabase                  | Vercel                                     |
-| ----------- | ------------------------- | ------------------------------------------ |
-| Local       | `supabase start` (Docker) | `npm run dev`                              |
-| Homologação | `bussola-v2-homolog`      | previews (todas as branches)               |
-| Produção    | `bussola-v2-prod`         | branch `main` → bussolauniforte.vercel.app |
+| Ambiente    | Supabase                  | Cloudflare Workers                                      |
+| ----------- | ------------------------- | ------------------------------------------------------- |
+| Local       | `supabase start` (Docker) | `npm run dev` (`npm run cf:preview` simula o Worker)    |
+| Homologação | `bussola-v2-homolog`      | `bussola-homolog` (qualquer branch, a última publicada) |
+| Produção    | `bussola-v2-prod`         | `bussola-prod` (branch `main`)                          |
+
+Publicação: `.github/workflows/publicar.yml` (GitHub Secrets `CLOUDFLARE_API_TOKEN` e
+`CLOUDFLARE_ACCOUNT_ID`). As variáveis secretas do servidor ficam no painel da Cloudflare, em cada
+Worker (Settings → Variables and Secrets). As públicas (`NEXT_PUBLIC_*`) estão no workflow.
+O endereço que as rotinas do pg_cron chamam fica no cofre do banco (`vault`, segredo `url_app`).
 
 Os dois projetos Supabase ficam na organização "aTrinca" (plano Free), região São Paulo (sa-east-1):
 
 - Homologação `bussola-v2-homolog`: ref `xrbwstbzfdritrcdeksh` — https://xrbwstbzfdritrcdeksh.supabase.co
 - Produção `bussola-v2-prod`: ref `jzxeaffjkbzvdepdfoxc` — https://jzxeaffjkbzvdepdfoxc.supabase.co
 
-Depois de juntar um módulo na `main`, confira se o deploy de produção saiu na Vercel (às vezes leva
-alguns minutos para começar; se não começar em ~10 min, um push na `main` dispara de novo).
+Depois de juntar um módulo na `main`, confira se o workflow "Publicar na Cloudflare" da `main`
+terminou com sucesso (`gh run list --workflow publicar.yml`). Como a homologação é um Worker só,
+a branch publicada por último é a que está lá: confira antes de testar.
 
 Migrations aplicadas pelo conector do Supabase recebem a versão do momento da aplicação; renomeie o
 arquivo local para a mesma versão (veja `list_migrations`), para o CLI e o banco ficarem iguais.

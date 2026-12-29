@@ -2,7 +2,12 @@
 // HTML simples, com tabelas e estilos na linha (é o que os programas de e-mail entendem).
 
 export const EMAIL_CENTRAL = 'bussoladeseguros@gmail.com'
-const URL_APP = 'https://bussolauniforte.vercel.app'
+// Endereço do sistema na Cloudflare (Módulo 49, D189). Fora da produção, os links apontam para a
+// homologação.
+const URL_APP =
+  process.env.NEXT_PUBLIC_AMBIENTE === 'homologacao'
+    ? 'https://bussola-homolog.guilhermeuniforte.workers.dev'
+    : 'https://bussola-prod.guilhermeuniforte.workers.dev'
 
 const COR = {
   marinho: '#26265b',

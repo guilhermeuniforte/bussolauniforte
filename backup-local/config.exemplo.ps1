@@ -10,7 +10,7 @@ $Config = @{
   NomeMaquina         = $env:COMPUTERNAME
 
   # Sistema em produção (recebe o aviso de cada backup).
-  UrlSistema          = 'https://bussolauniforte.vercel.app'
+  UrlSistema          = 'https://bussola-prod.guilhermeuniforte.workers.dev'
 
   # Supabase de produção (Project Settings > General > Project ID).
   SupabaseProjectRef  = 'COLOQUE-O-PROJECT-ID'
