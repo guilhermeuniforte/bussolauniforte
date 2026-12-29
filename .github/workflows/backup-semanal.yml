@@ -7,7 +7,7 @@ name: Backup semanal (cópia fora do escritório)
 #   Secret   SUPABASE_DB_URL_PROD     string de conexão do pooler (modo sessão, porta 5432)
 #   Secret   BACKUP_HEARTBEAT_TOKEN   mesmo valor cadastrado na Vercel
 #   Variable AGE_PUBLIC_KEY           chave PÚBLICA age (age1...). A privada fica fora do GitHub.
-#   Variable APP_URL                  (opcional) padrão https://bussola-prod.guilhermeuniforte.workers.dev
+#   Variable APP_URL                  (opcional) padrão https://app.bussolaseguros.workers.dev
 on:
   schedule:
     - cron: '23 6 * * 0'
@@ -18,7 +18,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
-      APP_URL: ${{ vars.APP_URL || 'https://bussola-prod.guilhermeuniforte.workers.dev' }}
+      APP_URL: ${{ vars.APP_URL || 'https://app.bussolaseguros.workers.dev' }}
     steps:
       - name: Marcar início
         run: echo "INICIO=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_ENV"

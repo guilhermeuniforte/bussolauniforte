@@ -6,8 +6,8 @@ export const EMAIL_CENTRAL = 'bussoladeseguros@gmail.com'
 // homologação.
 const URL_APP =
   process.env.NEXT_PUBLIC_AMBIENTE === 'homologacao'
-    ? 'https://bussola-homolog.guilhermeuniforte.workers.dev'
-    : 'https://bussola-prod.guilhermeuniforte.workers.dev'
+    ? 'https://homolog.bussolaseguros.workers.dev'
+    : 'https://app.bussolaseguros.workers.dev'
 
 const COR = {
   marinho: '#26265b',
