@@ -19,8 +19,8 @@ residencial, empresarial, RC, garantia, garantia aduaneira, viagem etc.) e uma l
   sempre liberam; restringir no futuro é mudar só essas funções. Compromissos particulares da
   agenda também são vistos por todos, com a marca "Compromisso particular"; só o dono altera ou
   exclui (D172, 15/12/2026, substitui a regra antiga de "só o dono vê").
-- **Endereço de produção:** https://bussola-prod.guilhermeuniforte.workers.dev (Cloudflare Workers,
-  sem domínio próprio). Homologação: https://bussola-homolog.guilhermeuniforte.workers.dev.
+- **Endereço de produção:** https://app.bussolaseguros.workers.dev (Cloudflare Workers,
+  sem domínio próprio). Homologação: https://homolog.bussolaseguros.workers.dev.
 - **Dados iniciais:** não há migração da Bússola antiga. Apólices existentes vêm da planilha do
   sistema da Uniforte (Configurações → Importar planilha, Módulo 21, D129).
 
@@ -97,11 +97,11 @@ docs/                    ARQUITETURA, DECISOES, MODELO-DE-DADOS, PROGRESSO, BACK
 
 ## Ambientes
 
-| Ambiente    | Supabase                  | Cloudflare Workers                                      |
-| ----------- | ------------------------- | ------------------------------------------------------- |
-| Local       | `supabase start` (Docker) | `npm run dev` (`npm run cf:preview` simula o Worker)    |
-| Homologação | `bussola-v2-homolog`      | `bussola-homolog` (qualquer branch, a última publicada) |
-| Produção    | `bussola-v2-prod`         | `bussola-prod` (branch `main`)                          |
+| Ambiente    | Supabase                  | Cloudflare Workers                                   |
+| ----------- | ------------------------- | ---------------------------------------------------- |
+| Local       | `supabase start` (Docker) | `npm run dev` (`npm run cf:preview` simula o Worker) |
+| Homologação | `bussola-v2-homolog`      | `homolog` (qualquer branch, a última publicada)      |
+| Produção    | `bussola-v2-prod`         | `app` (branch `main`)                                |
 
 Publicação: `.github/workflows/publicar.yml` (GitHub Secrets `CLOUDFLARE_API_TOKEN` e
 `CLOUDFLARE_ACCOUNT_ID`). As variáveis secretas do servidor ficam no painel da Cloudflare, em cada

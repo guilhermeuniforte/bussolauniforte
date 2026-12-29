@@ -1,8 +1,8 @@
 name: Publicar na Cloudflare
 
 # Módulo 49 (D189): a Bússola roda na Cloudflare Workers.
-# - Qualquer branch → homologação (worker bussola-homolog, banco bussola-v2-homolog)
-# - main → produção (worker bussola-prod, banco bussola-v2-prod)
+# - Qualquer branch → homologação (worker homolog, banco bussola-v2-homolog)
+# - main → produção (worker app, banco bussola-v2-prod)
 # Segredos do GitHub: CLOUDFLARE_API_TOKEN (modelo "Edit Cloudflare Workers") e CLOUDFLARE_ACCOUNT_ID.
 # As variáveis secretas do servidor ficam no painel da Cloudflare, em cada worker
 # (Settings → Variables and Secrets); a publicação não as apaga (keep_vars).

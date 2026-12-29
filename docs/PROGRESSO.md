@@ -370,3 +370,7 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
   publicação por `.github/workflows/publicar.yml`; `cacheComponents` desligado (telas dinâmicas);
   CORS do R2 com os novos endereços; links dos e-mails e workflows apontando para a Cloudflare;
   rotinas de faturas (só com trabalho) e Outlook (horário comercial) mais econômicas.
+- **29/12/2026 — Endereço novo:** a conta da Cloudflare passou a usar o subdomínio
+  `bussolaseguros.workers.dev` e os Workers foram renomeados: produção em
+  https://app.bussolaseguros.workers.dev e homologação em https://homolog.bussolaseguros.workers.dev
+  (`bussola.workers.dev` já era de outra conta).
