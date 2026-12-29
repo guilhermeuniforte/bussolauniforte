@@ -49,7 +49,7 @@ $function$;
 create or replace function seguranca.horario_comercial(p_quando timestamptz default now())
 returns boolean
 language sql
-immutable
+stable
 set search_path to ''
 as $$
   select extract(isodow from p_quando at time zone 'America/Sao_Paulo') between 1 and 6
