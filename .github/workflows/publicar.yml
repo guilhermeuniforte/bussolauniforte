@@ -48,4 +48,6 @@ jobs:
         run: npx opennextjs-cloudflare build
 
       - name: Publicar
-        run: npx wrangler deploy ${{ github.ref == 'refs/heads/main' && '' || '--env homolog' }}
+        # Atenção: em expressões do GitHub, '' conta como falso (o `&& '' ||` mandava a main para a
+        # homologação). Por isso as duas opções são comandos completos.
+        run: ${{ github.ref == 'refs/heads/main' && 'npx wrangler deploy' || 'npx wrangler deploy --env homolog' }}
