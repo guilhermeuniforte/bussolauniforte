@@ -44,8 +44,13 @@ type Envio = {
   anexos: Anexo[]
 }
 
+type WorkerMailerTipo = typeof import('worker-mailer').WorkerMailer
+
 async function enviarPelaCloudflare(e: Envio) {
-  const { WorkerMailer } = await import('worker-mailer')
+  // Colocado pelo cloudflare/worker.ts (o bundle do Next não importa "cloudflare:sockets").
+  const WorkerMailer = (globalThis as unknown as { __bussolaMailer?: WorkerMailerTipo })
+    .__bussolaMailer
+  if (!WorkerMailer) throw new Error('Envio de e-mail indisponível neste servidor.')
   const mailer = await WorkerMailer.connect({
     host: 'smtp.gmail.com',
     port: 465,

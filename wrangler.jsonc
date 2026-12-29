@@ -4,7 +4,7 @@
   // Cloudflare (Workers → <worker> → Settings → Variables and Secrets); keep_vars preserva o que
   // foi cadastrado lá a cada publicação.
   "$schema": "node_modules/wrangler/config-schema.json",
-  "main": ".open-next/worker.js",
+  "main": "cloudflare/worker.ts",
   "name": "bussola-prod",
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
