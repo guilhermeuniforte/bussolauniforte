@@ -23,12 +23,15 @@ const cabecalhosSeguranca = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Na Cloudflare não há otimizador de imagens da Vercel; as imagens (logos) já vêm no tamanho certo.
+  images: { unoptimized: true },
   async headers() {
     return [{ source: '/:path*', headers: cabecalhosSeguranca }]
   },
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
+  // Desligados na Cloudflare (Módulo 49, D189): o adaptador OpenNext ainda não completa as telas
+  // pré-montadas do cacheComponents (entregava só o esqueleto). Sem ele, cada tela é montada pelo
+  // servidor a cada acesso; os <Suspense> continuam carregando em partes.
+  cacheComponents: false,
   // Importação de extratos de comissão (até 5.000 linhas) passa por Server Action.
   experimental: {
     serverActions: { bodySizeLimit: '3mb' },

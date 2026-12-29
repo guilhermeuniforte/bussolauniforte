@@ -365,3 +365,8 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
   (entende o pedido, ramos, nomes, apólice atual) e `documentos-servidor.ts` (busca e perguntas com
   botões); respostas `arquivos` e `escolher` no painel (Abrir, Baixar, Compartilhar); ferramenta
   `enviar_documento` da IA. Sem migration.
+- **28-29/12/2026 — Módulo 49 (hospedagem na Cloudflare, D189):** a Vercel pausou o projeto por
+  excesso de processamento. Next 16.5 + OpenNext; Workers `bussola-homolog` e `bussola-prod`;
+  publicação por `.github/workflows/publicar.yml`; `cacheComponents` desligado (telas dinâmicas);
+  CORS do R2 com os novos endereços; links dos e-mails e workflows apontando para a Cloudflare;
+  rotinas de faturas (só com trabalho) e Outlook (horário comercial) mais econômicas.

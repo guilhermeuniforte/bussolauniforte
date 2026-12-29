@@ -3,6 +3,10 @@ import { SCRIPT_TEMA } from '@/features/tema/tema'
 import { RegistrarServiceWorker } from '@/features/pwa/registrar-sw'
 import './globals.css'
 
+// Todas as telas são montadas pelo servidor a cada acesso (Módulo 49, D189: sem cacheComponents
+// na Cloudflare). Nada é pré-montado no build, que não tem as variáveis secretas.
+export const dynamic = 'force-dynamic'
+
 export const metadata: Metadata = {
   title: { default: 'Bússola', template: '%s · Bússola' },
   description: 'Gestão da corretora: clientes, apólices, renovações e comissões.',

@@ -6,7 +6,7 @@
  Navegador / app instalado (PWA)
             │  HTTPS
             ▼
- Vercel (Next.js 16)  ── telas, Server Actions, rotas /api ──┐
+ Cloudflare Workers (Next.js 16, OpenNext) ── telas, Server Actions, rotas /api ──┐
             │  sessão do usuário (RLS vale)                    │ adaptadores
             ▼                                                  ▼
  Supabase (São Paulo)                              Outlook / Microsoft Graph (M13)
@@ -23,7 +23,7 @@
 
 ## Princípios
 
-1. **O navegador nunca fala direto com e-mail ou IA.** Tudo passa pelo servidor na Vercel.
+1. **O navegador nunca fala direto com e-mail ou IA.** Tudo passa pelo servidor (Cloudflare Workers, D189).
 2. **O banco só devolve o que o usuário pode ver.** As consultas usam a sessão do usuário, então o
    RLS vale até para o assistente de IA. A chave secreta só é usada em rotinas do sistema.
 3. **Integrações trocáveis.** Storage, e-mail, IA e transcrição ficam atrás de interfaces em
@@ -35,8 +35,8 @@
 
 ## Ambientes e deploy
 
-- **Branch `main`** → produção (bussolauniforte.vercel.app + Supabase `bussola-v2-prod`).
-- **Outras branches** → preview da Vercel apontando para o Supabase `bussola-v2-homolog`
+- **Branch `main`** → produção (bussola-prod.guilhermeuniforte.workers.dev + Supabase `bussola-v2-prod`).
+- **Outras branches** → Worker de homologação (bussola-homolog) apontando para o Supabase `bussola-v2-homolog`
   (dados fictícios).
 - **Migrations:** criadas em `supabase/migrations/`, testadas na homologação, aplicadas em
   produção só depois da aprovação do módulo.

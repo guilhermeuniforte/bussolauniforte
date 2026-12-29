@@ -8,6 +8,8 @@ const eslintConfig = defineConfig([
   ...nextTs,
   prettier,
   globalIgnores([
+    '.open-next/**',
+    '.wrangler/**',
     '.next/**',
     'out/**',
     'build/**',
