@@ -20,6 +20,9 @@
     /(bexcluir|Bexcluir|ImgDuplicar|Exclusao|btnLogout|Incluir|btnEnviar|btnAlterar)/
   const AMP = String.fromCharCode(38)
   const S = (window.__bussolaSac = { rodando: true, parar: false })
+  // Se outra cópia do roteiro começar nesta aba, esta para (nunca duas emitindo ao mesmo tempo:
+  // o Excel do SAC é sempre o do último relatório emitido na sessão).
+  const substituido = () => window.__bussolaSac !== S
   const espera = (ms) => new Promise((r) => setTimeout(r, ms))
   const parse = (h) => new DOMParser().parseFromString(h, 'text/html')
   const semAcento = (t) =>
@@ -57,7 +60,7 @@
   const esperando = new Map()
   let config = null
   window.addEventListener('message', (e) => {
-    if (e.origin !== BUSSOLA) return
+    if (e.origin !== BUSSOLA || substituido()) return
     const m = e.data || {}
     if (m.tipo === 'pronto') S.janela = e.source
     if (m.tipo === 'config') config = m
@@ -250,7 +253,7 @@
       ? '&inicio=' + window.__bussolaPeriodo.inicio + '&fim=' + window.__bussolaPeriodo.fim
       : ''
     S.janela = window.open(BUSSOLA + '/configuracoes/sac?receber=1' + extra, 'bussola_sac')
-    for (let i = 0; i < 60 && !config; i++) {
+    for (let i = 0; i < 60 && !config && !substituido(); i++) {
       if (S.janela) S.janela.postMessage({ tipo: 'ola' }, BUSSOLA)
       await espera(1000)
     }
@@ -275,7 +278,7 @@
     for (const rel of config.relatorios) {
       const lista = rel.porPeriodo ? janelas(p.inicio, p.fim) : [{ inicio: p.fim, fim: p.fim }]
       for (const j of lista) {
-        if (S.parar) break
+        if (S.parar || substituido()) break
         const rotulo = rel.rotulo + ' · ' + (rel.porPeriodo ? br(j.inicio) + '–' + br(j.fim) : hoje)
         let linhas = null
         for (let tentativa = 1; tentativa <= 3 && !linhas; tentativa++) {
@@ -323,6 +326,7 @@
         } else S.mostrar(rotulo + ': ' + r.gravadas + ' linha(s) gravadas')
       }
     }
+    if (substituido()) return
     if (S.parar) {
       S.janela.postMessage({ tipo: 'erro', texto: 'interrompido pelo usuário' }, BUSSOLA)
       S.rodando = false
