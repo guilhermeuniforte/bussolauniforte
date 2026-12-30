@@ -385,3 +385,9 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
   `public/sac/atualizar.js` (favorito), `/configuracoes/sac` (receptor e histórico), telas
   `/comissoes` e `/comissoes/gestor`, aba "SAC" no cliente e na apólice. Testes: Vitest
   (`src/features/sac/protocolo.test.ts`) e pgTAP `modulo51_sac`.
+
+### Módulo 51b — desempenho da sincronização do SAC (30/12/2026)
+
+- No 2º bloco da carga inicial (jul–dez/2025) a sincronização estourou o tempo limite de 8 s do banco.
+- Migration `sac_desempenho`: índices pela numeração normalizada nas tabelas do SAC e a sincronização
+  só altera apólice/divisão de corretores quando algo mudou (menos escrita e menos auditoria).
