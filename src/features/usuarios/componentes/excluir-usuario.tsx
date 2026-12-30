@@ -14,11 +14,7 @@ import { consultarVinculos, excluirUsuario, type Vinculos } from '../acoes'
 const ROTULOS: [keyof Vinculos, string, string][] = [
   ['clientes', 'cliente na carteira', 'clientes na carteira'],
   ['apolices', 'apólice', 'apólices'],
-  ['comissoes', 'comissão', 'comissões'],
-  ['consorcios', 'consórcio/crédito', 'consórcios/créditos'],
-  ['oportunidades', 'oportunidade', 'oportunidades'],
   ['tarefas', 'tarefa', 'tarefas'],
-  ['sinistros', 'sinistro', 'sinistros'],
 ]
 
 export type OpcaoUsuario = { id: string; nome: string }
@@ -127,8 +123,7 @@ export function ExcluirUsuario({
                   ))}
                 </Select>
                 <p className="text-muted-foreground text-xs">
-                  Apólices, comissões (inclusive as já recebidas), consórcios, oportunidades,
-                  tarefas, sinistros, a carteira de clientes e os compromissos futuros com cliente
+                  Apólices, tarefas, a carteira de clientes e os compromissos futuros com cliente
                   passam a ser dele. Onde ele já participa, os percentuais são somados.
                 </p>
               </div>

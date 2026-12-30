@@ -16,9 +16,6 @@ export type ConexaoOutlook = {
   conectado_em: string
   ultima_sincronizacao: string | null
   ultimo_erro: string | null
-  emails_ativo: boolean
-  emails_desde: string | null
-  emails_ultima_leitura: string | null
 }
 
 const dataHora = (iso: string) =>
@@ -60,14 +57,6 @@ export function CartaoOutlook({ conexao }: { conexao: ConexaoOutlook | null }) {
           <div>
             <dt className="text-muted-foreground inline">Conta: </dt>
             <dd className="inline font-medium">{conexao.email}</dd>
-          </div>
-          <div>
-            <dt className="text-muted-foreground inline">Leitura de e-mails: </dt>
-            <dd className="inline">
-              {conexao.emails_ativo
-                ? `ligada desde ${conexao.emails_desde ? dataHora(conexao.emails_desde) : 'agora'}`
-                : 'desligada (conecte de novo para liberar)'}
-            </dd>
           </div>
           <div>
             <dt className="text-muted-foreground inline">Última sincronização: </dt>

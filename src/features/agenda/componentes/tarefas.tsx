@@ -44,8 +44,6 @@ export type LinhaTarefa = {
   status: string
   cliente_id: string | null
   apolice_id: string | null
-  oportunidade_id: string | null
-  operacao_id: string | null
   compromisso_id: string | null
   recorrencia: string
   recorrencia_ate: string | null
@@ -64,8 +62,6 @@ export type VinculoTarefa = Partial<{
   cliente_id: string
   cliente_nome: string
   apolice_id: string
-  oportunidade_id: string
-  operacao_id: string
   compromisso_id: string
   responsavel_id: string
 }>
@@ -151,8 +147,6 @@ function FormularioTarefa({
       {estado.erro && <Alert tom="erro">{estado.erro}</Alert>}
       <input type="hidden" name="cliente_id" value={cliente?.id ?? ''} />
       <input type="hidden" name="apolice_id" value={fixo('apolice_id')} />
-      <input type="hidden" name="oportunidade_id" value={fixo('oportunidade_id')} />
-      <input type="hidden" name="operacao_id" value={fixo('operacao_id')} />
       <input type="hidden" name="compromisso_id" value={fixo('compromisso_id')} />
       <div className="space-y-1.5">
         <Label htmlFor="titulo">O que fazer</Label>

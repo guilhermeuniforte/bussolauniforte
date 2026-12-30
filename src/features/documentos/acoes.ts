@@ -94,18 +94,6 @@ export async function registrarEnvio(
     await supabase.from('documentos').update({ apolice_id: d.apoliceId }).eq('id', d.documentoId)
     revalidatePath(`/apolices/${d.apoliceId}`)
   }
-  if (d.cotacaoId && !d.novaVersao) {
-    await supabase.from('documentos').update({ cotacao_id: d.cotacaoId }).eq('id', d.documentoId)
-    revalidatePath('/comercial', 'layout')
-  }
-  if (d.sinistroId && !d.novaVersao) {
-    await supabase.from('documentos').update({ sinistro_id: d.sinistroId }).eq('id', d.documentoId)
-    revalidatePath(`/sinistros/${d.sinistroId}`)
-  }
-  if (d.operacaoId && !d.novaVersao) {
-    await supabase.from('documentos').update({ operacao_id: d.operacaoId }).eq('id', d.documentoId)
-    revalidatePath(`/credito/${d.operacaoId}`)
-  }
   atualizar(d.clienteId)
   return { ok: true, versao: data }
 }

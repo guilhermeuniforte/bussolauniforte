@@ -7,24 +7,17 @@ import { z } from 'zod'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { CabecalhoPagina } from '@/components/padroes/cabecalho-pagina'
-import { CarregandoLista, EstadoVazio } from '@/components/padroes/estados'
+import { CarregandoLista } from '@/components/padroes/estados'
 import { AbasFicha } from '@/features/clientes/componentes/abas-ficha'
-import { ListaSinistros } from '@/features/sinistros/componentes/lista-sinistros'
-import { buscarSinistros } from '@/features/sinistros/dados'
-import { ComercialCliente } from '@/features/comercial/componentes/comercial-cliente'
-import { buscarFunil } from '@/features/comercial/dados'
 import { ListaTarefas } from '@/features/agenda/componentes/tarefas'
 import { listarTarefas } from '@/features/agenda/dados'
 import { hojeIso, somarDias } from '@/features/agenda/esquemas'
-import { CreditoCliente } from '@/features/credito/componentes/credito-cliente'
-import { buscarOperacoes } from '@/features/credito/dados'
 import { AvisoSalvo } from '@/features/clientes/componentes/aviso-salvo'
 import { BensCliente } from '@/features/clientes/componentes/bens-cliente'
 import { ContatosCliente } from '@/features/clientes/componentes/contatos-cliente'
 import { DadosCliente } from '@/features/clientes/componentes/dados-cliente'
 import { ApolicesCliente } from '@/features/apolices/componentes/apolices-cliente'
 import { buscarApolices } from '@/features/apolices/dados'
-import { FinanceiroCliente } from '@/features/financeiro/componentes/financeiro-cliente'
 import { DocumentosCliente } from '@/features/documentos/componentes/documentos-cliente'
 import { buscarDocumentos, listarTipos } from '@/features/documentos/dados'
 import { EnderecosCliente } from '@/features/clientes/componentes/enderecos-cliente'
@@ -57,13 +50,8 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
     documentos,
     tiposDocumento,
     apolices,
-    parcelasFin,
-    comissoesFin,
-    funil,
-    operacoes,
     tarefasCliente,
     corretoresTarefa,
-    sinistrosCliente,
     corretoresCliente,
   ] = await Promise.all([
     supabase
@@ -96,13 +84,8 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
     buscarDocumentos(supabase, { cliente: id, limite: 200 }),
     listarTipos(supabase),
     buscarApolices(supabase, { cliente: id, limite: 200 }),
-    supabase.rpc('buscar_parcelas', { p_cliente: id, p_limite: 500 }),
-    supabase.rpc('buscar_comissoes', { p_cliente: id, p_limite: 500 }),
-    buscarFunil(supabase, { cliente: id, concluidasDesde: '2000-01-01' }),
-    buscarOperacoes(supabase, { cliente: id }),
     listarTarefas(supabase, { cliente: id, concluidasDesde: somarDias(hojeIso(), -30) }),
     listarCorretores(supabase),
-    buscarSinistros(supabase, { cliente: id }),
     corretoresDoCliente(supabase, id),
     // LGPD: abrir a ficha fica registrado na auditoria.
     supabase.rpc('registrar_acesso', {
@@ -200,19 +183,6 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
             conteudo: <ApolicesCliente clienteId={id} apolices={apolices.linhas} />,
           },
           {
-            valor: 'comercial',
-            rotulo: 'Prospecções',
-            contador:
-              funil.filter((l) => !['ganha', 'perdida'].includes(l.etapa)).length || undefined,
-            conteudo: <ComercialCliente clienteId={id} linhas={funil} />,
-          },
-          {
-            valor: 'credito',
-            rotulo: 'Consórcios',
-            contador: operacoes.length || undefined,
-            conteudo: <CreditoCliente clienteId={id} linhas={operacoes} />,
-          },
-          {
             valor: 'documentos',
             rotulo: 'Documentos',
             contador: documentos.total,
@@ -222,18 +192,6 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
                 documentos={documentos.linhas}
                 tipos={tiposDocumento}
                 ehAdmin={ehAdmin}
-              />
-            ),
-          },
-          {
-            valor: 'financeiro',
-            rotulo: 'Financeiro',
-            contador:
-              (parcelasFin.data ?? []).filter((p) => p.status === 'atrasada').length || undefined,
-            conteudo: (
-              <FinanceiroCliente
-                parcelas={parcelasFin.data ?? []}
-                comissoes={comissoesFin.data ?? []}
               />
             ),
           },
@@ -258,33 +216,6 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
                   vinculo={{ cliente_id: id, cliente_nome: cliente.nome }}
                   compacta
                   ehAdmin={ehAdmin}
-                />
-              </div>
-            ),
-          },
-          {
-            valor: 'sinistros',
-            rotulo: 'Sinistros',
-            contador:
-              sinistrosCliente.filter(
-                (x) => !['indenizado', 'negado', 'encerrado'].includes(x.etapa),
-              ).length || undefined,
-            conteudo: (
-              <div className="space-y-3">
-                <div className="flex justify-end">
-                  <Button asChild size="sm">
-                    <Link href={`/sinistros/novo?cliente=${id}`}>Registrar sinistro</Link>
-                  </Button>
-                </div>
-                <ListaSinistros
-                  linhas={sinistrosCliente}
-                  mostrarCliente={false}
-                  vazio={
-                    <EstadoVazio
-                      titulo="Nenhum sinistro"
-                      descricao="Os sinistros deste cliente aparecem aqui."
-                    />
-                  }
                 />
               </div>
             ),

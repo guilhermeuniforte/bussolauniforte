@@ -35,8 +35,6 @@ async function Conteudo({ searchParams }: { searchParams: Params }) {
       inicial.tipo = 'visita'
     }
   }
-  const oportunidade = uuid(p.oportunidade)
-  if (oportunidade) inicial.oportunidade_id = oportunidade
   return (
     <FormularioCompromisso id={null} inicial={inicial} pessoas={pessoas} usuarioId={perfil.id} />
   )

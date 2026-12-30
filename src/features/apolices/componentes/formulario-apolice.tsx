@@ -59,7 +59,6 @@ export type ValoresIniciaisApolice = Partial<{
   percentual_comissao: number | null
   percentual_parceiro: number
   apolice_anterior_id: string | null
-  oportunidade_id: string | null
   observacoes: string | null
   corretores: { corretor_id: string; percentual: number }[]
 }>
@@ -361,7 +360,6 @@ export function FormularioApolice({
           {cliente && <span className="text-muted-foreground font-normal">· {cliente.nome}</span>}
         </h2>
         <input type="hidden" name="apolice_anterior_id" value={inicial.apolice_anterior_id ?? ''} />
-        <input type="hidden" name="oportunidade_id" value={inicial.oportunidade_id ?? ''} />
         <div className="grid gap-4 sm:grid-cols-3">
           <CampoSelecao
             nome="seguradora_id"

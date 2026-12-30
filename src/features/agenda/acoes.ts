@@ -153,7 +153,6 @@ export async function salvarCompromisso(
     link: d.data.link,
     descricao: d.data.descricao,
     cliente_id: privado ? null : d.data.cliente_id,
-    oportunidade_id: privado ? null : d.data.oportunidade_id,
     lembrete_minutos: d.data.lembrete_minutos,
   }
   const supabase = await criarClienteServidor()

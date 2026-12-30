@@ -1,6 +1,5 @@
 import 'server-only'
 import { z } from 'zod'
-import { competenciaDoMes } from '@/features/faturamento/periodo'
 import type { criarClienteServidor } from '@/lib/supabase/cliente-servidor'
 import { RAMOS, type TipoDocumentoPedido } from './documentos'
 
@@ -65,8 +64,7 @@ export function criarFerramentas(comando: (frase: string) => Promise<unknown>): 
       descricao:
         'Executa um comando pronto do sistema e devolve o resultado. Use para: "resumo do dia", ' +
         '"minhas tarefas de hoje" / "tarefas atrasadas" / "tarefas da semana", "agenda de hoje" / ' +
-        '"agenda da semana", "renovações do mês" / "renovações da semana", "parcelas atrasadas", ' +
-        '"sinistros abertos", "oportunidades", "comissão do mês", "metas".',
+        '"agenda da semana", "vencimentos do mês" (apólices que vencem), "metas".',
       entrada: z.object({ frase: z.string().trim().min(2).max(200) }),
       executar: async (_s, e: { frase: string }) => comando(e.frase),
     },
@@ -102,17 +100,12 @@ export function criarFerramentas(comando: (frase: string) => Promise<unknown>): 
       nome: 'detalhes_cliente',
       descricao:
         'Tudo de um cliente pelo id: apólices (seguradora com os telefones de assistência 24h, ramo, ' +
-        'número, vigência, prêmio, comissão), renovações, sinistros abertos e casos em andamento. ' +
+        'número, vigência, prêmio, comissão). ' +
         'Para "assistência 24h", "0800", "guincho" ou "socorro" do seguro do cliente, responda com ' +
         'os telefones da seguradora de cada apólice vigente. Link da ficha: /clientes/<id>.',
       entrada: z.object({ cliente_id: z.uuid() }),
       executar: async (s, e: { cliente_id: string }) => {
-        const [
-          { data: cliente },
-          { data: apolices, error: erroApolices },
-          { data: sinistros },
-          { data: andamentos },
-        ] = await Promise.all([
+        const [{ data: cliente }, { data: apolices, error: erroApolices }] = await Promise.all([
           s
             .from('clientes')
             .select(
@@ -123,24 +116,11 @@ export function criarFerramentas(comando: (frase: string) => Promise<unknown>): 
           s
             .from('apolices')
             .select(
-              'id, numero_apolice, tipo, inicio_vigencia, fim_vigencia, premio_total, percentual_comissao, cancelada_em, seguradoras(nome, telefones_uteis(descricao, numero, ordem)), ramos(nome), renovacoes!renovacoes_apolice_id_fkey(etapa)',
+              'id, numero_apolice, tipo, inicio_vigencia, fim_vigencia, premio_total, percentual_comissao, cancelada_em, seguradoras(nome, telefones_uteis(descricao, numero, ordem)), ramos(nome)',
             )
             .eq('cliente_id', e.cliente_id)
             .order('fim_vigencia', { ascending: false })
             .limit(40),
-          s
-            .from('sinistros')
-            .select('id, numero_sinistro, etapa, data_ocorrencia, descricao')
-            .eq('cliente_id', e.cliente_id)
-            .is('concluido_em', null)
-            .limit(10),
-          s
-            .from('andamentos')
-            .select('id, tipo, titulo, situacao, ultimo_movimento_em')
-            .eq('cliente_id', e.cliente_id)
-            .eq('situacao', 'aberto')
-            .order('ultimo_movimento_em', { ascending: false })
-            .limit(10),
         ])
         if (!cliente) return { erro: 'Cliente não encontrado (ou sem acesso).' }
         // Não esconder falha de consulta como "sem apólice".
@@ -149,11 +129,6 @@ export function criarFerramentas(comando: (frase: string) => Promise<unknown>): 
         return {
           cliente: { ...cliente, corretores: cor.get(cliente.id) ?? null },
           apolices,
-          sinistros_abertos: (sinistros ?? []).map((x) => ({
-            ...x,
-            descricao: x.descricao?.slice(0, 200) ?? null,
-          })),
-          em_andamento: andamentos,
         }
       },
     },
@@ -214,94 +189,6 @@ export function criarFerramentas(comando: (frase: string) => Promise<unknown>): 
           .limit(5)
         if (error) throw new Error('Não consegui buscar os telefones da seguradora.')
         return linhas
-      },
-    },
-    {
-      nome: 'renovacoes_proximas',
-      descricao:
-        'Apólices que vencem nos próximos N dias (até 366), da mais próxima à mais distante, com ' +
-        'etapa da renovação, corretores e último andamento.',
-      entrada: z.object({ dias: z.number().int().min(1).max(366).default(90) }),
-      executar: async (s, e: { dias: number }) => {
-        const { data: linhas, error } = await s.rpc('renovacoes_proximas', { p_dias: e.dias })
-        if (error) throw new Error('Não consegui ler as renovações.')
-        return (linhas ?? []).map((l) => ({
-          cliente: l.cliente_nome,
-          cliente_id: l.cliente_id,
-          ramo: l.ramo,
-          seguradora: l.seguradora,
-          numero: l.numero_apolice,
-          vence: l.fim_vigencia,
-          dias: l.dias,
-          etapa: l.etapa,
-          corretores: l.corretores,
-          ultimo: l.ultimo_resumo,
-        }))
-      },
-    },
-    {
-      nome: 'faturas_do_mes',
-      descricao:
-        'Faturas das apólices de transporte (abertas/averbáveis) de um mês de envio (aaaa-mm; a ' +
-        'fatura de dezembro é a das averbações de novembro). Situação: pendente (falta enviar), ' +
-        'enviada ou dispensada (sem movimento). Valores em R$.',
-      entrada: z.object({
-        mes: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, 'Mês no formato aaaa-mm.'),
-        situacao: z.enum(['pendente', 'enviada', 'dispensada']).optional(),
-      }),
-      executar: async (s, e: { mes: string; situacao?: string }) => {
-        const { data: linhas, error } = await s.rpc('faturas_do_mes', {
-          p_competencia: competenciaDoMes(e.mes),
-        })
-        if (error) throw new Error('Não consegui ler as faturas.')
-        return (linhas ?? [])
-          .filter((l) => !e.situacao || l.situacao === e.situacao)
-          .map((l) => ({
-            cliente: l.cliente_nome,
-            cliente_id: l.cliente_id,
-            numero: l.numero_apolice,
-            seguradora: l.seguradora,
-            ramo: l.ramo,
-            corretores: l.corretores,
-            situacao: l.situacao,
-            enviada_em: l.enviada_em,
-            valor: l.valor,
-          }))
-      },
-    },
-    {
-      nome: 'em_andamento',
-      descricao:
-        'Casos abertos em andamento (endosso, renovação, cotação ou sinistro) com o resumo do ' +
-        'último movimento. Link: /andamentos.',
-      entrada: z.object({
-        tipo: z.enum(['endosso', 'renovacao', 'cotacao', 'sinistro']).optional(),
-      }),
-      executar: async (s, e: { tipo?: string }) => {
-        let q = s
-          .from('andamentos')
-          .select(
-            'id, tipo, titulo, ultimo_movimento_em, clientes(nome), andamento_movimentos(resumo, quando)',
-          )
-          .eq('situacao', 'aberto')
-          .order('ultimo_movimento_em', { ascending: false })
-          .limit(40)
-        if (e.tipo) q = q.eq('tipo', e.tipo)
-        const { data: linhas, error } = await q
-        if (error) throw new Error('Não consegui ler os casos em andamento.')
-        return (linhas ?? []).map((l) => {
-          const movs = (
-            (l.andamento_movimentos ?? []) as { resumo: string; quando: string }[]
-          ).sort((a, b) => b.quando.localeCompare(a.quando))
-          return {
-            tipo: l.tipo,
-            titulo: l.titulo,
-            cliente: (l.clientes as { nome: string } | null)?.nome ?? null,
-            ultimo_em: l.ultimo_movimento_em,
-            ultimo: movs[0]?.resumo?.slice(0, 200) ?? null,
-            movimentos: movs.length,
-          }
-        })
       },
     },
     {
@@ -380,8 +267,8 @@ export function criarFerramentas(comando: (frase: string) => Promise<unknown>): 
     {
       nome: 'abrir_tela',
       descricao:
-        'Abre uma tela do sistema. Exemplos: /clientes/<id>, /apolices/<id>, /renovacoes, ' +
-        '/faturamento, /andamentos, /sinistros, /agenda, /tarefas, /financeiro, /comercial.',
+        'Abre uma tela do sistema. Exemplos: /clientes/<id>, /apolices/<id>, /agenda, /metas, ' +
+        '/clientes/aniversariantes, /configuracoes.',
       entrada: z.object({
         href: z.string().regex(/^\/[a-z0-9/_?=&-]*$/i, 'Caminho do sistema, começando por /.'),
       }),
@@ -395,7 +282,7 @@ export function sistemaJarvis(p: { nome: string; hoje: string; papel: string }) 
   return [
     'Você é o Jarvis, assistente do Bússola, o sistema da corretora de seguros que trabalha em',
     'co-corretagem com a Uniforte Seguros (transporte de cargas, auto, frota, vida, empresarial,',
-    'garantia, consórcio, crédito etc.).',
+    'garantia etc.).',
     `Quem está falando: ${p.nome} (${p.papel}). Hoje é ${p.hoje} (fuso de São Paulo).`,
     '',
     'Regras:',

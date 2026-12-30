@@ -10,10 +10,8 @@ export const ABAS_CADASTROS = [
   { href: '/cadastros/produtos', rotulo: 'Produtos' },
   { href: '/cadastros/parceiros', rotulo: 'Parceiros' },
   { href: '/cadastros/corretores', rotulo: 'Corretores' },
-  { href: '/cadastros/comissoes', rotulo: 'Comissões' },
-  { href: '/cadastros/instituicoes-produtos', rotulo: 'Consórcios: instituições e produtos' },
+  { href: '/cadastros/comissoes', rotulo: 'Regras de comissão' },
   { href: '/cadastros/tipos-documento', rotulo: 'Tipos de documento' },
-  { href: '/cadastros/leitura-emails', rotulo: 'Leitura de e-mails' },
 ]
 
 /** Abas em pílula dos cadastros (rolam na horizontal no celular). */

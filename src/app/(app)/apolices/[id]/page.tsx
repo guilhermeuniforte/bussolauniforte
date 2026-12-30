@@ -1,20 +1,13 @@
 import { Suspense } from 'react'
 import { notFound } from 'next/navigation'
-import Link from 'next/link'
-import { Button } from '@/components/ui/button'
 import type { Metadata } from 'next'
 import { z } from 'zod'
-import { SituacaoRenovacao } from '@/features/renovacoes/componentes/situacao-renovacao'
-import { FinanceiroApolice } from '@/features/financeiro/componentes/financeiro-apolice'
-import { formatarData } from '@/lib/formatadores'
+
 import { Badge } from '@/components/ui/badge'
 import { CabecalhoPagina } from '@/components/padroes/cabecalho-pagina'
 import { CarregandoLista, EstadoVazio } from '@/components/padroes/estados'
 import { LinhaDoTempo } from '@/components/padroes/linha-do-tempo'
 import { AcoesApolice } from '@/features/apolices/componentes/acoes-apolice'
-import { FaturamentoApolice } from '@/features/apolices/componentes/averbacoes-apolice'
-import { linhasDeFaturamento } from '@/features/apolices/faturamento-apolice'
-import { parcelaAberta } from '@/features/financeiro/esquemas'
 import { EndossosApolice } from '@/features/apolices/componentes/endossos-apolice'
 import { ItensCoberturas } from '@/features/apolices/componentes/itens-coberturas'
 import { ResumoApolice } from '@/features/apolices/componentes/resumo-apolice'
@@ -26,8 +19,6 @@ import {
   type TipoEndosso,
 } from '@/features/apolices/esquemas'
 import { AbasFicha } from '@/features/clientes/componentes/abas-ficha'
-import { ListaSinistros } from '@/features/sinistros/componentes/lista-sinistros'
-import { buscarSinistros } from '@/features/sinistros/dados'
 import { AvisoSalvo } from '@/features/clientes/componentes/aviso-salvo'
 import { contextoClientes } from '@/features/clientes/dados'
 import { EnvioDocumentos } from '@/features/documentos/componentes/envio-documentos'
@@ -45,9 +36,6 @@ const OBJETO: Record<string, string> = {
   endossos: 'Endosso',
   itens_apolice: 'Item',
   coberturas: 'Cobertura',
-  averbacoes: 'Faturamento',
-  parcelas: 'Parcela',
-  comissoes: 'Comissão',
 }
 const VERBO: Record<string, string> = {
   insert: 'incluído(a)',
@@ -73,21 +61,14 @@ async function Detalhe({ params }: { params: Promise<{ id: string }> }) {
     itens,
     coberturas,
     endossos,
-    averbacoes,
     bens,
     documentos,
     tipos,
     historico,
     renovacao,
     anterior,
-    acompanhamento,
-    parcelasFin,
-    comissoesFin,
-    sinistros,
     telefonesSeguradora,
     telefonesUniforte,
-    faturasDaApolice,
-    parcelasDasFaturas,
   ] = await Promise.all([
     supabase.from('itens_apolice').select('*').eq('apolice_id', id).order('criado_em'),
     supabase.from('coberturas').select('*').eq('apolice_id', id).order('criado_em'),
@@ -96,11 +77,6 @@ async function Detalhe({ params }: { params: Promise<{ id: string }> }) {
       .select('*')
       .eq('apolice_id', id)
       .order('criado_em', { ascending: false }),
-    supabase
-      .from('averbacoes')
-      .select('*')
-      .eq('apolice_id', id)
-      .order('competencia', { ascending: false }),
     supabase
       .from('bens')
       .select('id, descricao, tipo, placa, dados')
@@ -124,40 +100,13 @@ async function Detalhe({ params }: { params: Promise<{ id: string }> }) {
           .eq('id', a.apolice_anterior_id)
           .maybeSingle()
       : Promise.resolve({ data: null }),
-    supabase.from('renovacoes').select('id, etapa').eq('apolice_id', id).maybeSingle(),
-    supabase.rpc('buscar_parcelas', { p_apolice: id }),
-    supabase.rpc('buscar_comissoes', { p_apolice: id }),
-    buscarSinistros(supabase, { apolice: id }),
     telefonesDaSeguradora(supabase, a.seguradora_id),
     a.ramos?.grupo === 'transportes'
       ? telefonesDaUniforte(supabase).then((t) => t.atendimento)
       : Promise.resolve([]),
-    supabase
-      .from('faturas')
-      .select(
-        'id, competencia, situacao, enviada_em, enviada_por_nome, valor, vencimento_boleto, email_link, divergencia, divergencia_referencia, divergencia_conferida_em',
-      )
-      .eq('apolice_id', id),
-    supabase
-      .from('parcelas')
-      .select('id, averbacao_id, status, vencimento, valor, data_pagamento')
-      .eq('apolice_id', id)
-      .not('averbacao_id', 'is', null),
   ])
 
   const situacao = calcularSituacao(a, !!renovacao.data)
-  const linhasFaturamento =
-    a.tipo === 'aberta_averbavel'
-      ? linhasDeFaturamento({
-          inicio: a.inicio_vigencia,
-          fim: a.fim_vigencia,
-          hoje: new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' }),
-          percentualApolice: a.percentual_comissao,
-          faturas: faturasDaApolice.data ?? [],
-          averbacoes: averbacoes.data ?? [],
-          parcelas: parcelasDasFaturas.data ?? [],
-        })
-      : []
   const numero = (x: { numero_apolice: string | null; numero_proposta: string | null } | null) =>
     x
       ? (x.numero_apolice ?? (x.numero_proposta ? `proposta ${x.numero_proposta}` : 'sem número'))
@@ -181,7 +130,6 @@ async function Detalhe({ params }: { params: Promise<{ id: string }> }) {
     ...b,
     dados: (b.dados ?? {}) as Record<string, unknown>,
   }))
-  const aberta = a.tipo === 'aberta_averbavel'
 
   return (
     <div className="space-y-6">
@@ -212,11 +160,6 @@ async function Detalhe({ params }: { params: Promise<{ id: string }> }) {
       />
       <div className="flex flex-wrap items-center gap-2">
         <Badge tom={TOM_SITUACAO[situacao]}>{SITUACOES_APOLICE[situacao]}</Badge>
-        <SituacaoRenovacao
-          apoliceId={id}
-          renovacao={acompanhamento.data ?? null}
-          podeAcompanhar={!renovacao.data && situacao !== 'cancelada' && situacao !== 'proposta'}
-        />
       </div>
       <AbasFicha
         abas={[
@@ -283,69 +226,6 @@ async function Detalhe({ params }: { params: Promise<{ id: string }> }) {
                 coberturas={coberturas.data ?? []}
                 bens={bensOpcoes}
               />
-            ),
-          },
-          ...(aberta
-            ? [
-                {
-                  valor: 'averbacoes',
-                  rotulo: 'Faturamento',
-                  contador: linhasFaturamento.filter(
-                    (l) => l.situacao === 'enviada' || l.situacao === 'pendente',
-                  ).length,
-                  conteudo: (
-                    <FaturamentoApolice
-                      apoliceId={id}
-                      linhas={linhasFaturamento}
-                      percentualPadrao={a.percentual_comissao}
-                    />
-                  ),
-                },
-              ]
-            : []),
-          {
-            valor: 'parcelas',
-            rotulo: 'Parcelas e comissões',
-            contador: (parcelasFin.data ?? []).filter((p) => parcelaAberta(p.status)).length,
-            conteudo: (
-              <FinanceiroApolice
-                apolice={{
-                  id,
-                  inicio: formatarData(a.inicio_vigencia),
-                  cancelada: !!a.cancelada_em,
-                  hoje: new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo' }).format(
-                    new Date(),
-                  ),
-                }}
-                parcelas={parcelasFin.data ?? []}
-                comissoes={comissoesFin.data ?? []}
-              />
-            ),
-          },
-          {
-            valor: 'sinistros',
-            rotulo: 'Sinistros',
-            contador:
-              sinistros.filter((x) => !['indenizado', 'negado', 'encerrado'].includes(x.etapa))
-                .length || undefined,
-            conteudo: (
-              <div className="space-y-3">
-                <div className="flex justify-end">
-                  <Button asChild size="sm">
-                    <Link href={`/sinistros/novo?apolice=${id}`}>Registrar sinistro</Link>
-                  </Button>
-                </div>
-                <ListaSinistros
-                  linhas={sinistros}
-                  mostrarCliente={false}
-                  vazio={
-                    <EstadoVazio
-                      titulo="Nenhum sinistro nesta apólice"
-                      descricao="Registre aqui quando o cliente comunicar uma ocorrência."
-                    />
-                  }
-                />
-              </div>
             ),
           },
           {

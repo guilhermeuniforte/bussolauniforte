@@ -48,17 +48,13 @@ describe('datas e horas', () => {
 describe('interpretar', () => {
   it('consultas', () => {
     expect(i('Renovações desta semana')).toMatchObject({
-      tipo: 'renovacoes',
+      tipo: 'vencimentos',
       periodo: { ate: '2026-12-13' },
     })
-    expect(i('quais apólices vencem este mês?')).toMatchObject({ tipo: 'renovacoes' })
-    expect(i('parcelas atrasadas')).toEqual({ tipo: 'parcelas_atrasadas' })
+    expect(i('quais apólices vencem este mês?')).toMatchObject({ tipo: 'vencimentos' })
     expect(i('minhas tarefas de hoje')).toEqual({ tipo: 'tarefas', filtro: 'hoje' })
     expect(i('tarefas atrasadas')).toEqual({ tipo: 'tarefas', filtro: 'atrasadas' })
     expect(i('agenda de amanhã')).toMatchObject({ tipo: 'agenda', periodo: { de: '2026-12-08' } })
-    expect(i('sinistros em andamento')).toEqual({ tipo: 'sinistros' })
-    expect(i('como está o funil')).toEqual({ tipo: 'oportunidades' })
-    expect(i('quanto vou receber de comissão')).toEqual({ tipo: 'comissao_mes' })
     expect(i('Como estão minhas metas?')).toEqual({ tipo: 'metas' })
     expect(i('Bom dia!')).toEqual({ tipo: 'resumo' })
     expect(i('ajuda')).toEqual({ tipo: 'ajuda' })
@@ -110,11 +106,7 @@ describe('interpretar', () => {
     })
   })
   it('navegação', () => {
-    expect(i('abrir financeiro')).toEqual({
-      tipo: 'navegar',
-      href: '/financeiro',
-      rotulo: 'Financeiro',
-    })
+    expect(i('abrir metas')).toMatchObject({ tipo: 'navegar', href: '/metas' })
     expect(i('novo cliente')).toEqual({
       tipo: 'navegar',
       href: '/clientes/novo',
@@ -147,7 +139,6 @@ describe('roteamento regras × IA (Módulo 15.2)', () => {
     expect(ia('xpto qualquer coisa')).toBe(true)
   })
   it('comando curto e direto fica nas regras (sem custo)', () => {
-    expect(ia('sinistros abertos')).toBe(false)
     expect(ia('renovações do mês')).toBe(false)
     expect(ia('minhas tarefas de hoje')).toBe(false)
     expect(ia('criar tarefa ligar para o cliente amanhã às 10h')).toBe(false)
@@ -168,7 +159,7 @@ describe('documentos da apólice (Módulo 48)', () => {
     expect(i('criar tarefa enviar a apólice do Marcos amanhã')).toMatchObject({
       tipo: 'criar_tarefa',
     })
-    expect(i('renovações desta semana')).toMatchObject({ tipo: 'renovacoes' })
+    expect(i('renovações desta semana')).toMatchObject({ tipo: 'vencimentos' })
     expect(i('Qual o 0800 da Porto?')).toMatchObject({ tipo: 'telefones' })
   })
 })

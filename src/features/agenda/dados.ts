@@ -69,7 +69,7 @@ export async function carregarCompromisso(supabase: Cliente, id: string) {
   const { data } = await supabase
     .from('compromissos')
     .select(
-      '*, dono:perfis!compromissos_dono_id_fkey(id, nome), clientes(id, nome), oportunidades(id, titulo), compromisso_participantes(usuario_id, perfis(id, nome))',
+      '*, dono:perfis!compromissos_dono_id_fkey(id, nome), clientes(id, nome), compromisso_participantes(usuario_id, perfis(id, nome))',
     )
     .eq('id', id)
     .maybeSingle()

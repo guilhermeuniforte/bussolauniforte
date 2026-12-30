@@ -6,13 +6,7 @@ import { z } from 'zod'
 import { obterUsuarioAtual } from '@/features/auth/sessao'
 import { errosPorCampo } from '@/features/auth/esquemas'
 import { criarClienteServidor } from '@/lib/supabase/cliente-servidor'
-import {
-  apoliceSchema,
-  averbacaoSchema,
-  coberturaSchema,
-  endossoSchema,
-  itemSchema,
-} from './esquemas'
+import { apoliceSchema, coberturaSchema, endossoSchema, itemSchema } from './esquemas'
 
 export type EstadoApolice = { ok?: boolean; erro?: string; campos?: Record<string, string> }
 
@@ -62,16 +56,6 @@ export async function salvarApolice(
   // Renovação: copia os itens e coberturas ativos da apólice anterior (pode ajustar depois).
   if (!id && dados.apolice_anterior_id && formData.get('copiar_itens') === 'on') {
     await copiarItens(supabase, dados.apolice_anterior_id, apoliceId)
-  }
-
-  // Veio de uma oportunidade do funil (Módulo 9): marca como ganha e liga à apólice.
-  const oportunidade = formData.get('oportunidade_id')
-  if (!id && typeof oportunidade === 'string' && z.uuid().safeParse(oportunidade).success) {
-    await supabase.rpc('ganhar_oportunidade', {
-      p_oportunidade: oportunidade,
-      p_apolice: apoliceId,
-    })
-    revalidatePath('/comercial', 'layout')
   }
 
   atualizar(apoliceId, dados.cliente_id)
@@ -177,7 +161,6 @@ export async function buscarApolicesRapido(termo: string) {
 const PARTES = {
   itens_apolice: itemSchema,
   coberturas: coberturaSchema,
-  averbacoes: averbacaoSchema,
 } as const
 export type ParteApolice = keyof typeof PARTES
 
@@ -207,16 +190,7 @@ export async function salvarParte(
   const { error } = id
     ? await tabela.update(registro as never).eq('id', id)
     : await tabela.insert(registro as never)
-  if (error) {
-    if (parte === 'averbacoes' && error.code === '23505')
-      return { erro: 'Já existe averbação para essa competência.' }
-    return {
-      erro:
-        error.code === '23514' && parte === 'averbacoes'
-          ? 'Averbação só vale para apólice aberta.'
-          : mensagem(error.code),
-    }
-  }
+  if (error) return { erro: mensagem(error.code) }
   atualizar(apoliceId)
   return { ok: true }
 }

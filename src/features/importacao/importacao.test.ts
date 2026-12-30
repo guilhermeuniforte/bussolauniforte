@@ -11,7 +11,6 @@ import {
 } from './planilha'
 import {
   cepForaDaUf,
-  chaveResolucao,
   conferir,
   dividirIgual,
   sugerirCorretor,
@@ -136,12 +135,9 @@ const CTX: ContextoImportacao = {
   ],
   ramos: [{ id: 'r-auto', nome: 'Auto' }],
   corretores: [{ id: 'u-gui', nome: 'Guilherme Gomes Ferreira' }],
-  instituicoes: [],
-  produtos: [],
   parceiroId: 'p-uni',
   dePara: [{ tipo: 'ramo', origem: 'AUTOMOVEL', acao: 'mapear', destino_id: 'r-auto' }],
   apolices: [],
-  contratos: [],
   clientes: [],
   emails: [],
 }
@@ -223,14 +219,10 @@ describe('conferência', () => {
   const r = lerPlanilhaUniforte(MATRIZ)
   if (!r.ok) throw new Error(r.erro)
 
-  it('aponta pendências e trava o que não tem correspondente', () => {
+  it('aponta pendências e deixa consórcios de fora', () => {
     const c = conferir(r.linhas, CTX, {}, {}, '2026-12-07')
-    const ana = c.pendencias.find((p) => p.origem === 'ANA PAULA LOPES')
-    expect(ana).toMatchObject({ tipo: 'corretor', resolvida: false, bloqueia: true })
-    expect(c.pendencias.find((p) => p.tipo === 'instituicao')).toMatchObject({
-      resolvida: false,
-      bloqueia: false,
-    })
+    // Ana só aparece na linha do consórcio, que fica de fora: não vira pendência.
+    expect(c.pendencias.find((p) => p.origem === 'ANA PAULA LOPES')).toBeUndefined()
     const [auto, cons, canc] = c.linhas
     expect(auto.situacao).toBe('nova')
     expect(auto.item?.apolice).toMatchObject({
@@ -238,34 +230,9 @@ describe('conferência', () => {
       ramo_id: 'r-auto',
       percentual_parceiro: 50,
     })
-    expect(cons.situacao).toBe('pendente')
-    expect(cons.motivos).toContain('Informe o valor da carta (a planilha não traz).')
-    expect(cons.cepSuspeito).toBe(true)
+    expect(cons.situacao).toBe('fora')
+    expect(cons.motivos[0]).toMatch(/Consórcios/)
     expect(canc.situacao).toBe('fora')
-  })
-
-  it('com as escolhas da tela, monta o consórcio (parte sem usuário vai para a Uniforte)', () => {
-    const c = conferir(
-      r.linhas,
-      CTX,
-      { [chaveResolucao('corretor', 'ANA PAULA LOPES')]: { acao: 'parceiro' } },
-      { 3: { valorCarta: 50000, cep: '34710-220' } },
-      '2026-12-07',
-    )
-    const cons = c.linhas[1]
-    expect(cons.situacao).toBe('nova')
-    expect(cons.cepSuspeito).toBe(false)
-    expect(cons.item?.consorcio).toMatchObject({
-      valor_carta: 50000,
-      percentual_comissao: 3.99,
-      meses_comissao: 7,
-      percentual_parceiro: 70,
-      prazo_meses: 80,
-      instituicao_id: null,
-      instituicao_nome: 'Porto consorcio bh',
-    })
-    expect(cons.item?.corretores).toEqual([{ corretor_id: 'u-gui', percentual: 30 }])
-    expect(cons.item?.consorcio?.observacoes).toContain('ANA PAULA LOPES 30%')
   })
 
   it('apólice já cadastrada fica de fora e e-mail repetido pode ser limpo', () => {

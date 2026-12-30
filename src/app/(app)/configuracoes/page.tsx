@@ -9,7 +9,6 @@ import {
   FileSpreadsheet,
   Palette,
   Phone,
-  ShieldAlert,
   Sparkles,
   UserRound,
   Users,
@@ -95,12 +94,6 @@ async function Conteudo() {
           titulo="Anexos do SAC"
           texto="Traz os anexos das apólices do SacWeb para a Bússola"
           icone={FileSpreadsheet}
-        />
-        <Atalho
-          href="/sinistros/configuracao"
-          titulo="Sinistros: tipos e checklist"
-          texto="Documentos pedidos em cada tipo de sinistro"
-          icone={ShieldAlert}
         />
         {admin && (
           <>

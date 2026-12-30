@@ -4,16 +4,6 @@ import { chaves, dataObrigatoria, uuidOpcional } from '@/features/apolices/esque
 import { moedaParaNumero } from '@/lib/br/validacoes'
 
 export const INDICADORES = {
-  comissao_prevista: {
-    rotulo: 'Comissão prevista',
-    formato: 'moeda',
-    ajuda: 'Parte do corretor nas comissões com competência no período (seguros e crédito).',
-  },
-  comissao_recebida: {
-    rotulo: 'Comissão recebida',
-    formato: 'moeda',
-    ajuda: 'Comissões recebidas no período (seguros e crédito), parte do corretor.',
-  },
   premio_novo: {
     rotulo: 'Prêmio de negócios novos',
     formato: 'moeda',
@@ -27,22 +17,7 @@ export const INDICADORES = {
   renovacoes: {
     rotulo: 'Renovações feitas',
     formato: 'quantidade',
-    ajuda: 'Renovações marcadas como renovadas no período.',
-  },
-  oportunidades_ganhas: {
-    rotulo: 'Oportunidades ganhas',
-    formato: 'quantidade',
-    ajuda: 'Oportunidades do Comercial ganhas no período.',
-  },
-  credito_volume: {
-    rotulo: 'Volume de crédito e consórcio',
-    formato: 'moeda',
-    ajuda: 'Valor das cartas e créditos contratados no período.',
-  },
-  credito_comissao: {
-    rotulo: 'Comissão de crédito e consórcio',
-    formato: 'moeda',
-    ajuda: 'Parte do corretor nas comissões da linha financeira.',
+    ajuda: 'Apólices de renovação (ligadas à anterior) com início de vigência no período.',
   },
   manual: {
     rotulo: 'Outro (lançado à mão)',

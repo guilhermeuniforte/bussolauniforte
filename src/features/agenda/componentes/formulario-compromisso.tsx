@@ -30,7 +30,6 @@ export type ValoresCompromisso = Partial<{
   descricao: string | null
   cliente_id: string | null
   cliente_nome: string | null
-  oportunidade_id: string | null
   lembrete_minutos: number | null
   participantes: string[]
 }>
@@ -94,11 +93,6 @@ export function FormularioCompromisso({
       )}
       {estado.confirmarPassado && <input type="hidden" name="confirmar_passado" value="1" />}
       <input type="hidden" name="cliente_id" value={particular ? '' : (cliente?.id ?? '')} />
-      <input
-        type="hidden"
-        name="oportunidade_id"
-        value={particular ? '' : (inicial.oportunidade_id ?? '')}
-      />
       <input
         type="hidden"
         name="participantes"

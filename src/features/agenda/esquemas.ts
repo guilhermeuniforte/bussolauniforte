@@ -87,8 +87,6 @@ export const tarefaSchema = z
     status: z.enum(chaves(STATUS_TAREFA)),
     cliente_id: uuidOpcional,
     apolice_id: uuidOpcional,
-    oportunidade_id: uuidOpcional,
-    operacao_id: uuidOpcional,
     compromisso_id: uuidOpcional,
     recorrencia: z.enum(chaves(RECORRENCIAS)),
     recorrencia_ate: dataOpcional,
@@ -126,7 +124,6 @@ export const compromissoSchema = z
     link: textoOpcional(500),
     descricao: textoOpcional(3000),
     cliente_id: uuidOpcional,
-    oportunidade_id: uuidOpcional,
     lembrete_minutos: z.preprocess(
       (v) => (vazio(v) === null ? null : Number(v)),
       z.number().int().min(0).max(10080).nullable(),

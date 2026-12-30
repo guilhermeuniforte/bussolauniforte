@@ -78,7 +78,7 @@ function FormularioMeta({
     salvarMeta.bind(null, meta?.id ?? null),
     {},
   )
-  const [indicador, setIndicador] = useState(meta?.indicador ?? 'comissao_prevista')
+  const [indicador, setIndicador] = useState(meta?.indicador ?? 'premio_novo')
   const [periodo, setPeriodo] = useState<PeriodoMeta>(meta ? 'personalizado' : 'mes')
   const e = estado.campos ?? {}
   useEffect(() => {

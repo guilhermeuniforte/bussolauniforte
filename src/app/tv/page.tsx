@@ -1,12 +1,13 @@
 import { Suspense } from 'react'
 import type { Metadata } from 'next'
 import { contextoClientes } from '@/features/clientes/dados'
-import { hojeSP, intervaloPeriodo } from '@/features/comercial/periodo'
+import { hojeSP, intervaloPeriodo } from '@/lib/periodo'
 import { formatarValorMeta, infoIndicador } from '@/features/metas/componentes/formato'
 import { situacaoMeta } from '@/features/metas/esquemas'
 import { AtualizarTv } from '@/features/painel/componentes/atualizar-tv'
 import { formatarMoeda } from '@/lib/formatadores'
 import { cn } from '@/lib/utils'
+import type { Painel } from '@/features/painel/componentes/areas-inicio'
 
 export const metadata: Metadata = { title: 'Modo TV' }
 
@@ -40,23 +41,15 @@ async function Painel() {
   const { supabase } = await contextoClientes()
   const hoje = hojeSP()
   const { inicio, fim } = intervaloPeriodo('mes')
-  const [metas, ranking, renov, fin, sin] = await Promise.all([
+  const [metas, ranking, areas] = await Promise.all([
     supabase.rpc('metas_com_progresso', { p_situacao: 'atuais' }),
-    supabase.rpc('relatorio', {
-      p_base: 'producao',
-      p_inicio: inicio,
-      p_fim: fim,
-      p_agrupar: 'corretor',
-    }),
-    supabase.rpc('indicadores_renovacoes', { p_mes: hoje }),
-    supabase.rpc('indicadores_financeiro', { p_mes: hoje }),
-    supabase.rpc('indicadores_sinistros', { p_ano: Number(hoje.slice(0, 4)) }),
+    supabase.rpc('ranking_producao', { p_inicio: inicio, p_fim: fim }),
+    supabase.rpc('painel_areas'),
   ])
   const ativas = (metas.data ?? [])
     .filter((m) => m.ativa && m.inicio <= hoje && m.fim >= hoje)
     .slice(0, 8)
-  const r = (renov.data ?? {}) as unknown as Record<string, number>
-  const f = (fin.data ?? {}) as unknown as Record<string, number>
+  const p = (areas.data ?? {}) as unknown as Painel
   const mes = new Intl.DateTimeFormat('pt-BR', {
     month: 'long',
     timeZone: 'America/Sao_Paulo',
@@ -113,7 +106,7 @@ async function Painel() {
               <li key={l.chave} className="flex items-baseline gap-3 text-2xl">
                 <span className="w-8 text-white/50 tabular-nums">{i + 1}º</span>
                 <span className="min-w-0 flex-1 truncate">{l.rotulo}</span>
-                <span className="tabular-nums">{formatarMoeda(Number(l.valor_a))}</span>
+                <span className="tabular-nums">{formatarMoeda(Number(l.valor))}</span>
               </li>
             ))}
             {!ranking.data?.length && (
@@ -122,14 +115,10 @@ async function Painel() {
           </ol>
         </section>
         <div className="grid grid-cols-2 gap-4">
-          <Numero
-            rotulo="Renovações do mês"
-            valor={`${r.renovadas ?? 0}/${r.total ?? 0}`}
-            detalhe={`${r.abertas ?? 0} em aberto`}
-          />
-          <Numero rotulo="Parcelas em atraso" valor={f.parcelas_atrasadas ?? 0} />
-          <Numero rotulo="Sinistros em andamento" valor={sin.data?.abertos ?? 0} />
-          <Numero rotulo="Renovações perdidas" valor={r.perdidas ?? 0} />
+          <Numero rotulo="Seguros vigentes" valor={p.seguros?.vigentes ?? 0} />
+          <Numero rotulo="Vencendo em 30 dias" valor={p.seguros?.vencendo_30d ?? 0} />
+          <Numero rotulo="Aniversariantes hoje" valor={p.clientes?.aniversariantes ?? 0} />
+          <Numero rotulo="Tarefas atrasadas" valor={p.dia?.tarefas_atrasadas ?? 0} />
         </div>
       </div>
     </div>

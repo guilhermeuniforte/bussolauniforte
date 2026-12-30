@@ -122,11 +122,7 @@ export async function alterarSituacao(
 
 export type Vinculos = {
   apolices: number
-  comissoes: number
-  consorcios: number
-  oportunidades: number
   tarefas: number
-  sinistros: number
   clientes: number
 }
 

@@ -4,7 +4,7 @@
 import type { LinhaPlanilha } from './planilha'
 import { normalizarNome, ramoAverbavel } from './planilha'
 
-export type TipoDePara = 'seguradora' | 'ramo' | 'corretor' | 'instituicao'
+export type TipoDePara = 'seguradora' | 'ramo' | 'corretor'
 export type Resolucao = { acao: 'mapear'; destino_id: string } | { acao: 'parceiro' }
 /** Chave `${tipo}:${origem}`. */
 export type Resolucoes = Record<string, Resolucao | undefined>
@@ -13,8 +13,6 @@ export type ContextoImportacao = {
   seguradoras: { id: string; nome: string }[]
   ramos: { id: string; nome: string }[]
   corretores: { id: string; nome: string }[]
-  instituicoes: { id: string; nome: string }[]
-  produtos: { id: string; instituicao_id: string; nome: string }[]
   parceiroId: string | null
   dePara: {
     tipo: TipoDePara
@@ -24,8 +22,6 @@ export type ContextoImportacao = {
   }[]
   /** `${seguradora_id}|${NUMERO}` das apólices já cadastradas. */
   apolices: string[]
-  /** Números de contrato (maiúsculos) dos consórcios já cadastrados. */
-  contratos: string[]
   /** Clientes já cadastrados com o documento da planilha. */
   clientes: { documento: string; email: string | null }[]
   /** E-mails já usados por clientes cadastrados (com o documento de quem usa). */
@@ -56,7 +52,7 @@ export type SituacaoItem = 'nova' | 'existe' | 'pendente' | 'fora'
 
 export type ItemImportacao = {
   linha: number
-  tipo: 'apolice' | 'consorcio'
+  tipo: 'apolice'
   cliente: LinhaPlanilha['cliente']
   apolice?: {
     seguradora_id: string
@@ -72,20 +68,6 @@ export type ItemImportacao = {
     forma_pagamento: string
     qtd_parcelas: number
     percentual_comissao: number
-    percentual_parceiro: number
-    observacoes: string
-  }
-  consorcio?: {
-    numero_contrato: string
-    instituicao_id: string | null
-    instituicao_nome: string
-    produto_id: string | null
-    produto_nome: string
-    valor_carta: number
-    prazo_meses: number | null
-    data_contratacao: string
-    percentual_comissao: number
-    meses_comissao: number
     percentual_parceiro: number
     observacoes: string
   }
@@ -214,16 +196,6 @@ export function sugerirCorretor(
   return achados.length === 1 ? achados[0].id : null
 }
 
-const capitalizar = (t: string) => t.charAt(0).toUpperCase() + t.slice(1).toLowerCase()
-
-function mesesEntre(inicio: string | null, fim: string | null): number | null {
-  if (!inicio || !fim) return null
-  const [a1, m1] = inicio.split('-').map(Number)
-  const [a2, m2] = fim.split('-').map(Number)
-  const meses = (a2 - a1) * 12 + (m2 - m1)
-  return meses >= 1 && meses <= 600 ? meses : null
-}
-
 const r2 = (n: number) => Math.round(n * 100) / 100
 
 export function conferir(
@@ -238,14 +210,9 @@ export function conferir(
   const destino = new Map<string, Resolucao | null>()
   const salvo = new Map(ctx.dePara.map((d) => [chaveResolucao(d.tipo, d.origem), d]))
   const existe = (tipo: TipoDePara, id: string) =>
-    (tipo === 'seguradora'
-      ? ctx.seguradoras
-      : tipo === 'ramo'
-        ? ctx.ramos
-        : tipo === 'corretor'
-          ? ctx.corretores
-          : ctx.instituicoes
-    ).some((o) => o.id === id)
+    (tipo === 'seguradora' ? ctx.seguradoras : tipo === 'ramo' ? ctx.ramos : ctx.corretores).some(
+      (o) => o.id === id,
+    )
 
   const registrar = (tipo: TipoDePara, origem: string, linha: number) => {
     const chave = chaveResolucao(tipo, origem)
@@ -266,9 +233,7 @@ export function conferir(
         ? sugerirPorNome(origem, ctx.seguradoras)
         : tipo === 'ramo'
           ? sugerirPorNome(origem, ctx.ramos)
-          : tipo === 'corretor'
-            ? sugerirCorretor(origem, ctx.corretores)
-            : sugerirPorNome(origem, ctx.instituicoes)
+          : sugerirCorretor(origem, ctx.corretores)
     if (!res && sugestao) res = { acao: 'mapear', destino_id: sugestao }
     destino.set(chave, res)
     pendencias.set(chave, {
@@ -277,17 +242,14 @@ export function conferir(
       linhas: [linha],
       sugestao,
       resolvida: !!res,
-      bloqueia: tipo !== 'instituicao',
+      bloqueia: true,
     })
   }
 
   for (const l of linhas) {
-    if (l.status !== 'EMITIDA') continue
-    if (l.consorcio) registrar('instituicao', l.seguradora, l.linha)
-    else {
-      registrar('seguradora', l.seguradora, l.linha)
-      registrar('ramo', l.classe, l.linha)
-    }
+    if (l.status !== 'EMITIDA' || l.consorcio) continue
+    registrar('seguradora', l.seguradora, l.linha)
+    registrar('ramo', l.classe, l.linha)
     for (const c of l.corretores) registrar('corretor', normalizarNome(c.nome), l.linha)
   }
 
@@ -310,7 +272,6 @@ export function conferir(
   }
   const clientesExistentes = new Map(ctx.clientes.map((c) => [c.documento, c]))
   const apolices = new Set(ctx.apolices)
-  const contratos = new Set(ctx.contratos)
   const nomeSeg = new Map(ctx.seguradoras.map((s) => [s.id, s.nome]))
   const nomeRamo = new Map(ctx.ramos.map((r) => [r.id, r.nome]))
   const vistos = new Set<string>() // apólices repetidas dentro da própria planilha
@@ -333,7 +294,6 @@ export function conferir(
   const resultado: LinhaConferida[] = linhas.map((l) => {
     const motivos: string[] = []
     const avisos: string[] = []
-    const ajuste = ajustes[l.linha] ?? {}
     const doCliente = ajusteCliente.get(chaveDoCliente(l)) ?? {}
     const chaveCliente = l.cliente.documento ?? `nome:${normalizarNome(l.cliente.nome)}`
     const clienteNovo =
@@ -360,6 +320,10 @@ export function conferir(
 
     if (l.status !== 'EMITIDA') {
       motivos.push(`Status "${l.status || 'vazio'}" na planilha: só entram as emitidas.`)
+      return { ...base, situacao: 'fora', item: null }
+    }
+    if (l.consorcio) {
+      motivos.push('Consórcios e créditos não entram mais na Bússola (Módulo 50).')
       return { ...base, situacao: 'fora', item: null }
     }
     if (!l.inicio || !l.fim) motivos.push('Planilha sem início ou fim de vigência.')
@@ -418,114 +382,58 @@ export function conferir(
     let item: ItemImportacao | null = null
     let situacao: SituacaoItem
 
-    if (l.consorcio) {
-      const instId = id('instituicao', l.seguradora)
-      const carta = ajuste.valorCarta ?? 0
-      base.semCarta = !(carta > 0)
-      if (base.semCarta) motivos.push('Informe o valor da carta (a planilha não traz).')
-      const percentual =
-        carta > 0 ? Math.round((l.comissaoPlanilha / carta) * 100 * 1000) / 1000 : 0
-      const mesesSugeridos =
-        l.percentualComissao > 0 && percentual > 0
-          ? Math.round(percentual / l.percentualComissao)
-          : 1
-      const meses = Math.min(60, Math.max(1, ajuste.mesesComissao ?? mesesSugeridos))
-      const produtoNome = capitalizar(l.produto ?? 'Consórcio')
-      const produto = instId
-        ? ctx.produtos.find(
-            (p) =>
-              p.instituicao_id === instId && normalizarNome(p.nome) === normalizarNome(produtoNome),
-          )
-        : undefined
-      const repetido =
-        contratos.has(l.numero.toUpperCase()) || vistos.has(`c|${l.numero.toUpperCase()}`)
-      vistos.add(`c|${l.numero.toUpperCase()}`)
-      if (repetido) {
-        situacao = 'existe'
-        motivos.length = 0
-        motivos.push('Consórcio já cadastrado.')
-      } else situacao = motivos.length ? 'pendente' : 'nova'
-      if (situacao === 'nova') {
-        item = {
-          linha: l.linha,
-          tipo: 'consorcio',
-          cliente,
-          consorcio: {
-            numero_contrato: l.numero,
-            instituicao_id: instId,
-            instituicao_nome: capitalizar(l.seguradora),
-            produto_id: produto?.id ?? null,
-            produto_nome: produtoNome,
-            valor_carta: carta,
-            prazo_meses: mesesEntre(l.inicio, l.fim),
-            data_contratacao: l.inicio!,
-            percentual_comissao: percentual,
-            meses_comissao: meses,
-            percentual_parceiro: percentualParceiro,
-            observacoes:
-              `Importado da planilha do sistema Uniforte em ${dataBr}.${obsSemUsuario}`.slice(
-                0,
-                3000,
-              ),
-          },
-          corretores,
-          veiculo: null,
-        }
-      }
-    } else {
-      const segId = id('seguradora', l.seguradora)
-      const ramoId = id('ramo', l.classe)
-      if (!segId) motivos.push(`Seguradora "${l.seguradora}" sem correspondente.`)
-      if (!ramoId) motivos.push(`Classe "${l.classe}" sem ramo correspondente.`)
-      if (segId) base.seguradora = nomeSeg.get(segId) ?? l.seguradora
-      if (ramoId) base.ramo = nomeRamo.get(ramoId) ?? l.classe
-      const chave = segId ? `${segId}|${l.numero.toUpperCase()}` : null
-      if (chave && (apolices.has(chave) || vistos.has(chave))) {
-        situacao = 'existe'
-        motivos.length = 0
-        motivos.push('Apólice já cadastrada.')
-      } else situacao = motivos.length ? 'pendente' : 'nova'
-      if (chave) vistos.add(chave)
+    const segId = id('seguradora', l.seguradora)
+    const ramoId = id('ramo', l.classe)
+    if (!segId) motivos.push(`Seguradora "${l.seguradora}" sem correspondente.`)
+    if (!ramoId) motivos.push(`Classe "${l.classe}" sem ramo correspondente.`)
+    if (segId) base.seguradora = nomeSeg.get(segId) ?? l.seguradora
+    if (ramoId) base.ramo = nomeRamo.get(ramoId) ?? l.classe
+    const chave = segId ? `${segId}|${l.numero.toUpperCase()}` : null
+    if (chave && (apolices.has(chave) || vistos.has(chave))) {
+      situacao = 'existe'
+      motivos.length = 0
+      motivos.push('Apólice já cadastrada.')
+    } else situacao = motivos.length ? 'pendente' : 'nova'
+    if (chave) vistos.add(chave)
 
-      const esperada = r2((l.premioLiquido * l.percentualComissao) / 100)
-      if (l.comissaoPlanilha > 0 && Math.abs(esperada - l.comissaoPlanilha) > 1) {
-        avisos.push(
-          `Comissão da planilha (${l.comissaoPlanilha.toFixed(2)}) difere de ${l.percentualComissao}% do prêmio (${esperada.toFixed(2)}).`,
-        )
-      }
-      if (situacao === 'nova') {
-        item = {
-          linha: l.linha,
-          tipo: 'apolice',
-          cliente,
-          apolice: {
-            seguradora_id: segId!,
-            ramo_id: ramoId!,
-            parceiro_id: ctx.parceiroId,
-            numero_apolice: l.numero,
-            tipo: ramoAverbavel(l.classe) ? 'aberta_averbavel' : 'individual',
-            inicio_vigencia: l.inicio!,
-            fim_vigencia: l.fim!,
-            premio_liquido: r2(l.premioLiquido),
-            percentual_iof: l.percentualIof,
-            iof: r2(l.iof),
-            forma_pagamento: l.formaPagamento,
-            qtd_parcelas: l.parcelas,
-            percentual_comissao: l.percentualComissao,
-            percentual_parceiro: percentualParceiro,
-            observacoes:
-              `Importada da planilha do sistema Uniforte em ${dataBr}. Produto: ${l.produto ?? '-'}.${obsSemUsuario}`.slice(
-                0,
-                3000,
-              ),
-          },
-          corretores,
-          // Detalhe vira bem só em ramos de veículo (em outros ramos é descrição do risco).
-          veiculo:
-            l.veiculo && (l.veiculo.placa || /AUTO|MOTO|CAMINH|FRANQUIA/.test(l.classe))
-              ? l.veiculo
-              : null,
-        }
+    const esperada = r2((l.premioLiquido * l.percentualComissao) / 100)
+    if (l.comissaoPlanilha > 0 && Math.abs(esperada - l.comissaoPlanilha) > 1) {
+      avisos.push(
+        `Comissão da planilha (${l.comissaoPlanilha.toFixed(2)}) difere de ${l.percentualComissao}% do prêmio (${esperada.toFixed(2)}).`,
+      )
+    }
+    if (situacao === 'nova') {
+      item = {
+        linha: l.linha,
+        tipo: 'apolice',
+        cliente,
+        apolice: {
+          seguradora_id: segId!,
+          ramo_id: ramoId!,
+          parceiro_id: ctx.parceiroId,
+          numero_apolice: l.numero,
+          tipo: ramoAverbavel(l.classe) ? 'aberta_averbavel' : 'individual',
+          inicio_vigencia: l.inicio!,
+          fim_vigencia: l.fim!,
+          premio_liquido: r2(l.premioLiquido),
+          percentual_iof: l.percentualIof,
+          iof: r2(l.iof),
+          forma_pagamento: l.formaPagamento,
+          qtd_parcelas: l.parcelas,
+          percentual_comissao: l.percentualComissao,
+          percentual_parceiro: percentualParceiro,
+          observacoes:
+            `Importada da planilha do sistema Uniforte em ${dataBr}. Produto: ${l.produto ?? '-'}.${obsSemUsuario}`.slice(
+              0,
+              3000,
+            ),
+        },
+        corretores,
+        // Detalhe vira bem só em ramos de veículo (em outros ramos é descrição do risco).
+        veiculo:
+          l.veiculo && (l.veiculo.placa || /AUTO|MOTO|CAMINH|FRANQUIA/.test(l.classe))
+            ? l.veiculo
+            : null,
       }
     }
     if (item && clienteNovo) novosNaPlanilha.add(chaveCliente)

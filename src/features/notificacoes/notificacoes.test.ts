@@ -19,14 +19,14 @@ describe('notificações', () => {
   it('desligar um tipo grava a lista do que fica desligado', () => {
     const p = preferenciasSchema.parse({
       push_ativo: 'on',
-      tipos_ligados: ['parcela', 'tarefa', 'cotacao', 'sinistro'],
+      tipos_ligados: [],
       silencio_ativo: null,
       silencio_inicio: '20:00',
       silencio_fim: '08:00',
     })
     expect(p).toEqual({
       push_ativo: true,
-      tipos_desligados: ['renovacao'],
+      tipos_desligados: ['tarefa'],
       silencio_inicio: null,
       silencio_fim: null,
     })

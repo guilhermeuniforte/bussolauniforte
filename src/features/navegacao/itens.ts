@@ -1,21 +1,13 @@
 import {
-  BarChart3,
   Bot,
   CalendarCheck,
-  Coins,
   FileText,
-  Handshake,
   LayoutDashboard,
-  RefreshCw,
   Settings,
-  ShieldAlert,
   Target,
   Users,
-  Wallet,
   type LucideIcon,
   Cake,
-  FileCheck2,
-  ListTodo,
 } from 'lucide-react'
 
 export type ItemMenu = {
@@ -70,79 +62,15 @@ export const SECOES_MENU: SecaoMenu[] = [
     ],
   },
   {
-    titulo: 'Vendas',
-    itens: [
-      {
-        rotulo: 'Prospecções',
-        href: '/comercial',
-        icone: Handshake,
-        palavras: ['comercial', 'cotações', 'funil', 'oportunidades', 'venda cruzada', 'prospect'],
-      },
-      {
-        rotulo: 'Renovações',
-        href: '/renovacoes',
-        icone: RefreshCw,
-        palavras: ['vencimentos', 'funil', 'perdidas', 'alertas'],
-      },
-      { rotulo: 'Metas', href: '/metas', icone: Target },
-    ],
-  },
-  {
     titulo: 'Seguros',
     itens: [
       {
         rotulo: 'Apólices',
         href: '/apolices',
         icone: FileText,
-        palavras: ['endossos', 'averbações', 'propostas', 'renovar'],
+        palavras: ['endossos', 'propostas', 'renovar', 'vencimentos'],
       },
-      {
-        rotulo: 'Em andamento',
-        href: '/andamentos',
-        icone: ListTodo,
-        palavras: ['endossos', 'renovações', 'cotações', 'sinistros', 'follow up', 'histórico'],
-      },
-      {
-        rotulo: 'Sinistros',
-        href: '/sinistros',
-        icone: ShieldAlert,
-        palavras: ['sinistro', 'indenização', 'checklist', 'regulação', 'vistoria'],
-      },
-      {
-        rotulo: 'Faturamento',
-        href: '/faturamento',
-        icone: FileCheck2,
-        palavras: ['faturas', 'boletos', 'averbação', 'transporte', 'cobrança'],
-      },
-    ],
-  },
-  {
-    titulo: 'Produtos Financeiros',
-    itens: [
-      {
-        rotulo: 'Consórcios',
-        href: '/credito/consorcios',
-        icone: Coins,
-        palavras: ['consórcio', 'carta', 'contemplação', 'lance', 'cota', 'produtos financeiros'],
-        tambem: ['/credito'],
-      },
-    ],
-  },
-  {
-    titulo: 'Gestão',
-    itens: [
-      {
-        rotulo: 'Financeiro',
-        href: '/financeiro',
-        icone: Wallet,
-        palavras: ['comissões', 'parcelas'],
-      },
-      {
-        rotulo: 'Relatórios',
-        href: '/relatorios',
-        icone: BarChart3,
-        palavras: ['painéis'],
-      },
+      { rotulo: 'Metas', href: '/metas', icone: Target },
     ],
   },
 ]

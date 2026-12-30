@@ -44,7 +44,6 @@ const TIPO_PENDENCIA: Record<TipoDePara, string> = {
   seguradora: 'Seguradora',
   ramo: 'Classe → ramo',
   corretor: 'Corretor',
-  instituicao: 'Administradora (consórcio)',
 }
 
 type Filtro = 'todas' | SituacaoItem | 'avisos'
@@ -522,16 +521,10 @@ function LinhaPendencia({
   aoMudar: (r: { acao: 'mapear'; destino_id: string } | { acao: 'parceiro' } | undefined) => void
 }) {
   const opcoes =
-    p.tipo === 'seguradora'
-      ? ctx.seguradoras
-      : p.tipo === 'ramo'
-        ? ctx.ramos
-        : p.tipo === 'corretor'
-          ? ctx.corretores
-          : ctx.instituicoes
+    p.tipo === 'seguradora' ? ctx.seguradoras : p.tipo === 'ramo' ? ctx.ramos : ctx.corretores
   const id = `pend-${p.tipo}-${p.origem}`.replace(/[^a-zA-Z0-9-]/g, '-')
   const atual = valor?.acao === 'parceiro' ? '__parceiro' : (valor?.destino_id ?? '')
-  const vazio = p.tipo === 'instituicao' ? `Cadastrar nova: ${p.origem}` : 'Escolha…'
+  const vazio = 'Escolha…'
   return (
     <li className="grid gap-2 sm:grid-cols-[1fr_1fr] sm:items-center">
       <div>
@@ -616,43 +609,6 @@ function LinhaItem({
       )}
       {precisaControle && l.situacao !== 'existe' && l.situacao !== 'fora' && (
         <div className="flex flex-wrap items-end gap-3">
-          {l.consorcio && (
-            <>
-              <div className="space-y-1">
-                <Label htmlFor={`carta-${l.linha}`} className="text-xs">
-                  Valor da carta (R$)
-                </Label>
-                <Input
-                  id={`carta-${l.linha}`}
-                  inputMode="decimal"
-                  className="w-40"
-                  defaultValue={
-                    ajuste?.valorCarta ? String(ajuste.valorCarta).replace('.', ',') : ''
-                  }
-                  onBlur={(e) => {
-                    const v = Number(e.target.value.replace(/\./g, '').replace(',', '.'))
-                    aoAjustar({ valorCarta: Number.isFinite(v) && v > 0 ? v : undefined })
-                  }}
-                />
-              </div>
-              <div className="space-y-1">
-                <Label htmlFor={`meses-${l.linha}`} className="text-xs">
-                  Comissão paga em (meses)
-                </Label>
-                <Input
-                  id={`meses-${l.linha}`}
-                  inputMode="numeric"
-                  className="w-28"
-                  defaultValue={ajuste?.mesesComissao ?? ''}
-                  placeholder={l.item?.consorcio ? String(l.item.consorcio.meses_comissao) : 'auto'}
-                  onBlur={(e) => {
-                    const v = Math.round(Number(e.target.value))
-                    aoAjustar({ mesesComissao: v >= 1 && v <= 60 ? v : undefined })
-                  }}
-                />
-              </div>
-            </>
-          )}
           {l.cepSuspeito || ajuste?.cep !== undefined ? (
             <div className="space-y-1">
               <Label htmlFor={`cep-${l.linha}`} className="text-xs">

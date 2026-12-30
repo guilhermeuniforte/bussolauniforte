@@ -155,13 +155,6 @@ async function Conteudo({ params, searchParams }: Props) {
                   </Link>
                 </Linha>
               )}
-              {c.oportunidades && (
-                <Linha rotulo="Oportunidade">
-                  <Link href={`/comercial/${c.oportunidades.id}`} className="hover:underline">
-                    {c.oportunidades.titulo ?? 'Ver oportunidade'}
-                  </Link>
-                </Linha>
-              )}
               <Linha rotulo="Lembrete">{lembrete}</Linha>
             </dl>
           </Card>

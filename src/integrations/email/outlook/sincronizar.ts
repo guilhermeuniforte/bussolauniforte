@@ -10,21 +10,13 @@ import {
   type CompromissoSinc,
   type EventoGraph,
 } from './conversao'
-import { processarEnviados, type ResultadoEnviados } from './emails/enviados'
-import { processarFaturasEntrada } from './emails/faturas'
-import { processarEmails, type ResultadoEmails } from './emails/processar'
-import { preencherTrechos } from './emails/trechos'
-import { ErroMicrosoft, graph, podeLerEmails } from './microsoft'
+import { ErroMicrosoft, graph } from './microsoft'
 import { tokensDoUsuario } from './token'
 
 export type ResultadoSinc = {
   enviados: number
   apagados: number
   recebidos: Record<string, number>
-  emails?: ResultadoEmails
-  faturas?: ResultadoEnviados
-  faturasEntrada?: number
-  trechos?: number
   erro?: string
 }
 
@@ -42,7 +34,8 @@ const precisaReconectar = (e: unknown) =>
 /**
  * Sincroniza o calendário de um usuário: primeiro envia o que mudou na Bússola (criar, alterar,
  * cancelar, excluir), depois recebe o que mudou no Outlook (delta). Usa a chave secreta: só para
- * rotinas do sistema, nunca para a IA.
+ * rotinas do sistema, nunca para a IA. Desde o Módulo 50 (D190) o Outlook serve só para a agenda:
+ * a Bússola não lê mais e-mails.
  */
 export async function sincronizarUsuario(
   usuarioId: string,
@@ -52,29 +45,13 @@ export async function sincronizarUsuario(
   const resultado: ResultadoSinc = { enviados: 0, apagados: 0, recebidos: {} }
   const { data: conexao } = await db
     .from('integracoes_outlook')
-    .select(
-      'usuario_id, delta_link, janela_inicio, janela_fim, ativo, emails_ativo, emails_desde, emails_delta_link, enviados_delta_link, faturas_entrada_delta_link',
-    )
+    .select('usuario_id, delta_link, janela_inicio, janela_fim, ativo')
     .eq('usuario_id', usuarioId)
     .maybeSingle()
   if (!conexao?.ativo) return { ...resultado, erro: 'Outlook não conectado.' }
 
   try {
-    const tokens = await tokensDoUsuario(db, usuarioId)
-    const token = tokens.access_token
-    // Leitura de e-mails liga sozinha quando a TI concede Mail.Read (a partir de agora, sem o passado).
-    let emails = conexao.emails_ativo
-      ? { desde: conexao.emails_desde, delta: conexao.emails_delta_link }
-      : null
-    if (!conexao.emails_ativo && podeLerEmails(tokens)) {
-      const desde = new Date().toISOString()
-      await db
-        .from('integracoes_outlook')
-        .update({ emails_ativo: true, emails_desde: desde, emails_delta_link: null })
-        .eq('usuario_id', usuarioId)
-      emails = { desde, delta: null }
-    }
-
+    const token = (await tokensDoUsuario(db, usuarioId)).access_token
     // 1) Exclusões feitas na Bússola.
     const { data: exclusoes } = await db
       .from('outlook_exclusoes')
@@ -133,7 +110,8 @@ export async function sincronizarUsuario(
       }
     }
 
-    // 3) Mudanças no Outlook (delta da janela acompanhada).
+    // 3) Mudanças no Outlook (delta da janela acompanhada). Sem tempo, fica para a próxima rodada.
+    if (Date.now() > prazo) return resultado
     const janela = janelaSincronizacao(hojeSP(), {
       inicio: conexao.janela_inicio,
       fim: conexao.janela_fim,
@@ -206,40 +184,6 @@ export async function sincronizarUsuario(
       })
       .eq('usuario_id', usuarioId)
 
-    // 4) Itens enviados (faturas e casos em andamento) e caixa de entrada só para faturas. As
-    // faturas só entram na fila aqui (sem baixar nada); a rotina /api/rotinas/faturas lê os PDFs.
-    if (emails && podeLerEmails(tokens) && Date.now() < prazo) {
-      resultado.faturas = await processarEnviados(
-        usuarioId,
-        token,
-        conexao.enviados_delta_link,
-        Math.min(prazo, Date.now() + 12_000),
-      )
-      // Faturas que a Central de Relacionamento manda aos clientes com a equipe em cópia (25.1).
-      if (Date.now() < prazo) {
-        resultado.faturasEntrada = await processarFaturasEntrada(
-          usuarioId,
-          token,
-          conexao.faturas_entrada_delta_link,
-          Math.min(prazo, Date.now() + 12_000),
-        )
-      }
-    }
-
-    // 5) E-mails recebidos (Módulo 13.1), no tempo que sobrar.
-    if (emails && podeLerEmails(tokens) && Date.now() < prazo) {
-      resultado.emails = await processarEmails(
-        usuarioId,
-        token,
-        { emails_desde: emails.desde, emails_delta_link: emails.delta },
-        prazo,
-      )
-    }
-
-    // 6) Histórico do Em andamento: trecho dos e-mails antigos (Módulo 35), no tempo que sobrar.
-    if (emails && podeLerEmails(tokens) && Date.now() < prazo - 5_000) {
-      resultado.trechos = await preencherTrechos(usuarioId, token, prazo - 3_000)
-    }
     return resultado
   } catch (e) {
     const mensagem = precisaReconectar(e)
@@ -258,12 +202,12 @@ export async function sincronizarUsuario(
 /** Sincroniza todos os usuários conectados (rotina das 15 em 15 minutos). */
 export async function sincronizarTodos(prazo = Date.now() + 50_000) {
   const db = criarClienteServico()
-  // Quem leu e-mails há mais tempo vai primeiro (todos têm vez quando a rodada não dá para todos).
+  // Quem sincronizou há mais tempo vai primeiro (todos têm vez quando a rodada não dá para todos).
   const { data } = await db
     .from('integracoes_outlook')
     .select('usuario_id')
     .eq('ativo', true)
-    .order('emails_ultima_leitura', { ascending: true, nullsFirst: true })
+    .order('ultima_sincronizacao', { ascending: true, nullsFirst: true })
   const resultados: Record<string, ResultadoSinc> = {}
   for (const c of data ?? []) {
     if (Date.now() >= prazo) break
@@ -280,6 +224,5 @@ export async function sincronizarSeConectado(usuarioId: string) {
     .select('ativo')
     .eq('usuario_id', usuarioId)
     .maybeSingle()
-  // Prazo curto: aqui importa levar o compromisso ao Outlook; os e-mails seguem na rodada de 15 min.
   if (data?.ativo) await sincronizarUsuario(usuarioId, Date.now() + 5_000)
 }

@@ -374,3 +374,9 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
   `bussolaseguros.workers.dev` e os Workers foram renomeados: produção em
   https://app.bussolaseguros.workers.dev e homologação em https://homolog.bussolaseguros.workers.dev
   (`bussola.workers.dev` já era de outra conta).
+- **30/12/2026 — Módulo 50 (Bússola enxuta, D190):** removidas as páginas e o código de Prospecções,
+  Renovações, Em Andamento, Sinistros, Faturamento, Consórcios, Financeiro e Relatórios, a leitura de
+  e-mails e o fluxo do seguro. Migrations `enxugar_modulo50` (tabelas, colunas, funções, gatilhos e
+  rotinas) e `enxugar_modulo50_auxiliares`; Início por áreas (Meu dia, Clientes, Seguros); Jarvis com
+  "vencimentos"; Modo TV com `ranking_producao`. Backup dos dados apagados entregue antes. Testes:
+  Vitest ajustados e pgTAP `modulo50_enxugar`.
