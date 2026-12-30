@@ -34,8 +34,14 @@ export function ReceptorDadosSac({ produtores, periodo }: Props) {
   const [conectado, setConectado] = useState(false)
   const [linhas, setLinhas] = useState<Linha[]>([])
   const [resumo, setResumo] = useState<Resumo>({})
-  const estado = useRef<{ exec: string | null; fila: Promise<void>; resumo: Resumo }>({
+  const estado = useRef<{
+    exec: string | null
+    fila: Promise<void>
+    resumo: Resumo
+    conectado: boolean
+  }>({
     exec: null,
+    conectado: false,
     fila: Promise.resolve(),
     resumo: {},
   })
@@ -83,6 +89,7 @@ export function ReceptorDadosSac({ produtores, periodo }: Props) {
         estado.current.fila = estado.current.fila.then(tarefa).catch(() => undefined)
       }
       if (d.tipo === 'ola') {
+        estado.current.conectado = true
         setConectado(true)
         anotar('SacWeb conectado.')
         responder({
@@ -149,8 +156,18 @@ export function ReceptorDadosSac({ produtores, periodo }: Props) {
     }
 
     window.addEventListener('message', aoReceber)
-    window.opener?.postMessage({ tipo: 'pronto' }, ORIGEM_SAC)
-    return () => window.removeEventListener('message', aoReceber)
+    // Avisa a aba do SacWeb que está pronta; repete até ela responder (a aba pode ter sido aberta
+    // antes de o roteiro começar, ou a abertura pode ter sido barrada pelo navegador).
+    const avisar = () => window.opener?.postMessage({ tipo: 'pronto' }, ORIGEM_SAC)
+    avisar()
+    const repetir = window.setInterval(() => {
+      if (estado.current.conectado) window.clearInterval(repetir)
+      else avisar()
+    }, 2000)
+    return () => {
+      window.clearInterval(repetir)
+      window.removeEventListener('message', aoReceber)
+    }
   }, [produtores, periodo, router])
 
   return (

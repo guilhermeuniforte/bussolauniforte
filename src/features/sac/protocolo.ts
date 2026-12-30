@@ -232,7 +232,7 @@ export function converter(tipo: TipoSac, linhas: unknown[][], produtores: Produt
         fim: dataSac(v(lin, 'Término')),
         percentual_comissao: numeroSac(v(lin, 'ComApo')),
         produto: textoSac(v(lin, 'Produto'), 200),
-        placa: textoSac(v(lin, 'Placa'), 10),
+        placa: textoSac(v(lin, 'Placa'), 20),
         premio_liquido: numeroSac(v(lin, 'PrLíquido')),
         premio_bruto: numeroSac(v(lin, 'PrBruto')),
         corretores,
@@ -386,7 +386,21 @@ export function converter(tipo: TipoSac, linhas: unknown[][], produtores: Produt
       )
     }
   }
-  return saida
+  // Uma linha por chave (o relatório de apólices ativas repete a apólice para cada item/placa).
+  const unicas = new Map<string, Linha>()
+  for (const l of saida) {
+    const ja = unicas.get(String(l.chave))
+    if (
+      ja &&
+      tipo === 'apolices' &&
+      l.placa &&
+      ja.placa &&
+      !String(ja.placa).includes(String(l.placa))
+    )
+      ja.placa = `${ja.placa}, ${l.placa}`.slice(0, 200)
+    else if (!ja) unicas.set(String(l.chave), l)
+  }
+  return [...unicas.values()]
 }
 
 /** Mensagem de um relatório vinda da aba do SacWeb. */
@@ -394,7 +408,7 @@ export const mensagemRelatorioSchema = z.object({
   tipo: z.literal('relatorio'),
   id: z.string().min(1).max(100),
   relatorio: z.enum(Object.keys(RELATORIOS) as [TipoSac, ...TipoSac[]]),
-  periodo: z.string().max(40),
+  periodo: z.string().max(200),
   linhas: z.array(z.array(z.unknown()).max(80)).max(200000),
 })
 export type MensagemRelatorio = z.infer<typeof mensagemRelatorioSchema>

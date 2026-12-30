@@ -427,4 +427,46 @@ describe('conversão dos relatórios', () => {
       situacao: 'FECHADA',
     })
   })
+  it('apólice ativa repetida por item vira uma só, com as placas juntas', () => {
+    const cab = [
+      'Cliente',
+      'CpfCnpj',
+      'Seguradora',
+      'Início',
+      'Término',
+      'NºApólice',
+      'ComApo',
+      'Corretor',
+      'Corretor1',
+      'Corretor2',
+      'Corretor2_1',
+      'Corretor3',
+      'Corretor3_1',
+      'Placa',
+      'Produto',
+      'PrLíquido',
+    ]
+    const base = [
+      'FROTA LTDA',
+      '56.322.657/0001-20',
+      'HDI',
+      46330,
+      46695,
+      'A123',
+      20,
+      'MARCO TULIO FERREIRA',
+      60,
+      '',
+      0,
+      '',
+      0,
+    ]
+    const r = converter(
+      'apolices',
+      [cab, [...base, 'ABC1D23', 'FROTA', 5000], [...base, 'XYZ9K88', 'FROTA', 5000]],
+      PRODUTORES,
+    )
+    expect(r).toHaveLength(1)
+    expect(r[0]).toMatchObject({ placa: 'ABC1D23, XYZ9K88', usuarios: [M] })
+  })
 })
