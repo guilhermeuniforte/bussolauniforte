@@ -258,22 +258,6 @@ export const competenciaSchema = z
     return `${ano}-${String(mes).padStart(2, '0')}-01`
   })
 
-export const averbacaoSchema = z.object({
-  apolice_id: z.uuid(),
-  competencia: competenciaSchema,
-  qtd_embarques: z.preprocess(
-    (v) => (vazioParaNull(v) === null ? null : Number(v)),
-    z.number().int().min(0).nullable(),
-  ),
-  importancia_segurada: moedaOpcional,
-  premio_liquido: moeda(),
-  iof: moeda(),
-  vencimento: dataOpcional,
-  percentual_comissao: percentual,
-  status: z.enum(chaves(STATUS_AVERBACAO)),
-  observacoes: textoOpcional(1000),
-})
-
 export const endossoSchema = z
   .object({
     apolice_id: z.uuid(),

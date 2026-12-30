@@ -41,10 +41,7 @@ export function ConsultaCnpj() {
     iniciar(async () => {
       const r = await adicionarComoProspeccao(resultado.cnpj)
       if ('erro' in r) setAviso(r.erro)
-      else
-        router.push(
-          r.oportunidadeId ? `/comercial/${r.oportunidadeId}` : `/clientes/${r.clienteId}`,
-        )
+      else router.push(`/clientes/${r.clienteId}`)
     })
   }
 
@@ -124,8 +121,7 @@ export function ConsultaCnpj() {
                   </Button>
                 ) : (
                   <Button onClick={prospectar} disabled={pendente}>
-                    <UserPlus aria-hidden />{' '}
-                    {pendente ? 'Adicionando…' : 'Adicionar como prospecção'}
+                    <UserPlus aria-hidden /> {pendente ? 'Adicionando…' : 'Cadastrar como prospect'}
                   </Button>
                 )}
               </div>

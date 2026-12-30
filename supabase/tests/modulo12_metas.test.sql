@@ -1,5 +1,5 @@
 -- Módulo 12 — metas: qualquer um define para qualquer um (com registro de quem criou e aviso ao dono),
--- realizado calculado (oportunidades ganhas, linha financeira, manual), meta da equipe, ritmo,
+-- realizado calculado (apólices novas, manual), meta da equipe, ritmo,
 -- rotina de meta atingida (um aviso só) e exclusão só por quem criou ou admin.
 begin;
 create extension if not exists pgtap with schema extensions;
@@ -7,7 +7,7 @@ set search_path = public, extensions;
 -- Datas do teste no fuso do sistema (o CI roda em UTC; perto da meia-noite o dia muda).
 set local timezone = 'America/Sao_Paulo';
 
-select plan(12);
+select plan(10);
 
 insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-0000-0000-0000000000b2', 'teste.bruno12@exemplo.com', '{"nome":"Bruno Doze"}'),
@@ -22,7 +22,7 @@ select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000
 
 -- Bruno define uma meta para a Carla: fica registrado e a Carla é avisada.
 insert into public.metas (id, usuario_id, titulo, indicador, inicio, fim, valor_alvo) values
-  ('a1200000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-0000000000c2', 'Fechar 2 negócios', 'oportunidades_ganhas',
+  ('a1200000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-0000000000c2', 'Fechar 2 negócios', 'apolices_novas',
    date_trunc('month', current_date)::date, (date_trunc('month', current_date) + interval '1 month - 1 day')::date, 2);
 select is((select criado_por from public.metas where id = 'a1200000-0000-0000-0000-000000000001'),
   '00000000-0000-0000-0000-0000000000b2'::uuid, 'Meta guarda quem a definiu');
@@ -40,18 +40,25 @@ insert into public.meta_lancamentos (meta_id, valor, descricao) values
 select results_eq($$ select realizado, percentual from public.metas_com_progresso() where id = 'a1200000-0000-0000-0000-000000000002' $$,
   $$ values (7.00::numeric, 70.0::numeric) $$, 'Meta manual soma os lançamentos');
 
--- Oportunidades ganhas da Carla contam na meta dela (e não na do Bruno).
-insert into public.oportunidades (cliente_id, corretor_id, valor_estimado, etapa) values
-  ('10000000-0000-0000-0000-000000000012', '00000000-0000-0000-0000-0000000000c2', 1000, 'lead'),
-  ('10000000-0000-0000-0000-000000000012', '00000000-0000-0000-0000-0000000000c2', 2000, 'lead'),
-  ('10000000-0000-0000-0000-000000000012', '00000000-0000-0000-0000-0000000000b2', 3000, 'lead');
-update public.oportunidades set etapa = 'ganha' where cliente_id = '10000000-0000-0000-0000-000000000012' and valor_estimado in (1000, 3000);
+-- Apólices novas da Carla contam na meta dela (e não na do Bruno).
+create function pg_temp.apolice(p_num text, p_corretor uuid) returns uuid language sql as $f$
+  select public.salvar_apolice(null, jsonb_build_object(
+    'cliente_id', '10000000-0000-0000-0000-000000000012',
+    'seguradora_id', (select id from public.seguradoras order by nome limit 1),
+    'ramo_id', (select id from public.ramos order by nome limit 1),
+    'numero_apolice', p_num, 'tipo', 'individual',
+    'inicio_vigencia', current_date::text, 'fim_vigencia', (current_date + 365)::text,
+    'premio_liquido', 1000, 'qtd_parcelas', 1, 'percentual_comissao', 10, 'percentual_parceiro', 0),
+    jsonb_build_array(jsonb_build_object('corretor_id', p_corretor, 'percentual', 100)))
+$f$;
+select pg_temp.apolice('MET-0001', '00000000-0000-0000-0000-0000000000c2');
+select pg_temp.apolice('MET-0002', '00000000-0000-0000-0000-0000000000b2');
 select is((select realizado from public.metas_com_progresso() where id = 'a1200000-0000-0000-0000-000000000001'), 1::numeric,
-  'Oportunidades ganhas contam só para o dono da meta');
+  'Apólices novas contam só para o dono da meta');
 
 -- Meta da equipe soma todos.
 insert into public.metas (id, usuario_id, titulo, indicador, inicio, fim, valor_alvo) values
-  ('a1200000-0000-0000-0000-000000000003', null, 'Equipe', 'oportunidades_ganhas',
+  ('a1200000-0000-0000-0000-000000000003', null, 'Equipe', 'apolices_novas',
    date_trunc('month', current_date)::date, (date_trunc('month', current_date) + interval '1 month - 1 day')::date, 2);
 select results_eq($$ select usuario, realizado from public.metas_com_progresso() where id = 'a1200000-0000-0000-0000-000000000003' $$,
   $$ values ('Equipe'::text, 2::numeric) $$, 'Meta da equipe soma todos os corretores');
@@ -61,21 +68,6 @@ insert into public.metas (id, usuario_id, indicador, inicio, fim, valor_alvo) va
   ('a1200000-0000-0000-0000-000000000004', '00000000-0000-0000-0000-0000000000b2', 'manual', current_date, current_date + 9, 100);
 select is((select esperado_hoje from public.metas_com_progresso() where id = 'a1200000-0000-0000-0000-000000000004'), 10.00::numeric,
   'Esperado até hoje proporcional aos dias corridos');
-
--- Linha financeira: volume contratado do corretor.
-insert into public.instituicoes_financeiras (id, nome, tipo) values ('20000000-0000-0000-0000-000000000012', 'Adm Doze', 'administradora_consorcio');
-insert into public.produtos_financeiros (id, instituicao_id, nome, modalidade, bem, base_comissao, percentual_comissao, meses_comissao) values
-  ('21000000-0000-0000-0000-000000000012', '20000000-0000-0000-0000-000000000012', 'Consórcio Doze', 'consorcio', 'imovel', 'carta', 2, 1);
-select public.salvar_operacao(null, jsonb_build_object(
-  'cliente_id', '10000000-0000-0000-0000-000000000012', 'produto_id', '21000000-0000-0000-0000-000000000012',
-  'valor_carta', 150000, 'percentual_parceiro', 40, 'etapa', 'contratada', 'data_contratacao', current_date),
-  '[{"corretor_id":"00000000-0000-0000-0000-0000000000b2","percentual":60}]');
-select is(public.valor_indicador('credito_volume', '00000000-0000-0000-0000-0000000000b2',
-  date_trunc('month', current_date)::date, (date_trunc('month', current_date) + interval '1 month - 1 day')::date), 150000.00::numeric,
-  'Volume de crédito contratado conta para o corretor');
-select is(public.valor_indicador('credito_comissao', '00000000-0000-0000-0000-0000000000b2',
-  date_trunc('month', current_date)::date, (date_trunc('month', current_date) + interval '1 month - 1 day')::date), 1800.00::numeric,
-  'Comissão de crédito conta a parte do corretor');
 
 -- Carla não exclui a meta que o Bruno criou (mas edita).
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000c2","role":"authenticated"}', true);

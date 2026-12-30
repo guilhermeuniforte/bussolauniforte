@@ -6,7 +6,7 @@ set search_path = public, extensions;
 -- Datas do teste no fuso do sistema (o CI roda em UTC; perto da meia-noite o dia muda).
 set local timezone = 'America/Sao_Paulo';
 
-select plan(18);
+select plan(16);
 
 insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-0000-0000-0000000000a6', 'teste.admin6@exemplo.com', '{"nome":"Admin Teste"}'),
@@ -98,19 +98,6 @@ insert into public.endossos (id, apolice_id, tipo, status, mudancas) values
    'cancelamento', 'emitido', jsonb_build_object('data_cancelamento', current_date));
 select public.aplicar_endosso('60000000-0000-0000-0000-000000000002');
 select is((select public.situacao(a) from public.apolices a where numero_proposta = 'PR-9'), 'cancelada', 'Endosso de cancelamento cancela a apólice');
-
-select throws_ok(
-  $$ insert into public.averbacoes (apolice_id, competencia, premio_liquido)
-     values ((select id from public.apolices where numero_proposta = 'PR-9'), '2026-11-01', 100) $$,
-  '23514', null, 'Averbação só em apólice aberta');
-
-update public.apolices set tipo = 'aberta_averbavel' where numero_apolice = 'AP-123';
-insert into public.averbacoes (apolice_id, competencia, premio_liquido, iof, percentual_comissao)
-values ((select id from public.apolices where numero_apolice = 'AP-123'), '2026-11-01', 100, 7.38, 20);
-select results_eq(
-  $$ select premio_total, comissao from public.averbacoes $$,
-  $$ values (107.38::numeric, 20.00::numeric) $$,
-  'Averbação: boleto com IOF, comissão só sobre o prêmio líquido');
 
 select is((select count(*)::int from public.buscar_apolices('bbb2b22')), 1, 'Busca acha a apólice pela placa do veículo');
 

@@ -192,55 +192,6 @@ export const tipoDocumentoSchema = z.object({
   ativo: ativo,
 })
 
-export const CATEGORIAS_EMAIL = {
-  apolice_emitida: 'Apólice emitida',
-  endosso: 'Endosso',
-  sinistro: 'Sinistro',
-  boleto: 'Boleto / parcela',
-  renovacao: 'Renovação',
-  cotacao: 'Cotação',
-} as const
-
-const expressaoOpcional = z.preprocess(
-  vazioParaNull,
-  z
-    .string()
-    .trim()
-    .max(300, 'Texto muito longo.')
-    .refine((t) => {
-      try {
-        new RegExp(t)
-        return /\((?!\?)/.test(t)
-      } catch {
-        return false
-      }
-    }, 'Expressão inválida: precisa de um grupo ( ) com o número.')
-    .nullable(),
-)
-
-export const modeloLeituraSchema = z
-  .object({
-    seguradora_id: uuidOpcional,
-    categoria: z.enum(
-      Object.keys(CATEGORIAS_EMAIL) as [
-        keyof typeof CATEGORIAS_EMAIL,
-        ...(keyof typeof CATEGORIAS_EMAIL)[],
-      ],
-      {
-        error: 'Escolha o tipo.',
-      },
-    ),
-    assunto_contem: textoOpcional(200),
-    regex_apolice: expressaoOpcional,
-    regex_sinistro: expressaoOpcional,
-    regex_endosso: expressaoOpcional,
-    ativo: ativo,
-  })
-  .refine((m) => m.assunto_contem || m.regex_apolice || m.regex_sinistro || m.regex_endosso, {
-    path: ['assunto_contem'],
-    message: 'Informe o texto do assunto ou uma expressão.',
-  })
-
 export type EntidadeCadastro =
   | 'seguradoras'
   | 'contatos_seguradora'
@@ -250,7 +201,6 @@ export type EntidadeCadastro =
   | 'corretores'
   | 'regras_comissao'
   | 'tipos_documento'
-  | 'modelos_leitura_email'
 
 export const SCHEMAS = {
   seguradoras: seguradoraSchema,
@@ -261,7 +211,6 @@ export const SCHEMAS = {
   corretores: corretorSchema,
   regras_comissao: regraSchema,
   tipos_documento: tipoDocumentoSchema,
-  modelos_leitura_email: modeloLeituraSchema,
 } as const
 
 /** Mensagem amigável para erros do banco (duplicidade, vínculo, permissão). */

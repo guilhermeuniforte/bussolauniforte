@@ -36,26 +36,20 @@ export async function carregarContexto(pedido: unknown): Promise<RespostaContext
   const supabase: Cliente = await criarClienteServidor()
   const { documentos, emails, numeros } = p.data
 
-  const [seguradoras, ramos, corretores, instituicoes, produtos, dePara, parceiroId] =
-    await Promise.all([
-      supabase.from('seguradoras').select('id, nome').order('nome'),
-      supabase.from('ramos').select('id, nome').eq('ativo', true).order('nome'),
-      supabase.from('perfis').select('id, nome').eq('ativo', true).order('nome'),
-      supabase.from('instituicoes_financeiras').select('id, nome').order('nome'),
-      supabase.from('produtos_financeiros').select('id, instituicao_id, nome'),
-      supabase.from('importacao_de_para').select('tipo, origem, acao, destino_id'),
-      idUniforte(supabase),
-    ])
+  const [seguradoras, ramos, corretores, dePara, parceiroId] = await Promise.all([
+    supabase.from('seguradoras').select('id, nome').order('nome'),
+    supabase.from('ramos').select('id, nome').eq('ativo', true).order('nome'),
+    supabase.from('perfis').select('id, nome').eq('ativo', true).order('nome'),
+    supabase.from('importacao_de_para').select('tipo, origem, acao, destino_id'),
+    idUniforte(supabase),
+  ])
   if (seguradoras.error || ramos.error || corretores.error || dePara.error) {
     return { ok: false, erro: 'Não foi possível carregar os cadastros. Tente de novo.' }
   }
 
-  const [apolices, contratos, clientes, emailsUsados] = await Promise.all([
+  const [apolices, clientes, emailsUsados] = await Promise.all([
     emPartes(numeros, (parte) =>
       supabase.from('apolices').select('seguradora_id, numero_apolice').in('numero_apolice', parte),
-    ),
-    emPartes(numeros, (parte) =>
-      supabase.from('operacoes_financeiras').select('numero_contrato').in('numero_contrato', parte),
     ),
     emPartes(documentos, (parte) =>
       supabase.from('clientes').select('documento, email').in('documento', parte),
@@ -71,21 +65,18 @@ export async function carregarContexto(pedido: unknown): Promise<RespostaContext
       seguradoras: seguradoras.data ?? [],
       ramos: ramos.data ?? [],
       corretores: (corretores.data ?? []).map((c) => ({ id: c.id, nome: c.nome ?? '' })),
-      instituicoes: instituicoes.data ?? [],
-      produtos: produtos.data ?? [],
       parceiroId,
-      dePara: (dePara.data ?? []).map((d) => ({
-        tipo: d.tipo as TipoDePara,
-        origem: d.origem,
-        acao: d.acao as 'mapear' | 'parceiro',
-        destino_id: d.destino_id,
-      })),
+      dePara: (dePara.data ?? [])
+        .filter((d) => d.tipo !== 'instituicao')
+        .map((d) => ({
+          tipo: d.tipo as TipoDePara,
+          origem: d.origem,
+          acao: d.acao as 'mapear' | 'parceiro',
+          destino_id: d.destino_id,
+        })),
       apolices: apolices
         .filter((a) => a.numero_apolice)
         .map((a) => `${a.seguradora_id}|${a.numero_apolice!.toUpperCase()}`),
-      contratos: contratos
-        .filter((c) => c.numero_contrato)
-        .map((c) => c.numero_contrato!.toUpperCase()),
       clientes: clientes
         .filter((c) => c.documento)
         .map((c) => ({ documento: c.documento!, email: c.email })),
@@ -197,6 +188,5 @@ export async function desfazerImportacao(id: string): Promise<{ ok?: boolean; er
   revalidatePath('/configuracoes/importacao')
   revalidatePath('/clientes')
   revalidatePath('/apolices')
-  revalidatePath('/credito')
   return { ok: true }
 }

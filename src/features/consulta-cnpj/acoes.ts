@@ -33,10 +33,10 @@ export async function consultarCnpjInicio(entrada: string): Promise<ResultadoCon
   return { cnpj, dados, cliente: cliente ?? null }
 }
 
-/** Cadastra o prospect com os dados da consulta e abre a oportunidade em Prospecções. */
+/** Cadastra o prospect com os dados da consulta (a página Prospecções saiu no Módulo 50). */
 export async function adicionarComoProspeccao(
   entrada: string,
-): Promise<{ erro: string } | { clienteId: string; oportunidadeId: string | null }> {
+): Promise<{ erro: string } | { clienteId: string }> {
   const perfil = await obterUsuarioAtual()
   const r = await consultarCnpjInicio(entrada)
   if ('erro' in r) return r
@@ -70,18 +70,6 @@ export async function adicionarComoProspeccao(
     .select('id')
     .single()
   if (error || !novo) return { erro: 'Não foi possível cadastrar o prospect.' }
-  const { data: op } = await supabase
-    .from('oportunidades')
-    .insert({
-      cliente_id: novo.id,
-      corretor_id: perfil.id,
-      tipo: 'seguro_novo',
-      titulo: `Prospecção – ${(d.nomeFantasia || d.razaoSocial).slice(0, 140)}`,
-      origem: 'prospeccao',
-    })
-    .select('id')
-    .single()
-  revalidatePath('/comercial')
   revalidatePath('/clientes')
-  return { clienteId: novo.id, oportunidadeId: op?.id ?? null }
+  return { clienteId: novo.id }
 }

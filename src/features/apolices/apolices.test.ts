@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
   apoliceSchema,
-  averbacaoSchema,
   calcularSituacao,
   competenciaSchema,
   dividirComissao,
@@ -145,22 +144,5 @@ describe('endosso e averbação', () => {
   it('competência mm/aaaa vira o primeiro dia do mês', () => {
     expect(competenciaSchema.parse('11/2026')).toBe('2026-11-01')
     expect(competenciaSchema.safeParse('13/2026').success).toBe(false)
-  })
-
-  it('averbação lê prêmio e IOF em reais', () => {
-    const a = averbacaoSchema.parse({
-      apolice_id: id(1),
-      competencia: '11/2026',
-      premio_liquido: 'R$ 100,00',
-      iof: 'R$ 7,38',
-      status: 'faturada',
-      percentual_comissao: '20',
-    })
-    expect(a).toMatchObject({
-      premio_liquido: 100,
-      iof: 7.38,
-      competencia: '2026-11-01',
-      percentual_comissao: 20,
-    })
   })
 })

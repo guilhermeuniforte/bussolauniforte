@@ -1,19 +1,16 @@
 import {
-  apolicesCadastradasEmail,
   EMAIL_CENTRAL,
   hojeSP,
   resumoDiario,
   resumoEquipe,
   somarDias,
   type Aniversario,
-  type ApoliceCadastradaEmail,
   type ApoliceVencendo,
   type CompromissoDia,
   type DadosResumo,
   type TarefaDia,
 } from '@/features/emails/modelos'
 import { linkAniversario } from '@/features/clientes/aniversarios'
-import { relatorioApolicesEmailPdf } from '@/features/relatorios/apolices-email-pdf'
 import { enviarEmail } from '@/integrations/email/gmail'
 import { autorizarRotina, enviarUmaVez, naoAutorizado } from '@/lib/rotinas'
 
@@ -103,50 +100,6 @@ export async function POST(request: Request) {
         resumoDiario(p.nome, dados, compromissos, listaTarefas, atrasadas ?? 0),
       ),
     )
-  }
-  // Apólices cadastradas pelo e-mail nas últimas 24 h: relatório para o administrador conferir
-  // a comissão (Módulo 40).
-  const { data: novas } = await db
-    .from('apolices')
-    .select(
-      'id, observacoes, numero_apolice, numero_proposta, inicio_vigencia, fim_vigencia, percentual_comissao, percentual_parceiro, premio_liquido, clientes(nome), ramos(nome), seguradoras(nome), parceiros(nome), apolice_corretores(perfis(nome))',
-    )
-    .like('observacoes', 'Cadastrada pelo Bússola a partir do e-mail%')
-    .gte('criado_em', new Date(Date.now() - 24 * 3600_000).toISOString())
-    .order('criado_em')
-  if (novas?.length) {
-    const itens: ApoliceCadastradaEmail[] = novas.map((a) => ({
-      id: a.id,
-      cliente: a.clientes?.nome ?? '—',
-      ramo: a.ramos?.nome ?? '—',
-      seguradora: a.seguradoras?.nome ?? '—',
-      numero: a.numero_apolice ?? a.numero_proposta,
-      inicio: a.inicio_vigencia,
-      fim: a.fim_vigencia,
-      percentualComissao: a.percentual_comissao,
-      percentualParceiro: a.percentual_parceiro,
-      parceiro: a.parceiros?.nome ?? null,
-      corretores:
-        (a.apolice_corretores ?? [])
-          .map((c) => (c.perfis as unknown as { nome: string } | null)?.nome?.split(' ')[0])
-          .filter(Boolean)
-          .join(', ') || null,
-      premioLiquido: a.premio_liquido ? Number(a.premio_liquido) : null,
-      origemComissao: /Comissão informada/i.test(a.observacoes ?? '') ? 'informada' : 'padrão',
-    }))
-    const admins = (perfis ?? []).filter((p) => p.papel === 'admin').map((p) => p.email)
-    if (admins.length)
-      resultado.apolices_email = await enviarUmaVez(db, `apolices-email:${hoje}`, () =>
-        relatorioApolicesEmailPdf(itens, hoje).then((pdf) =>
-          enviarEmail(admins, apolicesCadastradasEmail(itens), [
-            {
-              nome: `apolices-cadastradas-pelo-email-${hoje}.pdf`,
-              conteudo: Buffer.from(pdf),
-              tipo: 'application/pdf',
-            },
-          ]),
-        ),
-      )
   }
   resultado.central = await enviarUmaVez(db, `resumo:${hoje}:central`, () =>
     enviarEmail([EMAIL_CENTRAL], resumoEquipe(dados, equipe)),

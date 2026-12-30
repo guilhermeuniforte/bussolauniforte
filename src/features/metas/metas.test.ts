@@ -49,7 +49,7 @@ describe('metaSchema', () => {
   const ok = {
     usuario_id: '',
     titulo: '',
-    indicador: 'comissao_prevista',
+    indicador: 'premio_novo',
     inicio: '01/12/2026',
     fim: '31/12/2026',
     valor_alvo: 'R$ 10.000,00',

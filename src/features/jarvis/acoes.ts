@@ -12,7 +12,7 @@ import { obterUsuarioAtual } from '@/features/auth/sessao'
 import { errosPorCampo } from '@/features/auth/esquemas'
 import { infoIndicador, formatarValorMeta } from '@/features/metas/componentes/formato'
 import { sincronizarSeConectado } from '@/integrations/email/outlook/sincronizar'
-import { formatarData, formatarMoeda } from '@/lib/formatadores'
+import { formatarData } from '@/lib/formatadores'
 import { criarClienteServidor } from '@/lib/supabase/cliente-servidor'
 import { historicoSchema, perguntarIA, situacaoIA, type HistoricoJarvis } from './ia'
 import {
@@ -69,8 +69,6 @@ export type Resposta =
   | { tipo: 'escolher'; entendi: string; texto: string; opcoes: OpcaoJarvis[] }
   | { tipo: 'nao_entendi'; entendi: string; sugestoes: string[]; aviso?: string }
 
-const ETAPAS_ABERTAS_RENOVACAO = ['a_iniciar', 'em_cotacao', 'proposta_enviada']
-const ETAPAS_FINAIS_SINISTRO = ['indenizado', 'negado', 'encerrado']
 const ddmm = (iso: string) => iso.slice(8, 10) + '/' + iso.slice(5, 7)
 const hora = (iso: string) =>
   new Intl.DateTimeFormat('pt-BR', {
@@ -79,18 +77,6 @@ const hora = (iso: string) =>
     timeZone: 'America/Sao_Paulo',
   }).format(new Date(iso))
 const plural = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um : varios}`
-
-/** Meses (aaaa-mm-01) entre duas datas, para consultas por mês. */
-function meses(de: string, ate: string) {
-  const lista: string[] = []
-  let m = `${de.slice(0, 7)}-01`
-  while (m <= ate && lista.length < 13) {
-    lista.push(m)
-    const [a, mes] = m.split('-').map(Number) as [number, number]
-    m = mes === 12 ? `${a + 1}-01-01` : `${a}-${String(mes + 1).padStart(2, '0')}-01`
-  }
-  return lista
-}
 
 /** Interpreta e executa um comando do Jarvis com a sessão de quem pediu (o RLS vale). */
 export async function executarComando(
@@ -164,10 +150,6 @@ export async function executarComando(
           'tarefas para hoje',
         ),
         Number(p.tarefas_atrasadas ?? 0) ? `${p.tarefas_atrasadas} atrasada(s)` : null,
-        plural(Number(p.renovacoes_30d ?? 0), 'renovação em 30 dias', 'renovações em 30 dias'),
-        Number(p.parcelas_atrasadas ?? 0)
-          ? plural(Number(p.parcelas_atrasadas), 'parcela em atraso', 'parcelas em atraso')
-          : null,
       ].filter(Boolean)
       return {
         tipo: 'texto',
@@ -182,58 +164,34 @@ export async function executarComando(
       }
     }
 
-    case 'renovacoes': {
+    case 'vencimentos': {
       const { de, ate, rotulo } = intencao.periodo
-      const listas = await Promise.all(
-        meses(de, ate).map((m) => supabase.rpc('buscar_renovacoes', { p_mes: m })),
-      )
-      const itens = listas
-        .flatMap((r) => r.data ?? [])
-        .filter(
-          (r) =>
-            r.data_vencimento >= de &&
-            r.data_vencimento <= ate &&
-            ETAPAS_ABERTAS_RENOVACAO.includes(r.etapa),
-        )
-        .sort((a, b) => a.data_vencimento.localeCompare(b.data_vencimento))
+      const { data } = await supabase
+        .from('apolices')
+        .select('id, numero_apolice, fim_vigencia, clientes(nome), ramos(nome), seguradoras(nome)')
+        .is('cancelada_em', null)
+        .gte('fim_vigencia', de)
+        .lte('fim_vigencia', ate)
+        .order('fim_vigencia')
+        .limit(200)
+      const itens = data ?? []
       return {
         tipo: 'lista',
-        entendi: `${prefixo}Renovações que vencem ${rotulo}`,
-        texto: itens.length
-          ? plural(itens.length, 'renovação em aberto', 'renovações em aberto')
-          : undefined,
-        itens: itens.slice(0, 15).map((r) => ({
-          titulo: r.cliente_nome,
-          detalhe: [r.ramo, r.seguradora, r.numero_apolice].filter(Boolean).join(' · '),
-          href: `/renovacoes/${r.id}`,
+        entendi: `${prefixo}Apólices que vencem ${rotulo}`,
+        texto: itens.length ? plural(itens.length, 'apólice', 'apólices') : undefined,
+        itens: itens.slice(0, 15).map((a) => ({
+          titulo: a.clientes?.nome ?? 'Apólice',
+          detalhe: [a.ramos?.nome, a.seguradoras?.nome, a.numero_apolice]
+            .filter(Boolean)
+            .join(' · '),
+          href: `/apolices/${a.id}`,
           selo: {
-            texto: ddmm(r.data_vencimento),
-            tom: r.dias < 0 ? 'erro' : r.dias <= 15 ? 'atencao' : 'neutro',
+            texto: ddmm(a.fim_vigencia),
+            tom: a.fim_vigencia < hoje ? 'erro' : 'neutro',
           },
         })),
-        vazio: `Nenhuma renovação em aberto vencendo ${rotulo}.`,
-        verTudo: '/renovacoes',
-      }
-    }
-
-    case 'parcelas_atrasadas': {
-      const { data } = await supabase.rpc('buscar_parcelas', { p_status: 'atrasada', p_limite: 50 })
-      const itens = data ?? []
-      const total = itens.reduce((t, p) => t + Number(p.valor), 0)
-      return {
-        tipo: 'lista',
-        entendi: `${prefixo}Parcelas em atraso`,
-        texto: itens.length
-          ? `${plural(itens.length, 'parcela', 'parcelas')}, ${formatarMoeda(total)} no total.`
-          : undefined,
-        itens: itens.slice(0, 15).map((p) => ({
-          titulo: p.cliente_nome,
-          detalhe: `Parcela ${p.numero}/${p.qtd} · ${p.seguradora} · ${formatarMoeda(Number(p.valor))}`,
-          href: `/apolices/${p.apolice_id}`,
-          selo: { texto: ddmm(p.vencimento), tom: 'erro' },
-        })),
-        vazio: 'Nenhuma parcela em atraso. 🎉',
-        verTudo: '/financeiro/parcelas',
+        vazio: `Nenhuma apólice vencendo ${rotulo}.`,
+        verTudo: '/apolices',
       }
     }
 
@@ -328,45 +286,6 @@ export async function executarComando(
       }
     }
 
-    case 'sinistros': {
-      const { data } = await supabase.rpc('buscar_sinistros', {})
-      const abertos = (data ?? []).filter((s) => !ETAPAS_FINAIS_SINISTRO.includes(s.etapa))
-      return {
-        tipo: 'lista',
-        entendi: `${prefixo}Sinistros em andamento`,
-        texto: abertos.length
-          ? plural(abertos.length, 'sinistro em andamento', 'sinistros em andamento')
-          : undefined,
-        itens: abertos.slice(0, 15).map((s) => ({
-          titulo: s.cliente_nome,
-          detalhe: [s.tipo, s.seguradora, s.responsavel].filter(Boolean).join(' · '),
-          href: `/sinistros/${s.id}`,
-          selo: { texto: s.etapa.replace('_', ' '), tom: 'atencao' },
-        })),
-        vazio: 'Nenhum sinistro em andamento.',
-        verTudo: '/sinistros',
-      }
-    }
-
-    case 'divergencias': {
-      const { data } = await supabase.rpc('faturas_divergentes', { p_conferidas: false })
-      const lista = data ?? []
-      return {
-        tipo: 'lista',
-        entendi: `${prefixo}Faturas fora do padrão`,
-        texto: lista.length
-          ? plural(lista.length, 'fatura para conferir', 'faturas para conferir')
-          : undefined,
-        itens: lista.slice(0, 15).map((f) => ({
-          titulo: `${f.cliente_nome} · ${f.ramo}`,
-          detalhe: `${f.competencia.slice(5, 7)}/${f.competencia.slice(0, 4)}: ${formatarMoeda(Number(f.valor))} — o normal é ${formatarMoeda(Number(f.referencia ?? 0))}`,
-          href: `/apolices/${f.apolice_id}`,
-        })),
-        vazio: 'Nenhuma fatura fora do padrão para conferir.',
-        verTudo: '/faturamento?aba=divergencias',
-      }
-    }
-
     case 'telefones': {
       const todos = await todosOsTelefones(supabase)
       const achados = filtrarTelefones(todos, intencao.termo)
@@ -384,64 +303,6 @@ export async function executarComando(
         vazio:
           'Não achei esse telefone. Cadastre em Cadastros → Seguradoras ou em Configurações → Telefones úteis.',
         verTudo: '/configuracoes/telefones',
-      }
-    }
-
-    case 'oportunidades': {
-      const { data } = await supabase
-        .from('oportunidades')
-        .select('id, etapa, valor_estimado, proximo_contato, clientes(nome), ramos(nome)')
-        .eq('corretor_id', perfil.id)
-        .not('etapa', 'in', '(ganha,perdida)')
-        .order('proximo_contato', { ascending: true, nullsFirst: false })
-        .limit(15)
-      return {
-        tipo: 'lista',
-        entendi: `${prefixo}Suas oportunidades em aberto`,
-        itens: (data ?? []).map((o) => ({
-          titulo: o.clientes?.nome ?? 'Oportunidade',
-          detalhe: [
-            o.ramos?.nome,
-            o.valor_estimado ? formatarMoeda(Number(o.valor_estimado)) : null,
-          ]
-            .filter(Boolean)
-            .join(' · '),
-          href: `/comercial/${o.id}`,
-          selo: o.proximo_contato
-            ? {
-                texto: `Contato ${ddmm(o.proximo_contato)}`,
-                tom: o.proximo_contato < hoje ? 'erro' : 'neutro',
-              }
-            : undefined,
-        })),
-        vazio: 'Nenhuma oportunidade em aberto.',
-        verTudo: '/comercial',
-      }
-    }
-
-    case 'comissao_mes': {
-      const inicio = `${hoje.slice(0, 7)}-01`
-      const [a, m] = hoje.split('-').map(Number) as [number, number]
-      const fim = new Date(Date.UTC(a, m, 0)).toISOString().slice(0, 10)
-      const [prevista, recebida] = await Promise.all([
-        supabase.rpc('valor_indicador', {
-          p_indicador: 'comissao_prevista',
-          p_usuario: perfil.id,
-          p_inicio: inicio,
-          p_fim: fim,
-        }),
-        supabase.rpc('valor_indicador', {
-          p_indicador: 'comissao_recebida',
-          p_usuario: perfil.id,
-          p_inicio: inicio,
-          p_fim: fim,
-        }),
-      ])
-      return {
-        tipo: 'texto',
-        entendi: `${prefixo}Sua comissão no mês`,
-        texto: `Prevista: ${formatarMoeda(Number(prevista.data ?? 0))}. Já recebida: ${formatarMoeda(Number(recebida.data ?? 0))}.`,
-        verTudo: '/financeiro/extrato',
       }
     }
 
@@ -570,8 +431,6 @@ export async function confirmarTarefa(formData: FormData): Promise<EstadoConfirm
     status: 'aberta',
     cliente_id: '',
     apolice_id: '',
-    oportunidade_id: '',
-    operacao_id: '',
     compromisso_id: '',
     recorrencia: 'nenhuma',
     recorrencia_ate: '',
@@ -603,7 +462,6 @@ export async function confirmarCompromisso(formData: FormData): Promise<EstadoCo
     link: '',
     descricao: '',
     cliente_id: '',
-    oportunidade_id: '',
     lembrete_minutos: horaInicio ? '15' : '',
     participantes: '[]',
   })

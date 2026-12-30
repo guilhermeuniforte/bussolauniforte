@@ -88,7 +88,7 @@ describe('Jarvis com IA (Módulo 15.1)', () => {
     const fs = criarFerramentas(async () => null)
     for (const f of fs) expect(z.toJSONSchema(f.entrada)).toHaveProperty('type', 'object')
     const abrir = fs.find((f) => f.nome === 'abrir_tela')!
-    expect(abrir.entrada.safeParse({ href: '/renovacoes' }).success).toBe(true)
+    expect(abrir.entrada.safeParse({ href: '/metas' }).success).toBe(true)
     expect(abrir.entrada.safeParse({ href: 'https://site.com' }).success).toBe(false)
   })
 

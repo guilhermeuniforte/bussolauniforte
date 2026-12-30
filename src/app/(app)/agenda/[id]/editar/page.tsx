@@ -45,7 +45,6 @@ async function Conteudo({ params }: Props) {
           descricao: c.descricao,
           cliente_id: c.cliente_id,
           cliente_nome: c.clientes?.nome ?? null,
-          oportunidade_id: c.oportunidade_id,
           lembrete_minutos: c.lembrete_minutos,
           participantes: c.compromisso_participantes.map((p) => p.usuario_id),
         }}

@@ -9,8 +9,12 @@ no repositório, não na conversa.
 
 ERP + CRM de uma corretora de seguros que trabalha em co-corretagem com a Uniforte Seguros.
 Cobre todos os ramos de seguro (transporte/cargas, auto, caminhão, frota, vida, vida em grupo,
-residencial, empresarial, RC, garantia, garantia aduaneira, viagem etc.) e uma linha financeira
-(consórcios, crédito com garantia de imóvel ou veículo, financiamentos).
+residencial, empresarial, RC, garantia, garantia aduaneira, viagem etc.).
+
+- **Módulos ativos (D190, 30/12/2026):** Início, Agenda/tarefas, Clientes, Apólices (endossos e
+  documentos), Metas, Aniversariantes, Jarvis, Modo TV e cadastros. Prospecções, Renovações, Em
+  Andamento, Sinistros, Faturamento, Consórcios, Financeiro, Relatórios e a leitura de e-mails foram
+  removidos de vez; o Outlook serve só para a agenda.
 
 - **Usuários:** Guilherme (admin), Marco Túlio e Francisco (corretores).
   E-mails: guilherme@, marco.tulio@ e francisco@uniforteseguros.com.br.
@@ -44,7 +48,7 @@ src/features/<modulo>/   componentes, ações, validações (Zod) e testes de ca
 src/components/ui/       componentes base (shadcn/ui, adicionados à mão)
 src/lib/                 clientes Supabase, env, formatadores, storage
 src/lib/storage/         TODO acesso a arquivos passa por aqui (troca futura para Cloudflare R2)
-src/integrations/        adaptadores: email (Outlook/Graph), ia (desligada), transcricao
+src/integrations/        adaptadores: email (Gmail para envio; Outlook/Graph só agenda), ia, transcricao
 supabase/migrations/     migrations versionadas (única forma de mudar o banco)
 tests/e2e/               Playwright (celular, tablet, notebook)
 backup-local/            scripts da máquina Windows de backup diário

@@ -10,16 +10,11 @@ export type Periodo = { de: string; ate: string; rotulo: string }
 export type Intencao =
   | { tipo: 'resumo' }
   | { tipo: 'ajuda' }
-  | { tipo: 'renovacoes'; periodo: Periodo }
-  | { tipo: 'parcelas_atrasadas' }
+  | { tipo: 'vencimentos'; periodo: Periodo }
   | { tipo: 'tarefas'; filtro: 'hoje' | 'atrasadas' | 'semana' | 'todas' }
   | { tipo: 'agenda'; periodo: Periodo }
-  | { tipo: 'sinistros' }
-  | { tipo: 'oportunidades' }
-  | { tipo: 'comissao_mes' }
   | { tipo: 'metas' }
   | { tipo: 'telefones'; termo: string }
-  | { tipo: 'divergencias' }
   | { tipo: 'buscar_cliente'; termo: string }
   | { tipo: 'buscar_apolice'; termo: string }
   | { tipo: 'criar_tarefa'; titulo: string; prazo: string | null; hora: string | null }
@@ -256,49 +251,16 @@ export const DESTINOS: { palavras: RegExp; href: string; rotulo: string }[] = [
   { palavras: /\bnov[oa] cliente\b/, href: '/clientes/novo', rotulo: 'Novo cliente' },
   { palavras: /\bnova apolice\b/, href: '/apolices/nova', rotulo: 'Nova apólice' },
   {
-    palavras: /\bnov[oa] (cotacao|oportunidade|negocio)\b/,
-    href: '/comercial/nova',
-    rotulo: 'Nova oportunidade',
-  },
-  { palavras: /\bnovo sinistro\b/, href: '/sinistros/novo', rotulo: 'Novo sinistro' },
-  {
-    palavras: /\bnova (operacao|carta|consorcio|credito)\b/,
-    href: '/credito/nova',
-    rotulo: 'Novo consórcio',
-  },
-  {
     palavras: /\bnov[oa] (compromisso|reuniao|evento)\b/,
     href: '/agenda/novo',
     rotulo: 'Novo compromisso',
   },
   { palavras: /\bclientes?\b/, href: '/clientes', rotulo: 'Clientes' },
   { palavras: /\bapolices?\b/, href: '/apolices', rotulo: 'Apólices' },
-  { palavras: /\brenovac/, href: '/renovacoes', rotulo: 'Renovações' },
-  { palavras: /\bparcelas?\b/, href: '/financeiro/parcelas', rotulo: 'Parcelas' },
-  {
-    palavras: /\bconferencia\b/,
-    href: '/financeiro/conferencia',
-    rotulo: 'Conferência de comissões',
-  },
-  { palavras: /\bextrato\b/, href: '/financeiro/extrato', rotulo: 'Extrato do corretor' },
-  { palavras: /\bcomiss/, href: '/financeiro/comissoes', rotulo: 'Comissões' },
-  { palavras: /\bfinanceiro\b/, href: '/financeiro', rotulo: 'Financeiro' },
-  {
-    palavras: /\b(comercial|prospec|funil|oportunidades?|cotac)/,
-    href: '/comercial',
-    rotulo: 'Prospecções',
-  },
-  {
-    palavras: /\b(credito|consorcio|financiamento)/,
-    href: '/credito/consorcios',
-    rotulo: 'Consórcios',
-  },
   { palavras: /\btarefas?\b/, href: '/agenda', rotulo: 'Tarefas' },
   { palavras: /\bagenda\b/, href: '/agenda', rotulo: 'Agenda' },
-  { palavras: /\bsinistros?\b/, href: '/sinistros', rotulo: 'Sinistros' },
   { palavras: /\bmetas?\b/, href: '/metas', rotulo: 'Metas' },
   { palavras: /\b(modo tv|tv)\b/, href: '/tv', rotulo: 'Modo TV' },
-  { palavras: /\brelatorios?\b/, href: '/relatorios', rotulo: 'Relatórios' },
   { palavras: /\bnotificac/, href: '/notificacoes', rotulo: 'Notificações' },
   { palavras: /\b(integrac|outlook)/, href: '/configuracoes/integracoes', rotulo: 'Integrações' },
   {
@@ -463,14 +425,6 @@ export function interpretar(fraseOriginal: string, hoje = hojeSP()): Intencao {
   if (PLACA.test(limpo) && limpo.replace(/[^a-z0-9]/g, '').length === 7)
     return { tipo: 'buscar_apolice', termo: limpo }
 
-  // Faturas fora do padrão (Módulo 34): "tem fatura fora do padrão?", "divergências de faturamento".
-  if (
-    /\b(fora do padrao|divergen\w*|discrepan\w*)\b/.test(limpo) &&
-    /fatur|averba|\bdivergen/.test(limpo)
-  ) {
-    return { tipo: 'divergencias' }
-  }
-
   // Telefones úteis (Módulo 31): "0800 da Porto", "telefone de sinistro de carga", "assistência 24h".
   if (
     /\b(0800|telefones?|fones?|numeros? de (assistencia|sinistro|atendimento)|assistencia 24|guincho|contato d[aoe]s?)\b/.test(
@@ -490,10 +444,9 @@ export function interpretar(fraseOriginal: string, hoje = hojeSP()): Intencao {
   }
 
   // Consultas.
-  if (/\brenova(cao|coes|r|ndo)?\b|\bvencimentos?\b|\bvencem\b/.test(limpo))
-    return { tipo: 'renovacoes', periodo: acharPeriodo(limpo, hoje, '30dias') }
-  if (/\bparcelas?\b|\binadimpl|\bem atraso\b|\batrasad/.test(limpo) && !/\btarefa/.test(limpo))
-    return { tipo: 'parcelas_atrasadas' }
+  // Apólices que vencem (a página de Renovações saiu no Módulo 50; a consulta usa as apólices).
+  if (/\brenova(cao|coes|r|ndo)?\b|\bvencimentos?\b|\bvencem\b|\bvencendo\b/.test(limpo))
+    return { tipo: 'vencimentos', periodo: acharPeriodo(limpo, hoje, '30dias') }
   if (
     /\btarefas?\b|\bpendencias?\b|\bafazeres\b|\bo que (eu )?tenho (que|pra|para) fazer\b/.test(
       limpo,
@@ -510,11 +463,6 @@ export function interpretar(fraseOriginal: string, hoje = hojeSP()): Intencao {
   }
   if (/\b(agenda|compromissos?|reunioes|reuniao|visitas?|eventos?)\b/.test(limpo))
     return { tipo: 'agenda', periodo: acharPeriodo(limpo, hoje, 'hoje') }
-  if (/\bsinistros?\b/.test(limpo)) return { tipo: 'sinistros' }
-  if (/\b(oportunidades?|funil|cotacoes|cotacao|negocios?|propostas?)\b/.test(limpo))
-    return { tipo: 'oportunidades' }
-  if (/\bcomiss|\bquanto (eu )?(ganhei|recebi|vou receber)\b/.test(limpo))
-    return { tipo: 'comissao_mes' }
   if (/\bmetas?\b/.test(limpo)) return { tipo: 'metas' }
 
   const destino = acharDestino(limpo)
@@ -527,8 +475,7 @@ export function interpretar(fraseOriginal: string, hoje = hojeSP()): Intencao {
 /** Exemplos mostrados na ajuda e como sugestões. */
 export const EXEMPLOS = [
   'Bom dia',
-  'Renovações desta semana',
-  'Parcelas atrasadas',
+  'Apólices que vencem este mês',
   'Minhas tarefas de hoje',
   'Agenda de amanhã',
   'Buscar cliente Transportes Silva',
@@ -537,7 +484,6 @@ export const EXEMPLOS = [
   'Criar tarefa ligar para o João amanhã às 10h',
   'Marcar reunião com a Uniforte sexta às 15h',
   'Como estão minhas metas',
-  'Sinistros em andamento',
   'Qual o 0800 da Porto?',
   'Abrir financeiro',
 ]
@@ -558,12 +504,11 @@ export function deveUsarIA(frase: string, intencao: Intencao): boolean {
   if (intencao.tipo === 'ajuda') return false
   // Telefones: as regras acham pela seguradora/descrição, sem custo.
   if (intencao.tipo === 'telefones') return false
-  if (intencao.tipo === 'divergencias') return false
   // Documento da apólice: as regras acham o cliente, a apólice e o arquivo, sem custo.
   if (intencao.tipo === 'documento') return false
   if (frase.includes('?') || MARCAS_DE_PERGUNTA.test(n)) return true
   // Tarefa/compromisso/abrir tela: as regras já extraem título, data e hora.
   if (['criar_tarefa', 'criar_compromisso', 'navegar'].includes(intencao.tipo)) return false
-  // Comando de lista curto ("sinistros abertos", "renovações do mês"): regras.
+  // Comando de lista curto ("tarefas de hoje", "vencimentos do mês"): regras.
   return n.split(' ').length > 6
 }

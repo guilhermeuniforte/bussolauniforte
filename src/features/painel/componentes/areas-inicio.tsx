@@ -1,59 +1,14 @@
 import Link from 'next/link'
-import {
-  ArrowRight,
-  BarChart3,
-  FileCheck2,
-  HandCoins,
-  Plus,
-  ShieldCheck,
-  TrendingUp,
-  Users,
-  type LucideIcon,
-} from 'lucide-react'
+import { ArrowRight, Plus, ShieldCheck, Target, Users, type LucideIcon } from 'lucide-react'
 import { contextoClientes } from '@/features/clientes/dados'
-import { percentualEnviadas } from '@/features/faturamento/periodo'
-import { hojeSP } from '@/features/comercial/periodo'
-import { formatarMoeda } from '@/lib/formatadores'
+import { hojeSP } from '@/lib/periodo'
 import { cn } from '@/lib/utils'
 
-const MESES_CURTOS = [
-  'janeiro',
-  'fevereiro',
-  'março',
-  'abril',
-  'maio',
-  'junho',
-  'julho',
-  'agosto',
-  'setembro',
-  'outubro',
-  'novembro',
-  'dezembro',
-]
-/** Índice (0–11) do mês seguinte à competência "aaaa-mm-dd": o mês em que as faturas vencem. */
-const mesSeguinte = (competencia: string) => Number(competencia.slice(5, 7)) % 12
-
+/** Números da tela inicial (função painel_areas, refeita no Módulo 50, D190). */
 export type Painel = {
-  dia: {
-    compromissos_hoje: number
-    tarefas_hoje: number
-    tarefas_atrasadas: number
-    oportunidades: number
-  }
+  dia: { compromissos_hoje: number; tarefas_hoje: number; tarefas_atrasadas: number }
   clientes: { ativos: number; aniversariantes: number; sem_responsavel: number }
-  vendas: { renovacoes_30d: number; paradas: number; abertas: number }
-  seguros: { vigentes: number; sinistros_andamento: number; sinistros_documentacao: number }
-  credito: { em_andamento: number; contratadas_mes: number; carta_mes: number }
-  gestao: { comissao_mes: number; a_conferir: number; parcelas_atrasadas: number }
-}
-
-/** Faturas que vencem neste mês (competência = mês anterior), Módulo 25. */
-export type PainelFaturamento = {
-  competencia: string
-  total: number
-  enviadas: number
-  sem_movimento: number
-  faltam: number
+  seguros: { vigentes: number; vencendo_30d: number; sem_numero: number }
 }
 
 type Linha = { rotulo: string; valor: React.ReactNode; atencao?: boolean; href?: string }
@@ -155,46 +110,22 @@ function Area({
   )
 }
 
-/** Tela inicial por áreas (D138): Meu dia em destaque e um cartão por área. */
+/** Tela inicial por áreas (D138, enxugada no Módulo 50): Meu dia em destaque e um cartão por área. */
 export async function AreasInicio() {
   const { supabase, perfil } = await contextoClientes()
   const hoje = hojeSP()
-  const [{ data }, metas, fat, andamentos] = await Promise.all([
+  const [{ data }, metas] = await Promise.all([
     supabase.rpc('painel_areas'),
     supabase.rpc('metas_com_progresso', { p_situacao: 'atuais', p_usuario: perfil.id }),
-    supabase.rpc('painel_faturamento'),
-    supabase.rpc('contar_andamentos'),
   ])
   if (!data) return null
   const meta = (metas.data ?? []).find((m) => m.ativa && m.inicio <= hoje && m.fim >= hoje)
   const pctMeta = meta ? Math.min(100, Math.max(0, Math.round(Number(meta.percentual)))) : null
-  return (
-    <AreasInicioVista
-      p={data as unknown as Painel}
-      pctMeta={pctMeta}
-      faturamento={(fat.data as unknown as PainelFaturamento | null) ?? null}
-      emAndamento={(['endosso', 'renovacao', 'cotacao'] as const).reduce(
-        // Sinistros têm aba própria: fora do total de Em andamento.
-        (soma, t) => soma + Number((andamentos.data as Record<string, number> | null)?.[t] ?? 0),
-        0,
-      )}
-    />
-  )
+  return <AreasInicioVista p={data as unknown as Painel} pctMeta={pctMeta} />
 }
 
 /** Só o desenho (sem buscar dados), para reaproveitar e conferir. */
-export function AreasInicioVista({
-  p,
-  pctMeta,
-  faturamento,
-  emAndamento,
-}: {
-  p: Painel
-  pctMeta: number | null
-  faturamento?: PainelFaturamento | null
-  emAndamento?: number
-}) {
-  const pctFat = faturamento ? percentualEnviadas(faturamento) : null
+export function AreasInicioVista({ p, pctMeta }: { p: Painel; pctMeta: number | null }) {
   return (
     <div className="space-y-6">
       <section
@@ -222,9 +153,9 @@ export function AreasInicioVista({
             alerta
           />
           <Numero
-            valor={p.dia.oportunidades}
-            rotulo="suas oportunidades abertas"
-            href="/comercial"
+            valor={p.clientes.aniversariantes}
+            rotulo="aniversariantes da semana"
+            href="/clientes/aniversariantes?aba=semana"
           />
         </div>
       </section>
@@ -253,31 +184,34 @@ export function AreasInicioVista({
         />
 
         <Area
-          titulo="Vendas"
-          icone={TrendingUp}
+          titulo="Seguros"
+          icone={ShieldCheck}
           linhas={[
+            { rotulo: 'Apólices vigentes', valor: p.seguros.vigentes, href: '/apolices' },
+            { rotulo: 'Vencem nos próximos 30 dias', valor: p.seguros.vencendo_30d },
             {
-              rotulo: 'Renovações em 30 dias',
-              valor: p.vendas.renovacoes_30d,
-              href: '/renovacoes',
+              rotulo: 'Aguardando número da apólice',
+              valor: p.seguros.sem_numero,
+              atencao: p.seguros.sem_numero > 0,
             },
-            {
-              rotulo: 'Oportunidades paradas há 7+ dias',
-              valor: p.vendas.paradas,
-              atencao: p.vendas.paradas > 0,
-              href: '/comercial',
-            },
+          ]}
+          atalhos={[
+            { rotulo: 'Apólices', href: '/apolices' },
+            { rotulo: 'Nova apólice', href: '/apolices/nova', principal: true },
+          ]}
+        />
+
+        <Area
+          titulo="Metas"
+          icone={Target}
+          linhas={[
             {
               rotulo: 'Sua meta atual',
               valor: pctMeta === null ? 'sem meta' : `${pctMeta}%`,
               href: '/metas',
             },
           ]}
-          atalhos={[
-            { rotulo: 'Prospecções', href: '/comercial' },
-            { rotulo: 'Renovações', href: '/renovacoes' },
-            { rotulo: 'Metas', href: '/metas' },
-          ]}
+          atalhos={[{ rotulo: 'Metas', href: '/metas' }]}
         >
           {pctMeta !== null && (
             <div
@@ -293,115 +227,6 @@ export function AreasInicioVista({
           )}
         </Area>
 
-        <Area
-          titulo="Seguros"
-          icone={ShieldCheck}
-          linhas={[
-            { rotulo: 'Apólices vigentes', valor: p.seguros.vigentes, href: '/apolices' },
-            {
-              rotulo: 'Sinistros em andamento',
-              valor: p.seguros.sinistros_andamento,
-              href: '/sinistros',
-            },
-            {
-              rotulo: 'Em andamento',
-              valor: emAndamento ?? 0,
-              href: '/andamentos',
-            },
-          ]}
-          atalhos={[
-            { rotulo: 'Em andamento', href: '/andamentos' },
-            { rotulo: 'Apólices', href: '/apolices' },
-            { rotulo: 'Sinistros', href: '/sinistros' },
-          ]}
-        />
-
-        {faturamento && (
-          <Area
-            titulo="Faturamento"
-            icone={FileCheck2}
-            linhas={[
-              {
-                rotulo: `Faturas de ${MESES_CURTOS[mesSeguinte(faturamento.competencia)]} enviadas`,
-                valor: `${pctFat}%`,
-                href: '/faturamento',
-              },
-              {
-                rotulo: 'Já enviadas',
-                valor: `${faturamento.enviadas} de ${faturamento.total - faturamento.sem_movimento}`,
-                href: '/faturamento?situacao=enviada',
-              },
-              {
-                rotulo: 'Falta enviar',
-                valor: faturamento.faltam,
-                atencao: faturamento.faltam > 0,
-                href: '/faturamento?situacao=pendente',
-              },
-            ]}
-            atalhos={[{ rotulo: 'Abrir faturamento', href: '/faturamento' }]}
-          >
-            <div
-              className="bg-muted h-2 overflow-hidden rounded-full"
-              role="progressbar"
-              aria-valuenow={pctFat ?? 0}
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-label="Faturas enviadas no mês"
-            >
-              <div className="bg-status-ok h-full" style={{ width: `${pctFat}%` }} />
-            </div>
-          </Area>
-        )}
-
-        <Area
-          titulo="Produtos Financeiros"
-          icone={HandCoins}
-          linhas={[
-            {
-              rotulo: 'Consórcios em negociação',
-              valor: p.credito.em_andamento,
-              href: '/credito/consorcios/cotas?situacao=abertas',
-            },
-            { rotulo: 'Cotas do mês', valor: p.credito.contratadas_mes },
-            {
-              rotulo: 'Valor contratado no mês',
-              valor: formatarMoeda(Number(p.credito.carta_mes)),
-            },
-          ]}
-          atalhos={[
-            { rotulo: 'Consórcios', href: '/credito/consorcios' },
-            { rotulo: 'Novo consórcio', href: '/credito/nova', principal: true },
-          ]}
-        />
-
-        <Area
-          titulo="Gestão"
-          icone={BarChart3}
-          linhas={[
-            {
-              rotulo: 'Comissão no mês',
-              valor: formatarMoeda(Number(p.gestao.comissao_mes)),
-              href: '/financeiro',
-            },
-            {
-              rotulo: 'Comissões a conferir',
-              valor: p.gestao.a_conferir,
-              atencao: p.gestao.a_conferir > 0,
-              href: '/financeiro/comissoes',
-            },
-            {
-              rotulo: 'Parcelas atrasadas',
-              valor: p.gestao.parcelas_atrasadas,
-              atencao: p.gestao.parcelas_atrasadas > 0,
-              href: '/financeiro/parcelas',
-            },
-          ]}
-          atalhos={[
-            { rotulo: 'Financeiro', href: '/financeiro' },
-            { rotulo: 'Relatórios', href: '/relatorios' },
-          ]}
-        />
-
         <section
           aria-labelledby="area-acoes"
           className="rounded-cartao border-border bg-muted/50 flex flex-col gap-3 border border-dashed p-5"
@@ -410,10 +235,9 @@ export function AreasInicioVista({
             Ações rápidas
           </h2>
           {[
-            { rotulo: 'Nova cotação', href: '/comercial/nova' },
             { rotulo: 'Nova apólice', href: '/apolices/nova' },
             { rotulo: 'Novo compromisso', href: '/agenda/novo' },
-            { rotulo: 'Abrir sinistro', href: '/sinistros/novo' },
+            { rotulo: 'Novo cliente', href: '/clientes/novo' },
           ].map((a) => (
             <Link
               key={a.href}

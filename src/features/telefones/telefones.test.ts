@@ -72,6 +72,6 @@ describe('telefones úteis (Módulo 31)', () => {
       tipo: 'telefones',
       termo: 'guincho allianz',
     })
-    expect(interpretar('sinistros em andamento').tipo).toBe('sinistros')
+    expect(interpretar('apólices vencendo este mês').tipo).toBe('vencimentos')
   })
 })

@@ -8,7 +8,7 @@ import {
   poppinsLight,
   poppinsMedium,
   poppinsRegular,
-} from '@/features/relatorios/ativos/uniforte'
+} from '@/lib/marca/uniforte'
 import { formatarCnpj, secoesConsulta } from './formato'
 
 // Comprovante da consulta de CNPJ (Módulo 44), na identidade visual da Uniforte (A4 em pé).

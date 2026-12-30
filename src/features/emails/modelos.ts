@@ -317,71 +317,6 @@ export function resumoEquipe(
 
 // ------------------------------------------------------------------ Renovações do mês
 
-/** E-mail que leva a planilha das renovações dos próximos 3 meses. */
-export function renovacoesMensal(inicio: string, fim: string, total: number): Mensagem {
-  const periodo = `${fmtData(inicio)} a ${fmtData(fim)}`
-  return {
-    assunto: `Renovações de ${periodo} — Bússola`,
-    html: moldura(
-      'Renovações dos próximos 3 meses',
-      `<p style="margin:0 0 12px;font-size:15px">Segue a planilha com as <strong>${total}</strong> apólices que vencem de <strong>${periodo}</strong>.</p>
-<p style="margin:0;font-size:14px;color:${COR.cinza}">Ela traz cliente, ramo, seguradora, número, fim da vigência, prêmio, corretores e a etapa da renovação.</p>
-<p style="margin:20px 0 0"><a href="${URL_APP}/renovacoes" style="display:inline-block;background:${COR.laranja};color:#ffffff;text-decoration:none;padding:10px 18px;border-radius:999px;font-size:14px;font-weight:600">Abrir renovações</a></p>`,
-    ),
-    texto: `Segue a planilha com as ${total} apólices que vencem de ${periodo}.\n${URL_APP}/renovacoes`,
-  }
-}
-
-// ------------------------------------------------------------------ Apólices pelo e-mail (Módulo 40)
-
-export type ApoliceCadastradaEmail = {
-  id: string
-  cliente: string
-  ramo: string
-  seguradora: string
-  numero: string | null
-  inicio: string
-  fim: string
-  percentualComissao: number | null
-  percentualParceiro: number | null
-  parceiro: string | null
-  corretores: string | null
-  premioLiquido: number | null
-  /** De onde veio a comissão: informada (PDF ou e-mail anterior) ou padrão da seguradora/ramo. */
-  origemComissao?: 'informada' | 'padrão'
-}
-
-const pct = (v: number | null) =>
-  v === null ? 'sem %' : `${String(v).replace('.', ',').replace(/,00$/, '')}%`
-
-/** Relatório para o administrador conferir a comissão das apólices cadastradas pelo e-mail. */
-export function apolicesCadastradasEmail(itens: ApoliceCadastradaEmail[]): Mensagem {
-  const linhas = itens.map((a) => ({
-    principal: `${a.cliente} — ${a.ramo} ${a.numero ?? ''}`.trim(),
-    detalhe: [
-      a.seguradora,
-      `vigência ${fmtData(a.inicio)} a ${fmtData(a.fim)}`,
-      `comissão ${pct(a.percentualComissao)}${a.origemComissao ? ` (${a.origemComissao})` : ''}`,
-      a.parceiro ? `${a.parceiro} ${pct(a.percentualParceiro)}` : null,
-      a.corretores ? `corretores: ${a.corretores}` : null,
-      a.premioLiquido
-        ? `prêmio líquido R$ ${a.premioLiquido.toFixed(2).replace('.', ',')}`
-        : 'sem prêmio',
-    ]
-      .filter(Boolean)
-      .join(' · '),
-    link: `/apolices/${a.id}`,
-  }))
-  return {
-    assunto: `Conferir comissão: ${itens.length} apólice(s) cadastrada(s) pelo e-mail — Bússola`,
-    html: moldura(
-      'Apólices cadastradas pelo e-mail',
-      `<p style="margin:0 0 12px;font-size:15px">O Bússola cadastrou estas apólices a partir dos e-mails enviados aos segurados. O relatório completo, na identidade da Uniforte, vai em PDF anexo. Confira a comissão e ajuste o que estiver diferente.</p>${h2('Apólices', itens.length)}${lista(linhas)}`,
-    ),
-    texto: `Apólices cadastradas pelo e-mail (confira a comissão):\n${textoLista(linhas)}\n${URL_APP}/apolices`,
-  }
-}
-
 // ------------------------------------------------------------------ Datas
 
 /** "aaaa-mm-dd" de hoje em São Paulo. */
@@ -393,16 +328,4 @@ export function somarDias(iso: string, dias: number): string {
   const d = new Date(`${iso}T12:00:00Z`)
   d.setUTCDate(d.getUTCDate() + dias)
   return d.toISOString().slice(0, 10)
-}
-
-export function ultimoDiaDoMes(iso: string): boolean {
-  return somarDias(iso, 1).slice(8, 10) === '01'
-}
-
-/** Próximos 3 meses a partir do dia seguinte: do 1º ao último dia dos 3 meses seguintes. */
-export function periodoRenovacoes(hoje: string): { inicio: string; fim: string } {
-  const [a, m] = hoje.split('-').map(Number)
-  const inicio = new Date(Date.UTC(a, m, 1)).toISOString().slice(0, 10)
-  const fim = new Date(Date.UTC(a, m + 3, 0)).toISOString().slice(0, 10)
-  return { inicio, fim }
 }

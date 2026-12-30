@@ -33,9 +33,7 @@ async function Conteudo({ searchParams }: { searchParams: Params }) {
   const supabase = await criarClienteServidor()
   const { data } = await supabase
     .from('integracoes_outlook')
-    .select(
-      'email, ativo, conectado_em, ultima_sincronizacao, ultimo_erro, emails_ativo, emails_desde, emails_ultima_leitura',
-    )
+    .select('email, ativo, conectado_em, ultima_sincronizacao, ultimo_erro')
     .eq('usuario_id', perfil.id)
     .maybeSingle()
   const aviso = typeof p.outlook === 'string' ? AVISOS[p.outlook] : undefined
