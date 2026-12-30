@@ -764,6 +764,7 @@ export type Database = {
       }
       apolices: {
         Row: {
+          sac_atualizado_em: string | null
           id: string
           cliente_id: string
           seguradora_id: string
@@ -797,6 +798,7 @@ export type Database = {
           atualizado_em: string
         }
         Insert: {
+          sac_atualizado_em?: string | null
           id?: string
           cliente_id: string
           seguradora_id: string
@@ -830,6 +832,7 @@ export type Database = {
           atualizado_em?: string
         }
         Update: {
+          sac_atualizado_em?: string | null
           id?: string
           cliente_id?: string
           seguradora_id?: string
@@ -896,6 +899,7 @@ export type Database = {
       }
       endossos: {
         Row: {
+          sac_chave: string | null
           id: string
           apolice_id: string
           numero_endosso: string | null
@@ -915,6 +919,7 @@ export type Database = {
           atualizado_em: string
         }
         Insert: {
+          sac_chave?: string | null
           id?: string
           apolice_id: string
           numero_endosso?: string | null
@@ -934,6 +939,7 @@ export type Database = {
           atualizado_em?: string
         }
         Update: {
+          sac_chave?: string | null
           id?: string
           apolice_id?: string
           numero_endosso?: string | null
@@ -2086,6 +2092,693 @@ export type Database = {
         }
         Relationships: []
       }
+      sac_apolices: {
+        Row: {
+          apolice_id: string | null
+          atualizado_em: string
+          chave: string
+          cliente_id: string | null
+          contato: NonNullable<Json>
+          corretores: NonNullable<Json>
+          documento: string | null
+          fim: string | null
+          id: string
+          inicio: string | null
+          nome: string | null
+          numero_apolice: string | null
+          percentual_comissao: number | null
+          placa: string | null
+          premio_bruto: number | null
+          premio_liquido: number | null
+          produto: string | null
+          seguradora: string | null
+          usuarios: string[]
+        }
+        ComputedFields: never
+        Insert: {
+          apolice_id?: string | null
+          atualizado_em?: string
+          chave: string
+          cliente_id?: string | null
+          contato?: NonNullable<Json>
+          corretores?: NonNullable<Json>
+          documento?: string | null
+          fim?: string | null
+          id?: string
+          inicio?: string | null
+          nome?: string | null
+          numero_apolice?: string | null
+          percentual_comissao?: number | null
+          placa?: string | null
+          premio_bruto?: number | null
+          premio_liquido?: number | null
+          produto?: string | null
+          seguradora?: string | null
+          usuarios?: string[]
+        }
+        Update: {
+          apolice_id?: string | null
+          atualizado_em?: string
+          chave?: string
+          cliente_id?: string | null
+          contato?: NonNullable<Json>
+          corretores?: NonNullable<Json>
+          documento?: string | null
+          fim?: string | null
+          id?: string
+          inicio?: string | null
+          nome?: string | null
+          numero_apolice?: string | null
+          percentual_comissao?: number | null
+          placa?: string | null
+          premio_bruto?: number | null
+          premio_liquido?: number | null
+          produto?: string | null
+          seguradora?: string | null
+          usuarios?: string[]
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'sac_apolices_apolice_id_fkey'
+            columns: ['apolice_id']
+            isOneToOne: false
+            referencedRelation: 'apolices'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'sac_apolices_cliente_id_fkey'
+            columns: ['cliente_id']
+            isOneToOne: false
+            referencedRelation: 'clientes'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      sac_cancelamentos: {
+        Row: {
+          apolice_id: string | null
+          atualizado_em: string
+          chave: string
+          corretores: string[]
+          data_cancelamento: string | null
+          descricao: string | null
+          id: string
+          inicio: string | null
+          motivo: string | null
+          nome: string | null
+          numero_apolice: string | null
+          premio_quitado: number | null
+          premio_restituido: number | null
+          produto: string | null
+          ramo: string | null
+          seguradora: string | null
+          usuarios: string[]
+        }
+        ComputedFields: never
+        Insert: {
+          apolice_id?: string | null
+          atualizado_em?: string
+          chave: string
+          corretores?: string[]
+          data_cancelamento?: string | null
+          descricao?: string | null
+          id?: string
+          inicio?: string | null
+          motivo?: string | null
+          nome?: string | null
+          numero_apolice?: string | null
+          premio_quitado?: number | null
+          premio_restituido?: number | null
+          produto?: string | null
+          ramo?: string | null
+          seguradora?: string | null
+          usuarios?: string[]
+        }
+        Update: {
+          apolice_id?: string | null
+          atualizado_em?: string
+          chave?: string
+          corretores?: string[]
+          data_cancelamento?: string | null
+          descricao?: string | null
+          id?: string
+          inicio?: string | null
+          motivo?: string | null
+          nome?: string | null
+          numero_apolice?: string | null
+          premio_quitado?: number | null
+          premio_restituido?: number | null
+          produto?: string | null
+          ramo?: string | null
+          seguradora?: string | null
+          usuarios?: string[]
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'sac_cancelamentos_apolice_id_fkey'
+            columns: ['apolice_id']
+            isOneToOne: false
+            referencedRelation: 'apolices'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      sac_comissoes: {
+        Row: {
+          apolice_id: string | null
+          atualizado_em: string
+          chave: string
+          cliente_id: string | null
+          codigo_sac: string | null
+          comissao_recebida: number | null
+          deposito: string | null
+          endosso_fatura: string | null
+          id: string
+          incidencia: string | null
+          numero_apolice: string | null
+          parcela: number | null
+          percentual_admin: number | null
+          percentual_corretor: number | null
+          percentual_repasse: number | null
+          premio_liquido: number | null
+          produto: string | null
+          repasse_devido: number | null
+          segurado: string | null
+          seguradora: string | null
+          usuario_id: string
+          valor_admin: number | null
+          valor_liquido: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          apolice_id?: string | null
+          atualizado_em?: string
+          chave: string
+          cliente_id?: string | null
+          codigo_sac?: string | null
+          comissao_recebida?: number | null
+          deposito?: string | null
+          endosso_fatura?: string | null
+          id?: string
+          incidencia?: string | null
+          numero_apolice?: string | null
+          parcela?: number | null
+          percentual_admin?: number | null
+          percentual_corretor?: number | null
+          percentual_repasse?: number | null
+          premio_liquido?: number | null
+          produto?: string | null
+          repasse_devido?: number | null
+          segurado?: string | null
+          seguradora?: string | null
+          usuario_id: string
+          valor_admin?: number | null
+          valor_liquido?: number | null
+        }
+        Update: {
+          apolice_id?: string | null
+          atualizado_em?: string
+          chave?: string
+          cliente_id?: string | null
+          codigo_sac?: string | null
+          comissao_recebida?: number | null
+          deposito?: string | null
+          endosso_fatura?: string | null
+          id?: string
+          incidencia?: string | null
+          numero_apolice?: string | null
+          parcela?: number | null
+          percentual_admin?: number | null
+          percentual_corretor?: number | null
+          percentual_repasse?: number | null
+          premio_liquido?: number | null
+          produto?: string | null
+          repasse_devido?: number | null
+          segurado?: string | null
+          seguradora?: string | null
+          usuario_id?: string
+          valor_admin?: number | null
+          valor_liquido?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'sac_comissoes_apolice_id_fkey'
+            columns: ['apolice_id']
+            isOneToOne: false
+            referencedRelation: 'apolices'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'sac_comissoes_cliente_id_fkey'
+            columns: ['cliente_id']
+            isOneToOne: false
+            referencedRelation: 'clientes'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'sac_comissoes_usuario_id_fkey'
+            columns: ['usuario_id']
+            isOneToOne: false
+            referencedRelation: 'perfis'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      sac_comissoes_gestor: {
+        Row: {
+          apolice_id: string | null
+          atualizado_em: string
+          chave: string
+          cliente_id: string | null
+          codigo_sac: string | null
+          comissao_recebida: number | null
+          corretores: string[]
+          deposito: string | null
+          endosso_fatura: string | null
+          id: string
+          numero_apolice: string | null
+          parcela: number | null
+          percentual_admin: number | null
+          percentual_repasse: number | null
+          premio_liquido: number | null
+          produto: string | null
+          repasse_devido: number | null
+          segurado: string | null
+          seguradora: string | null
+          usuario_id: string
+          valor_admin: number | null
+          valor_liquido: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          apolice_id?: string | null
+          atualizado_em?: string
+          chave: string
+          cliente_id?: string | null
+          codigo_sac?: string | null
+          comissao_recebida?: number | null
+          corretores?: string[]
+          deposito?: string | null
+          endosso_fatura?: string | null
+          id?: string
+          numero_apolice?: string | null
+          parcela?: number | null
+          percentual_admin?: number | null
+          percentual_repasse?: number | null
+          premio_liquido?: number | null
+          produto?: string | null
+          repasse_devido?: number | null
+          segurado?: string | null
+          seguradora?: string | null
+          usuario_id: string
+          valor_admin?: number | null
+          valor_liquido?: number | null
+        }
+        Update: {
+          apolice_id?: string | null
+          atualizado_em?: string
+          chave?: string
+          cliente_id?: string | null
+          codigo_sac?: string | null
+          comissao_recebida?: number | null
+          corretores?: string[]
+          deposito?: string | null
+          endosso_fatura?: string | null
+          id?: string
+          numero_apolice?: string | null
+          parcela?: number | null
+          percentual_admin?: number | null
+          percentual_repasse?: number | null
+          premio_liquido?: number | null
+          produto?: string | null
+          repasse_devido?: number | null
+          segurado?: string | null
+          seguradora?: string | null
+          usuario_id?: string
+          valor_admin?: number | null
+          valor_liquido?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'sac_comissoes_gestor_apolice_id_fkey'
+            columns: ['apolice_id']
+            isOneToOne: false
+            referencedRelation: 'apolices'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'sac_comissoes_gestor_cliente_id_fkey'
+            columns: ['cliente_id']
+            isOneToOne: false
+            referencedRelation: 'clientes'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'sac_comissoes_gestor_usuario_id_fkey'
+            columns: ['usuario_id']
+            isOneToOne: false
+            referencedRelation: 'perfis'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      sac_cotacoes: {
+        Row: {
+          atualizado_em: string
+          cadastro: string | null
+          chave: string
+          cliente_id: string | null
+          corretores: string[]
+          documento: string | null
+          id: string
+          inicio: string | null
+          item_segurado: string | null
+          motivo_nao_fecha: string | null
+          nome: string | null
+          numero: string | null
+          premio_bruto: number | null
+          premio_liquido: number | null
+          produto: string | null
+          seguradora: string | null
+          situacao: string | null
+          usuarios: string[]
+        }
+        ComputedFields: never
+        Insert: {
+          atualizado_em?: string
+          cadastro?: string | null
+          chave: string
+          cliente_id?: string | null
+          corretores?: string[]
+          documento?: string | null
+          id?: string
+          inicio?: string | null
+          item_segurado?: string | null
+          motivo_nao_fecha?: string | null
+          nome?: string | null
+          numero?: string | null
+          premio_bruto?: number | null
+          premio_liquido?: number | null
+          produto?: string | null
+          seguradora?: string | null
+          situacao?: string | null
+          usuarios?: string[]
+        }
+        Update: {
+          atualizado_em?: string
+          cadastro?: string | null
+          chave?: string
+          cliente_id?: string | null
+          corretores?: string[]
+          documento?: string | null
+          id?: string
+          inicio?: string | null
+          item_segurado?: string | null
+          motivo_nao_fecha?: string | null
+          nome?: string | null
+          numero?: string | null
+          premio_bruto?: number | null
+          premio_liquido?: number | null
+          produto?: string | null
+          seguradora?: string | null
+          situacao?: string | null
+          usuarios?: string[]
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'sac_cotacoes_cliente_id_fkey'
+            columns: ['cliente_id']
+            isOneToOne: false
+            referencedRelation: 'clientes'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      sac_documentos: {
+        Row: {
+          apolice_id: string | null
+          atualizado_em: string
+          chave: string
+          cliente_id: string | null
+          comissao_gestor: number | null
+          comissao_recebida: number | null
+          corretores: NonNullable<Json>
+          documento: string | null
+          fatura: string | null
+          fim: string | null
+          gestor: string | null
+          id: string
+          inicio: string | null
+          nome: string | null
+          numero_apolice: string | null
+          numero_endosso: string | null
+          percentual_comissao: number | null
+          premio_liquido: number | null
+          premio_total: number | null
+          produto: string | null
+          seguradora: string | null
+          tipo: string | null
+          usuarios: string[]
+          valor_comissao: number | null
+          vigencia_apolice: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          apolice_id?: string | null
+          atualizado_em?: string
+          chave: string
+          cliente_id?: string | null
+          comissao_gestor?: number | null
+          comissao_recebida?: number | null
+          corretores?: NonNullable<Json>
+          documento?: string | null
+          fatura?: string | null
+          fim?: string | null
+          gestor?: string | null
+          id?: string
+          inicio?: string | null
+          nome?: string | null
+          numero_apolice?: string | null
+          numero_endosso?: string | null
+          percentual_comissao?: number | null
+          premio_liquido?: number | null
+          premio_total?: number | null
+          produto?: string | null
+          seguradora?: string | null
+          tipo?: string | null
+          usuarios?: string[]
+          valor_comissao?: number | null
+          vigencia_apolice?: string | null
+        }
+        Update: {
+          apolice_id?: string | null
+          atualizado_em?: string
+          chave?: string
+          cliente_id?: string | null
+          comissao_gestor?: number | null
+          comissao_recebida?: number | null
+          corretores?: NonNullable<Json>
+          documento?: string | null
+          fatura?: string | null
+          fim?: string | null
+          gestor?: string | null
+          id?: string
+          inicio?: string | null
+          nome?: string | null
+          numero_apolice?: string | null
+          numero_endosso?: string | null
+          percentual_comissao?: number | null
+          premio_liquido?: number | null
+          premio_total?: number | null
+          produto?: string | null
+          seguradora?: string | null
+          tipo?: string | null
+          usuarios?: string[]
+          valor_comissao?: number | null
+          vigencia_apolice?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'sac_documentos_apolice_id_fkey'
+            columns: ['apolice_id']
+            isOneToOne: false
+            referencedRelation: 'apolices'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'sac_documentos_cliente_id_fkey'
+            columns: ['cliente_id']
+            isOneToOne: false
+            referencedRelation: 'clientes'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      sac_execucoes: {
+        Row: {
+          concluida_em: string | null
+          erro: string | null
+          id: string
+          iniciada_em: string
+          periodo_fim: string | null
+          periodo_inicio: string | null
+          resumo: NonNullable<Json>
+          situacao: string
+          usuario_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          concluida_em?: string | null
+          erro?: string | null
+          id?: string
+          iniciada_em?: string
+          periodo_fim?: string | null
+          periodo_inicio?: string | null
+          resumo?: NonNullable<Json>
+          situacao?: string
+          usuario_id?: string | null
+        }
+        Update: {
+          concluida_em?: string | null
+          erro?: string | null
+          id?: string
+          iniciada_em?: string
+          periodo_fim?: string | null
+          periodo_inicio?: string | null
+          resumo?: NonNullable<Json>
+          situacao?: string
+          usuario_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'sac_execucoes_usuario_id_fkey'
+            columns: ['usuario_id']
+            isOneToOne: false
+            referencedRelation: 'perfis'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      sac_produtores: {
+        Row: {
+          codigo: string
+          criado_em: string
+          nomes: string[]
+          papel: string
+          usuario_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          codigo: string
+          criado_em?: string
+          nomes?: string[]
+          papel: string
+          usuario_id: string
+        }
+        Update: {
+          codigo?: string
+          criado_em?: string
+          nomes?: string[]
+          papel?: string
+          usuario_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'sac_produtores_usuario_id_fkey'
+            columns: ['usuario_id']
+            isOneToOne: false
+            referencedRelation: 'perfis'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      sac_propostas: {
+        Row: {
+          atualizado_em: string
+          cadastro: string | null
+          chave: string
+          cliente_id: string | null
+          corretores: string[]
+          documento: string | null
+          id: string
+          nome: string | null
+          numero_cia: string | null
+          numero_proposta: string | null
+          premio_liquido: number | null
+          produto: string | null
+          usuarios: string[]
+        }
+        ComputedFields: never
+        Insert: {
+          atualizado_em?: string
+          cadastro?: string | null
+          chave: string
+          cliente_id?: string | null
+          corretores?: string[]
+          documento?: string | null
+          id?: string
+          nome?: string | null
+          numero_cia?: string | null
+          numero_proposta?: string | null
+          premio_liquido?: number | null
+          produto?: string | null
+          usuarios?: string[]
+        }
+        Update: {
+          atualizado_em?: string
+          cadastro?: string | null
+          chave?: string
+          cliente_id?: string | null
+          corretores?: string[]
+          documento?: string | null
+          id?: string
+          nome?: string | null
+          numero_cia?: string | null
+          numero_proposta?: string | null
+          premio_liquido?: number | null
+          produto?: string | null
+          usuarios?: string[]
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'sac_propostas_cliente_id_fkey'
+            columns: ['cliente_id']
+            isOneToOne: false
+            referencedRelation: 'clientes'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      sac_ramos_regras: {
+        Row: {
+          id: string
+          padrao: string
+          prioridade: number
+          ramo_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          padrao: string
+          prioridade?: number
+          ramo_id: string
+        }
+        Update: {
+          id?: string
+          padrao?: string
+          prioridade?: number
+          ramo_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'sac_ramos_regras_ramo_id_fkey'
+            columns: ['ramo_id']
+            isOneToOne: false
+            referencedRelation: 'ramos'
+            referencedColumns: ['id']
+          },
+        ]
+      }
     }
     Views: { [_ in never]: never }
     Functions: {
@@ -2144,6 +2837,9 @@ export type Database = {
         Args: { p_inicio: string; p_fim: string }
         Returns: { chave: string; rotulo: string; quantidade: number; valor: number }[]
       }
+      rotina_sac_lembrete: { Args: Record<PropertyKey, never>; Returns: number }
+      sac_gravar: { Args: { p_linhas: Json; p_tipo: string }; Returns: number }
+      sac_sincronizar: { Args: Record<PropertyKey, never>; Returns: Json }
       valor_indicador: {
         Args: { p_indicador: string; p_usuario?: string; p_inicio: string; p_fim: string }
         Returns: number

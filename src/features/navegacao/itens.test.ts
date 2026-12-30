@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { itemAtivo, SECOES_MENU, TODOS_ITENS } from './itens'
 
 describe('menu', () => {
-  it('tem só as áreas que ficaram depois do Módulo 50 (D190)', () => {
+  it('tem só as áreas que ficaram depois do Módulo 50 (D190), com Comissões do SAC (D191)', () => {
     expect(TODOS_ITENS.map((i) => i.rotulo)).toEqual([
       'Início',
       'Agenda',
@@ -10,6 +10,7 @@ describe('menu', () => {
       'Clientes',
       'Aniversariantes',
       'Apólices',
+      'Comissões',
       'Metas',
       'Configurações',
     ])

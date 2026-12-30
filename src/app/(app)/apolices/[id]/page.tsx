@@ -19,6 +19,7 @@ import {
   type TipoEndosso,
 } from '@/features/apolices/esquemas'
 import { AbasFicha } from '@/features/clientes/componentes/abas-ficha'
+import { SacApolice } from '@/features/sac/componentes/sac-apolice'
 import { AvisoSalvo } from '@/features/clientes/componentes/aviso-salvo'
 import { contextoClientes } from '@/features/clientes/dados'
 import { EnvioDocumentos } from '@/features/documentos/componentes/envio-documentos'
@@ -69,6 +70,8 @@ async function Detalhe({ params }: { params: Promise<{ id: string }> }) {
     anterior,
     telefonesSeguradora,
     telefonesUniforte,
+    sacComissoes,
+    sacDocumentos,
   ] = await Promise.all([
     supabase.from('itens_apolice').select('*').eq('apolice_id', id).order('criado_em'),
     supabase.from('coberturas').select('*').eq('apolice_id', id).order('criado_em'),
@@ -104,6 +107,22 @@ async function Detalhe({ params }: { params: Promise<{ id: string }> }) {
     a.ramos?.grupo === 'transportes'
       ? telefonesDaUniforte(supabase).then((t) => t.atendimento)
       : Promise.resolve([]),
+    supabase
+      .from('sac_comissoes')
+      .select(
+        'id, deposito, parcela, endosso_fatura, comissao_recebida, percentual_repasse, valor_liquido, perfis(nome)',
+      )
+      .eq('apolice_id', id)
+      .order('deposito', { ascending: false })
+      .limit(300),
+    supabase
+      .from('sac_documentos')
+      .select(
+        'id, tipo, numero_endosso, fatura, inicio, premio_liquido, valor_comissao, comissao_recebida',
+      )
+      .eq('apolice_id', id)
+      .order('inicio', { ascending: false })
+      .limit(300),
   ])
 
   const situacao = calcularSituacao(a, !!renovacao.data)
@@ -225,6 +244,23 @@ async function Detalhe({ params }: { params: Promise<{ id: string }> }) {
                 itens={itens.data ?? []}
                 coberturas={coberturas.data ?? []}
                 bens={bensOpcoes}
+              />
+            ),
+          },
+          {
+            valor: 'sac',
+            rotulo: 'SAC',
+            contador: sacComissoes.data?.length || undefined,
+            conteudo: (
+              <SacApolice
+                atualizadaEm={
+                  (a as { sac_atualizado_em?: string | null }).sac_atualizado_em ?? null
+                }
+                documentos={sacDocumentos.data ?? []}
+                comissoes={(sacComissoes.data ?? []).map((k) => ({
+                  ...k,
+                  usuario: (k.perfis as { nome: string } | null)?.nome ?? null,
+                }))}
               />
             ),
           },

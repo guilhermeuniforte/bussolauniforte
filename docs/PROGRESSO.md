@@ -380,3 +380,8 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
   rotinas) e `enxugar_modulo50_auxiliares`; Início por áreas (Meu dia, Clientes, Seguros); Jarvis com
   "vencimentos"; Modo TV com `ranking_producao`. Backup dos dados apagados entregue antes. Testes:
   Vitest ajustados e pgTAP `modulo50_enxugar`.
+- **30/12/2026 — Módulo 51 (dados do SacWeb, D191):** migration `sac_dados` (tabelas `sac_*` com RLS,
+  `sac_gravar`, `sac_sincronizar`, regras de ramo, meta "Comissão recebida", lembrete diário),
+  `public/sac/atualizar.js` (favorito), `/configuracoes/sac` (receptor e histórico), telas
+  `/comissoes` e `/comissoes/gestor`, aba "SAC" no cliente e na apólice. Testes: Vitest
+  (`src/features/sac/protocolo.test.ts`) e pgTAP `modulo51_sac`.
