@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button'
 import { CabecalhoPagina } from '@/components/padroes/cabecalho-pagina'
 import { CarregandoLista } from '@/components/padroes/estados'
 import { AbasFicha } from '@/features/clientes/componentes/abas-ficha'
+import { SacCliente } from '@/features/sac/componentes/sac-cliente'
 import { ListaTarefas } from '@/features/agenda/componentes/tarefas'
 import { listarTarefas } from '@/features/agenda/dados'
 import { hojeIso, somarDias } from '@/features/agenda/esquemas'
@@ -53,6 +54,9 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
     tarefasCliente,
     corretoresTarefa,
     corretoresCliente,
+    sacCotacoes,
+    sacPropostas,
+    sacComissoes,
   ] = await Promise.all([
     supabase
       .from('contatos_cliente')
@@ -87,6 +91,26 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
     listarTarefas(supabase, { cliente: id, concluidasDesde: somarDias(hojeIso(), -30) }),
     listarCorretores(supabase),
     corretoresDoCliente(supabase, id),
+    supabase
+      .from('sac_cotacoes')
+      .select(
+        'id, cadastro, produto, seguradora, situacao, motivo_nao_fecha, item_segurado, premio_liquido, corretores',
+      )
+      .or(`cliente_id.eq.${id}${cliente.documento ? `,documento.eq.${cliente.documento}` : ''}`)
+      .order('cadastro', { ascending: false })
+      .limit(200),
+    supabase
+      .from('sac_propostas')
+      .select('id, cadastro, produto, numero_proposta, numero_cia, premio_liquido, corretores')
+      .or(`cliente_id.eq.${id}${cliente.documento ? `,documento.eq.${cliente.documento}` : ''}`)
+      .order('cadastro', { ascending: false })
+      .limit(200),
+    supabase
+      .from('sac_comissoes')
+      .select('id, deposito, numero_apolice, apolice_id, parcela, valor_liquido, perfis(nome)')
+      .eq('cliente_id', id)
+      .order('deposito', { ascending: false })
+      .limit(100),
     // LGPD: abrir a ficha fica registrado na auditoria.
     supabase.rpc('registrar_acesso', {
       acao: 'visualizacao_sensivel',
@@ -181,6 +205,22 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
             rotulo: 'Apólices',
             contador: apolices.total,
             conteudo: <ApolicesCliente clienteId={id} apolices={apolices.linhas} />,
+          },
+          {
+            valor: 'sac',
+            rotulo: 'SAC',
+            contador:
+              (sacCotacoes.data?.length ?? 0) + (sacPropostas.data?.length ?? 0) || undefined,
+            conteudo: (
+              <SacCliente
+                cotacoes={sacCotacoes.data ?? []}
+                propostas={sacPropostas.data ?? []}
+                comissoes={(sacComissoes.data ?? []).map((k) => ({
+                  ...k,
+                  usuario: (k.perfis as { nome: string } | null)?.nome ?? null,
+                }))}
+              />
+            ),
           },
           {
             valor: 'documentos',

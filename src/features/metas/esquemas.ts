@@ -19,6 +19,11 @@ export const INDICADORES = {
     formato: 'quantidade',
     ajuda: 'Apólices de renovação (ligadas à anterior) com início de vigência no período.',
   },
+  comissao_recebida: {
+    rotulo: 'Comissão recebida',
+    formato: 'moeda',
+    ajuda: 'Valor líquido das comissões depositadas no período (vindas do SAC).',
+  },
   manual: {
     rotulo: 'Outro (lançado à mão)',
     formato: 'quantidade',

@@ -90,6 +90,12 @@ async function Conteudo() {
           icone={FileSpreadsheet}
         />
         <Atalho
+          href="/configuracoes/sac"
+          titulo="Dados do SAC"
+          texto="Cotações, propostas, apólices e comissões do SacWeb"
+          icone={FileSpreadsheet}
+        />
+        <Atalho
           href="/configuracoes/importar-sac"
           titulo="Anexos do SAC"
           texto="Traz os anexos das apólices do SacWeb para a Bússola"

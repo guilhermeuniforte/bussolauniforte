@@ -12,7 +12,7 @@ Cobre todos os ramos de seguro (transporte/cargas, auto, caminhão, frota, vida,
 residencial, empresarial, RC, garantia, garantia aduaneira, viagem etc.).
 
 - **Módulos ativos (D190, 30/12/2026):** Início, Agenda/tarefas, Clientes, Apólices (endossos e
-  documentos), Metas, Aniversariantes, Jarvis, Modo TV e cadastros. Prospecções, Renovações, Em
+  documentos), Comissões e dados do SacWeb (Módulo 51, D191), Metas, Aniversariantes, Jarvis, Modo TV e cadastros. Prospecções, Renovações, Em
   Andamento, Sinistros, Faturamento, Consórcios, Financeiro, Relatórios e a leitura de e-mails foram
   removidos de vez; o Outlook serve só para a agenda.
 
