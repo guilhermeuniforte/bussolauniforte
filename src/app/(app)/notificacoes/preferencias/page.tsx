@@ -28,7 +28,7 @@ async function Conteudo() {
         <div>
           <CardTitle>Neste aparelho</CardTitle>
           <CardDescription className="mt-1">
-            O aviso aparece mesmo com a Bússola fechada, só com o mínimo (ex.: “2 renovações vencem
+            O aviso aparece mesmo com a Tríade fechada, só com o mínimo (ex.: “2 renovações vencem
             hoje”), sem nome de cliente, CPF ou valores. Ative em cada aparelho que quiser usar.
           </CardDescription>
         </div>

@@ -40,7 +40,7 @@ export function separarCodigo(texto: string | null | undefined) {
 }
 
 /**
- * Usuário da Bússola para um nome do SAC. Pelo código (# P40) quando vem; senão pelo nome, exato ou
+ * Usuário da Tríade para um nome do SAC. Pelo código (# P40) quando vem; senão pelo nome, exato ou
  * seguido de complemento ("GUILHERME GOMES - TECNICO"). Só o papel pedido (corretor ou gestor).
  */
 export function acharUsuario(

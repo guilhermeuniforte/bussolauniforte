@@ -45,9 +45,9 @@ export function CartaoOutlook({ conexao }: { conexao: ConexaoOutlook | null }) {
             )}
           </div>
           <p className="text-muted-foreground mt-1 text-sm">
-            Seus compromissos da Bússola vão para o seu calendário do Outlook, e o que você marca lá
+            Seus compromissos da Tríade vão para o seu calendário do Outlook, e o que você marca lá
             aparece aqui. Compromissos particulares aparecem para os colegas com a marca de
-            particular. A Bússola não lê seus e-mails.
+            particular. A Tríade não lê seus e-mails.
           </p>
         </div>
       </div>
@@ -96,7 +96,7 @@ export function CartaoOutlook({ conexao }: { conexao: ConexaoOutlook | null }) {
         {conexao && (
           <ConfirmarAcao
             titulo="Desconectar o Outlook?"
-            descricao="A sincronização para. Os compromissos que já estão na Bússola e no Outlook continuam onde estão."
+            descricao="A sincronização para. Os compromissos que já estão na Tríade e no Outlook continuam onde estão."
             textoConfirmar="Desconectar"
             gatilho={
               <Button variant="fantasma" className="text-status-erro">

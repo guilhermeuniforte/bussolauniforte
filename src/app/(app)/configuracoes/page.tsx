@@ -98,7 +98,7 @@ async function Conteudo() {
         <Atalho
           href="/configuracoes/importar-sac"
           titulo="Anexos do SAC"
-          texto="Traz os anexos das apólices do SacWeb para a Bússola"
+          texto="Traz os anexos das apólices do SacWeb para a Tríade"
           icone={FileSpreadsheet}
         />
         {admin && (

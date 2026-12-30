@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: 'Instalar o app' }
 export default function PaginaInstalar() {
   return (
     <MolduraAutenticacao
-      titulo="Instalar a Bússola"
+      titulo="Instalar a Tríade"
       descricao="Use como um aplicativo, em tela cheia, sem passar pela loja."
     >
       <InstrucoesInstalar />

@@ -6,8 +6,8 @@ export const EMAIL_CENTRAL = 'bussoladeseguros@gmail.com'
 // homologação.
 const URL_APP =
   process.env.NEXT_PUBLIC_AMBIENTE === 'homologacao'
-    ? 'https://homolog.bussolaseguros.workers.dev'
-    : 'https://app.bussolaseguros.workers.dev'
+    ? 'https://homolog.triadeseg.workers.dev'
+    : 'https://app.triadeseg.workers.dev'
 
 const COR = {
   marinho: '#26265b',
@@ -60,12 +60,12 @@ function moldura(titulo: string, conteudo: string, rodape = '') {
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:640px;background:#ffffff;border-radius:16px;overflow:hidden;border:1px solid ${COR.borda}">
 <tr><td style="background:${COR.marinho};padding:20px 24px;color:#ffffff">
 <table role="presentation" cellpadding="0" cellspacing="0"><tr>
-<td style="padding-right:12px"><img src="${URL_APP}/marca/bussola-icone.png" width="36" height="36" alt="" style="display:block;border-radius:8px"></td>
+<td style="padding-right:12px"><img src="${URL_APP}/marca/triade-icone.png" width="36" height="36" alt="" style="display:block;border-radius:8px"></td>
 <td><div style="font-size:12px;opacity:.8;letter-spacing:.04em">BÚSSOLA · UNIFORTE SEGUROS</div><div style="font-size:18px;font-weight:600">${esc(titulo)}</div></td>
 </tr></table></td></tr>
 <tr><td style="padding:24px">${conteudo}</td></tr>
 <tr><td style="padding:16px 24px;border-top:1px solid ${COR.borda};font-size:12px;color:${COR.cinza}">
-${rodape ? `${rodape}<br>` : ''}E-mail automático da Bússola. <a href="${URL_APP}" style="color:${COR.marinho}">Abrir o sistema</a></td></tr>
+${rodape ? `${rodape}<br>` : ''}E-mail automático da Tríade. <a href="${URL_APP}" style="color:${COR.marinho}">Abrir o sistema</a></td></tr>
 </table></td></tr></table></body></html>`
 }
 
@@ -278,7 +278,7 @@ export function resumoDiario(
     '',
     ...comuns.texto,
   ].join('\n')
-  return { assunto: `Resumo do dia ${fmtData(d.data)} — Bússola`, html, texto }
+  return { assunto: `Resumo do dia ${fmtData(d.data)} — Tríade`, html, texto }
 }
 
 /** Resumo da equipe para a caixa central (particular com a etiqueta, D172). */
@@ -302,7 +302,7 @@ export function resumoEquipe(
   })
   const comuns = blocosComuns(d)
   return {
-    assunto: `Resumo da equipe ${fmtData(d.data)} — Bússola`,
+    assunto: `Resumo da equipe ${fmtData(d.data)} — Tríade`,
     html: moldura(
       `Resumo da equipe — ${fmtData(d.data)}`,
       [

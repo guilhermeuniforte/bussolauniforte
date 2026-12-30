@@ -87,7 +87,7 @@ export async function enviarEmail(para: string[], m: Mensagem, anexos: Anexo[] =
     ? ''
     : `<p style="margin:0;padding:10px 16px;background:#fff4ec;color:#7a2d00;font:13px Arial,sans-serif">Homologação: este e-mail iria para ${esc(para.join(', '))}.</p>`
   const envio: Envio = {
-    de: { nome: 'Bússola · Uniforte Seguros', email: envServidor('GMAIL_USUARIO') },
+    de: { nome: 'Tríade · Uniforte Seguros', email: envServidor('GMAIL_USUARIO') },
     para: destino,
     assunto: producao ? m.assunto : `[HOMOLOGAÇÃO] ${m.assunto}`,
     html: aviso + m.html,

@@ -130,7 +130,7 @@ export default function PaginaTv() {
   return (
     <main className="from-marinho to-azul-violeta flex min-h-dvh flex-col gap-8 bg-linear-to-br p-10 text-white">
       <header className="flex items-center justify-between">
-        <h1 className="text-3xl font-semibold">Bússola · Uniforte</h1>
+        <h1 className="text-3xl font-semibold">Tríade · Uniforte</h1>
         <p className="text-4xl font-semibold">
           <AtualizarTv />
         </p>

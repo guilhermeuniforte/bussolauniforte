@@ -25,7 +25,7 @@ async function Formulario({ searchParams }: { searchParams: Parametros }) {
       <input type="hidden" name="type" value={tipo} />
       <p className="text-muted-foreground text-sm">
         {tipo === 'invite'
-          ? 'Você foi convidado para a Bússola. Clique abaixo para criar a sua senha.'
+          ? 'Você foi convidado para a Tríade. Clique abaixo para criar a sua senha.'
           : 'Clique abaixo para criar uma nova senha.'}
       </p>
       <Button type="submit" className="w-full">

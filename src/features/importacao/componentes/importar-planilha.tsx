@@ -393,7 +393,7 @@ export function ImportarPlanilha() {
       {pendencias.length > 0 && (
         <Card className="space-y-4 p-6">
           <div>
-            <h2 className="font-medium">Nomes da planilha → cadastros da Bússola</h2>
+            <h2 className="font-medium">Nomes da planilha → cadastros da Tríade</h2>
             <p className="text-muted-foreground text-sm">
               Suas escolhas ficam guardadas e valem para as próximas planilhas.
               {abertas.length > 0 && ` Faltam ${abertas.length}.`}

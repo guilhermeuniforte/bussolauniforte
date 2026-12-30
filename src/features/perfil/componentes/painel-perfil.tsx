@@ -58,7 +58,7 @@ export function PainelPerfil({ usuario }: { usuario: UsuarioPerfil }) {
     const url = window.location.origin
     if (navigator.share) {
       navigator
-        .share({ title: 'Bússola', text: mensagemCompartilhar(url), url })
+        .share({ title: 'Tríade', text: mensagemCompartilhar(url), url })
         .catch(() => undefined)
     } else {
       window.open(linkWhatsApp(url), '_blank', 'noopener')
@@ -141,7 +141,7 @@ export function PainelPerfil({ usuario }: { usuario: UsuarioPerfil }) {
 
           <Secao titulo="Compartilhar o app" icone={Share2}>
             <p className="text-muted-foreground text-sm">
-              Mande o link do Bússola para alguém da equipe.
+              Mande o link da Tríade para alguém da equipe.
             </p>
             <div className="flex flex-wrap gap-2">
               <Button size="sm" onClick={compartilhar}>

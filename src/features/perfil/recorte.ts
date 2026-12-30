@@ -52,7 +52,7 @@ export function iniciais(nome: string) {
 
 /** Mensagem para compartilhar o app (WhatsApp ou o compartilhar do celular). */
 export function mensagemCompartilhar(url: string) {
-  return `Use o Bússola, o sistema da nossa corretora: ${url}`
+  return `Use a Tríade, o sistema da nossa corretora: ${url}`
 }
 
 export function linkWhatsApp(url: string) {

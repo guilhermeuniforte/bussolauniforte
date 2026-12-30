@@ -6,7 +6,7 @@ test('o app é instalável: manifest, ícones e service worker acessíveis sem l
   const manifest = await request.get('/manifest.webmanifest')
   expect(manifest.ok()).toBe(true)
   const dados = await manifest.json()
-  expect(dados).toMatchObject({ name: 'Bússola', display: 'standalone', lang: 'pt-BR' })
+  expect(dados).toMatchObject({ name: 'Tríade', display: 'standalone', lang: 'pt-BR' })
   for (const icone of dados.icons) {
     expect((await request.get(icone.src)).ok()).toBe(true)
   }
@@ -20,7 +20,7 @@ test('a página sem internet e a de instalação abrem sem login', async ({ page
   await page.goto('/offline')
   await expect(page.getByRole('heading', { name: 'Sem internet' })).toBeVisible()
   await page.goto('/instalar')
-  await expect(page.getByRole('heading', { name: 'Instalar a Bússola' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Instalar a Tríade' })).toBeVisible()
   // Cada aparelho vê as instruções da sua plataforma (iPhone ou Android/computador).
   await expect(page.getByText(/Adicionar à (Tela de Início|tela inicial)/).first()).toBeVisible()
 })

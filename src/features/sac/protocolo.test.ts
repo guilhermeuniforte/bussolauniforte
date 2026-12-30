@@ -262,7 +262,7 @@ describe('conversão dos relatórios', () => {
     })
   })
 
-  it('documentos (429): corretores com percentual e quem é da Bússola', () => {
+  it('documentos (429): corretores com percentual e quem é da Tríade', () => {
     const cab = [
       'Cliente',
       'CpfCnpj',

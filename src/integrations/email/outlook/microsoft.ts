@@ -3,7 +3,7 @@ import { createHash, randomBytes } from 'node:crypto'
 import { envServidor } from '@/lib/env'
 
 /** Permissões pedidas no login (delegadas): calendário e leitura dos e-mails (Módulo 13.1). */
-// Só a agenda: desde o Módulo 50 (D190) a Bússola não lê e-mails.
+// Só a agenda: desde o Módulo 50 (D190) a Tríade não lê e-mails.
 export const ESCOPOS = 'offline_access User.Read Calendars.ReadWrite'
 /** Cookie temporário (10 min) com o estado e o verificador PKCE do login. */
 export const COOKIE_OUTLOOK = 'bussola_outlook_login'

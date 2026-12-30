@@ -55,7 +55,7 @@ export function InstrucoesInstalar() {
   }, [])
 
   if (instalado) {
-    return <Alert tom="sucesso">A Bússola já está instalada neste aparelho.</Alert>
+    return <Alert tom="sucesso">A Tríade já está instalada neste aparelho.</Alert>
   }
 
   return (
@@ -77,7 +77,7 @@ export function InstrucoesInstalar() {
         <section className="space-y-3">
           <h2 className="text-foreground font-semibold">iPhone e iPad (Safari)</h2>
           <ol className="space-y-3">
-            <Passo n={1}>Abra a Bússola no Safari.</Passo>
+            <Passo n={1}>Abra a Tríade no Safari.</Passo>
             <Passo n={2}>
               Toque em <Share className="inline size-4" aria-label="Compartilhar" />{' '}
               <strong>Compartilhar</strong>.

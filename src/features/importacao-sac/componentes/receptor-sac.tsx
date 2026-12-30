@@ -60,7 +60,7 @@ export function ReceptorSac({ apolices, tipos, espaco, hashes, usaR2 }: Props) {
       if (!v.success) return { situacao: 'erro', motivo: 'mensagem inválida' }
       const m = v.data
       const ap = porId.current.get(m.apoliceId)
-      if (!ap) return { situacao: 'erro', motivo: 'apólice não encontrada na Bússola' }
+      if (!ap) return { situacao: 'erro', motivo: 'apólice não encontrada na Tríade' }
       // O SacWeb devolve tudo como application/octet-stream; o Storage só aceita os tipos liberados.
       const blob = new Blob([m.arquivo], { type: tipoMime(m.nomeArquivo, '') || m.arquivo.type })
       const mime = tipoMime(m.nomeArquivo, '')
@@ -73,7 +73,7 @@ export function ReceptorSac({ apolices, tipos, espaco, hashes, usaR2 }: Props) {
       if (st.usado + blob.size > limite * (usaR2 ? 0.97 : 0.9))
         return { situacao: 'pulado', motivo: 'espaço grátis esgotado' }
       const hash = await calcularHash(blob)
-      if (st.hashes.has(hash)) return { situacao: 'pulado', motivo: 'já está na Bússola' }
+      if (st.hashes.has(hash)) return { situacao: 'pulado', motivo: 'já está na Tríade' }
       const documentoId = crypto.randomUUID()
       const envio = await enviarArquivo(
         caminhoDocumento(ap.clienteId, documentoId, 1, m.nomeArquivo),
@@ -172,7 +172,7 @@ export function ReceptorSac({ apolices, tipos, espaco, hashes, usaR2 }: Props) {
       </Alert>
       <dl className="grid grid-cols-2 gap-3 sm:grid-cols-5">
         {[
-          ['Apólices na Bússola', String(apolices.length)],
+          ['Apólices na Tríade', String(apolices.length)],
           ['Anexados', String(contagem.enviados)],
           ['Pulados', String(contagem.pulados)],
           ['Erros', String(contagem.erros)],

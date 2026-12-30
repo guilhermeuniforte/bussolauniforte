@@ -1,4 +1,4 @@
-# Bússola — instruções do projeto
+# Tríade (antiga Bússola) — instruções do projeto
 
 Leia este arquivo e os arquivos em `docs/` antes de qualquer tarefa. A memória do projeto fica
 no repositório, não na conversa.
@@ -7,7 +7,7 @@ no repositório, não na conversa.
 
 ## O que é
 
-ERP + CRM de uma corretora de seguros que trabalha em co-corretagem com a Uniforte Seguros.
+ERP + CRM (nome na tela: **Tríade**, D192) de uma corretora de seguros que trabalha em co-corretagem com a Uniforte Seguros.
 Cobre todos os ramos de seguro (transporte/cargas, auto, caminhão, frota, vida, vida em grupo,
 residencial, empresarial, RC, garantia, garantia aduaneira, viagem etc.).
 
@@ -23,8 +23,8 @@ residencial, empresarial, RC, garantia, garantia aduaneira, viagem etc.).
   sempre liberam; restringir no futuro é mudar só essas funções. Compromissos particulares da
   agenda também são vistos por todos, com a marca "Compromisso particular"; só o dono altera ou
   exclui (D172, 15/12/2026, substitui a regra antiga de "só o dono vê").
-- **Endereço de produção:** https://app.bussolaseguros.workers.dev (Cloudflare Workers,
-  sem domínio próprio). Homologação: https://homolog.bussolaseguros.workers.dev.
+- **Endereço de produção:** https://app.triadeseg.workers.dev (Cloudflare Workers,
+  sem domínio próprio). Homologação: https://homolog.triadeseg.workers.dev.
 - **Dados iniciais:** não há migração da Bússola antiga. Apólices existentes vêm da planilha do
   sistema da Uniforte (Configurações → Importar planilha, Módulo 21, D129).
 

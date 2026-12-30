@@ -17,7 +17,7 @@ function lerFechado() {
 }
 
 /**
- * No Início: quem usa a Bússola como app (instalada) e ainda não ligou as notificações vê o convite
+ * No Início: quem usa a Tríade como app (instalada) e ainda não ligou as notificações vê o convite
  * para ativar os lembretes. No iPhone sem o app instalado, explica como instalar.
  */
 export function AvisoAtivarLembretes() {
@@ -59,7 +59,7 @@ export function AvisoAtivarLembretes() {
         setSituacao(null)
       } else if (r.situacao === 'bloqueado') {
         toast.error(
-          'As notificações estão bloqueadas para a Bússola. Libere nas configurações do aparelho.',
+          'As notificações estão bloqueadas para a Tríade. Libere nas configurações do aparelho.',
         )
       }
     })
@@ -77,7 +77,7 @@ export function AvisoAtivarLembretes() {
             <p className="font-medium">Quer receber os lembretes das reuniões no iPhone?</p>
             <p className="text-muted-foreground">
               Instale o app: no Safari, toque em Compartilhar → “Adicionar à Tela de Início” (iOS
-              16.4 ou mais novo), abra a Bússola por lá e ative os lembretes.
+              16.4 ou mais novo), abra a Tríade por lá e ative os lembretes.
             </p>
           </>
         ) : (

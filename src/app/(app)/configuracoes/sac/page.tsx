@@ -57,7 +57,7 @@ async function Conteudo({ searchParams }: { searchParams: Params }) {
             </li>
             <li>Entre no SacWeb com seu usuário.</li>
             <li>
-              Com o SacWeb aberto, clique no favorito <b>Atualizar do SAC</b>. A Bússola abre numa
+              Com o SacWeb aberto, clique no favorito <b>Atualizar do SAC</b>. A Tríade abre numa
               aba ao lado e recebe{' '}
               {periodo.completa
                 ? 'tudo desde 01/01/2025 (primeira carga, demora)'
@@ -76,7 +76,7 @@ async function Conteudo({ searchParams }: { searchParams: Params }) {
             <h2 className="font-semibold">Apólices do SAC que não entraram</h2>
             {(pendentes.sem_seguradora?.length ?? 0) > 0 && (
               <p>
-                Seguradora sem correspondente na Bússola: {pendentes.sem_seguradora?.join(', ')}.
+                Seguradora sem correspondente na Tríade: {pendentes.sem_seguradora?.join(', ')}.
                 Cadastre em Cadastros → Seguradoras.
               </p>
             )}

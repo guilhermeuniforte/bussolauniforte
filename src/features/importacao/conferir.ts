@@ -323,12 +323,12 @@ export function conferir(
       return { ...base, situacao: 'fora', item: null }
     }
     if (l.consorcio) {
-      motivos.push('Consórcios e créditos não entram mais na Bússola (Módulo 50).')
+      motivos.push('Consórcios e créditos não entram mais na Tríade (Módulo 50).')
       return { ...base, situacao: 'fora', item: null }
     }
     if (!l.inicio || !l.fim) motivos.push('Planilha sem início ou fim de vigência.')
 
-    // Corretores: os da Bússola entram; "parceiro" soma na parte da Uniforte.
+    // Corretores: os da Tríade entram; "parceiro" soma na parte da Uniforte.
     const corretores: ItemImportacao['corretores'] = []
     const semUsuario: string[] = []
     let pendenteCorretor = false
@@ -350,10 +350,10 @@ export function conferir(
         else corretores.push({ corretor_id: r.destino_id, percentual })
       }
     })
-    if (pendenteCorretor) motivos.push('Corretor da planilha sem correspondente na Bússola.')
+    if (pendenteCorretor) motivos.push('Corretor da planilha sem correspondente na Tríade.')
     const somaCorretores = r2(corretores.reduce((s, c) => s + c.percentual, 0))
     if (!pendenteCorretor && !corretores.length) {
-      motivos.push('Nenhum corretor desta linha tem usuário na Bússola.')
+      motivos.push('Nenhum corretor desta linha tem usuário na Tríade.')
     }
     if (somaCorretores > 100) motivos.push('A divisão dos corretores passa de 100%.')
     const percentualParceiro = r2(100 - somaCorretores)
@@ -376,7 +376,7 @@ export function conferir(
     if (!cliente.documento) avisos.push('Cliente sem CPF/CNPJ na planilha.')
 
     const obsSemUsuario = semUsuario.length
-      ? ` Corretores sem usuário na Bússola (parte somada à Uniforte): ${semUsuario.join(', ')}.`
+      ? ` Corretores sem usuário na Tríade (parte somada à Uniforte): ${semUsuario.join(', ')}.`
       : ''
 
     let item: ItemImportacao | null = null

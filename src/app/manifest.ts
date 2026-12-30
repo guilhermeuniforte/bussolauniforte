@@ -2,8 +2,8 @@ import type { MetadataRoute } from 'next'
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'Bússola',
-    short_name: 'Bússola',
+    name: 'Tríade',
+    short_name: 'Tríade',
     description: 'Gestão da corretora: clientes, apólices, renovações e comissões.',
     lang: 'pt-BR',
     start_url: '/',
