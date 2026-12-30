@@ -21,7 +21,7 @@ export function MolduraAutenticacao({
             alt="Tríade"
             width={160}
             height={206}
-            className="mx-auto mb-6 h-auto w-40"
+            className="mx-auto mb-6 h-auto w-44 rounded-2xl bg-white p-2"
             priority
           />
           <h1 className="text-foreground text-xl font-semibold">{titulo}</h1>
