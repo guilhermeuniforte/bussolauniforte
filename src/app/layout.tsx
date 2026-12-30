@@ -8,11 +8,11 @@ import './globals.css'
 export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
-  title: { default: 'Bússola', template: '%s · Bússola' },
+  title: { default: 'Tríade', template: '%s · Tríade' },
   description: 'Gestão da corretora: clientes, apólices, renovações e comissões.',
-  applicationName: 'Bússola',
+  applicationName: 'Tríade',
   robots: { index: false, follow: false },
-  appleWebApp: { capable: true, title: 'Bússola', statusBarStyle: 'black-translucent' },
+  appleWebApp: { capable: true, title: 'Tríade', statusBarStyle: 'black-translucent' },
   formatDetection: { telephone: false },
 }
 

@@ -391,3 +391,8 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
 - No 2º bloco da carga inicial (jul–dez/2025) a sincronização estourou o tempo limite de 8 s do banco.
 - Migration `sac_desempenho`: índices pela numeração normalizada nas tabelas do SAC e a sincronização
   só altera apólice/divisão de corretores quando algo mudou (menos escrita e menos auditoria).
+
+### Módulo 52 — nome Tríade, logo e endereço novo (30/12/2026, D192)
+
+- Nome "Tríade" em todas as telas, e-mails, Jarvis, app instalado e notificações; logo novo no menu e no login; ícones do app.
+- Endereço: `app.triadeseg.workers.dev` (subdomínio da conta Cloudflare trocado). Atualizados código, Supabase Auth (URLs) e o cofre `url_app`.

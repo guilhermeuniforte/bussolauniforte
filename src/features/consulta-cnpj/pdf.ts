@@ -50,7 +50,7 @@ export async function consultaCnpjPdf(
   const doc = await PDFDocument.create()
   doc.registerFontkit(fontkit)
   doc.setTitle(`Consulta CNPJ ${formatarCnpj(cnpj)} — ${d.razaoSocial}`)
-  doc.setAuthor('Bússola · Uniforte Seguros')
+  doc.setAuthor('Tríade · Uniforte Seguros')
   const b = (s: string) => Uint8Array.from(Buffer.from(s, 'base64'))
   const f: Fontes = {
     regular: await doc.embedFont(b(poppinsRegular), { subset: true }),

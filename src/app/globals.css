@@ -8,7 +8,7 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * Identidade visual da Bússola (paleta inspirada no site da Uniforte, sem a marca dela).
+ * Identidade visual da Tríade (paleta inspirada no site da Uniforte, sem a marca dela).
  * Laranja só na ação principal da tela e em um destaque por painel; o marinho carrega o resto.
  */
 :root {

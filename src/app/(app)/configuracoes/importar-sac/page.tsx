@@ -19,7 +19,7 @@ export default function PaginaImportarSac() {
     <div className="max-w-5xl space-y-6">
       <CabecalhoPagina
         titulo="Anexos do SAC"
-        descricao="Recebe os anexos das apólices baixados do SacWeb e anexa cada um na apólice da Bússola."
+        descricao="Recebe os anexos das apólices baixados do SacWeb e anexa cada um na apólice da Tríade."
       />
       <Suspense fallback={<CarregandoLista linhas={3} />}>
         <Receptor />

@@ -9,7 +9,7 @@ async function buscarJson(url: string, ms = 8000): Promise<Record<string, unknow
   try {
     const r = await fetch(url, {
       signal: AbortSignal.timeout(ms),
-      headers: { accept: 'application/json', 'user-agent': 'Bussola-Uniforte/1.0' },
+      headers: { accept: 'application/json', 'user-agent': 'Triade-Uniforte/1.0' },
       cache: 'no-store',
     })
     if (!r.ok) return null

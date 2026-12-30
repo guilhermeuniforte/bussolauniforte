@@ -1,6 +1,6 @@
 {
   // Cloudflare Workers (Módulo 49, D189). Publicado pelo GitHub Actions (.github/workflows/publicar.yml):
-  // branches → homolog, main → app (subdomínio bussolaseguros.workers.dev). As variáveis secretas ficam no painel da
+  // branches → homolog, main → app (subdomínio triadeseg.workers.dev). As variáveis secretas ficam no painel da
   // Cloudflare (Workers → <worker> → Settings → Variables and Secrets); keep_vars preserva o que
   // foi cadastrado lá a cada publicação.
   "$schema": "node_modules/wrangler/config-schema.json",

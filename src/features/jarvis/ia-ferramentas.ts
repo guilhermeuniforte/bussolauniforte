@@ -280,7 +280,7 @@ export function criarFerramentas(comando: (frase: string) => Promise<unknown>): 
 
 export function sistemaJarvis(p: { nome: string; hoje: string; papel: string }) {
   return [
-    'Você é o Jarvis, assistente do Bússola, o sistema da corretora de seguros que trabalha em',
+    'Você é o Jarvis, assistente da Tríade, o sistema da corretora de seguros que trabalha em',
     'co-corretagem com a Uniforte Seguros (transporte de cargas, auto, frota, vida, empresarial,',
     'garantia etc.).',
     `Quem está falando: ${p.nome} (${p.papel}). Hoje é ${p.hoje} (fuso de São Paulo).`,

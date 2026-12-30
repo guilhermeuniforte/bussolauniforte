@@ -1,6 +1,6 @@
 // Módulo 51 (D191) — "Atualizar do SAC". Roda na aba do SacWeb já logada (pelo favorito ou colado
 // pelo Claude). Emite os relatórios do "Meus Relatórios", lê o Excel aqui mesmo (sem baixar nada no
-// computador), separa as linhas dos nossos corretores e manda para a aba da Bússola
+// computador), separa as linhas dos nossos corretores e manda para a aba da Tríade
 // (/configuracoes/sac), que grava com a sessão de quem está logado.
 // Só emite relatórios: nunca aciona excluir, duplicar, alterar, enviar ou sair.
 ;(() => {
@@ -40,7 +40,7 @@
     'background:#26265B;color:#fff;font:13px/1.4 Poppins,Arial,sans-serif;padding:12px 14px;' +
     'border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.3)'
   painel.innerHTML =
-    '<b style="color:#FE5C01">Bússola</b> · Atualizar do SAC ' +
+    '<b style="color:#FE5C01">Tríade</b> · Atualizar do SAC ' +
     '<button style="float:right;background:none;border:0;color:#fff;cursor:pointer">✕</button>' +
     '<div data-log style="margin-top:8px"></div>'
   painel.querySelector('button').onclick = () => {
@@ -56,7 +56,7 @@
     if (S.janela) S.janela.postMessage({ tipo: 'log', texto }, BUSSOLA)
   }
 
-  // ---- conversa com a aba da Bússola ----
+  // ---- conversa com a aba da Tríade ----
   const esperando = new Map()
   let config = null
   window.addEventListener('message', (e) => {
@@ -75,7 +75,7 @@
     new Promise((ok) => {
       const t = setTimeout(() => {
         esperando.delete(id)
-        ok({ ok: false, motivo: 'sem resposta da Bússola' })
+        ok({ ok: false, motivo: 'sem resposta da Tríade' })
       }, ms)
       esperando.set(id, (m) => {
         clearTimeout(t)
@@ -248,7 +248,7 @@
 
   // ---- roteiro ----
   async function rodar() {
-    S.mostrar('Abrindo a Bússola…')
+    S.mostrar('Abrindo a Tríade…')
     const extra = window.__bussolaPeriodo
       ? '&inicio=' + window.__bussolaPeriodo.inicio + '&fim=' + window.__bussolaPeriodo.fim
       : ''
@@ -258,7 +258,7 @@
       await espera(1000)
     }
     if (!config) {
-      S.mostrar('A Bússola não respondeu. Entre na Bússola nesta mesma janela e clique de novo.')
+      S.mostrar('A Tríade não respondeu. Entre na Tríade nesta mesma janela e clique de novo.')
       S.rodando = false
       return
     }
@@ -332,7 +332,7 @@
       S.rodando = false
       return
     }
-    S.mostrar('Ligando clientes e apólices na Bússola…')
+    S.mostrar('Ligando clientes e apólices na Tríade…')
     const fim = await aguardar(
       'concluido',
       () => S.janela.postMessage({ tipo: 'fim' }, BUSSOLA),

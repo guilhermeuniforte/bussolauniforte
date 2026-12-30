@@ -67,7 +67,7 @@ export function AtivarPush() {
       {situacao === 'instalar-iphone' && (
         <Alert tom="info">
           No iPhone, as notificações só funcionam com o app instalado: no Safari, toque em
-          Compartilhar → “Adicionar à Tela de Início”, abra a Bússola por lá e volte aqui.
+          Compartilhar → “Adicionar à Tela de Início”, abra a Tríade por lá e volte aqui.
         </Alert>
       )}
       {situacao === 'sem-suporte' && (
@@ -77,7 +77,7 @@ export function AtivarPush() {
       )}
       {situacao === 'bloqueado' && (
         <Alert tom="atencao">
-          As notificações estão bloqueadas para a Bússola neste navegador. Libere nas configurações
+          As notificações estão bloqueadas para a Tríade neste navegador. Libere nas configurações
           do site (ícone do cadeado ao lado do endereço) e recarregue a página.
         </Alert>
       )}

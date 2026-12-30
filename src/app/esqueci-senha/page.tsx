@@ -15,7 +15,7 @@ export default function PaginaEsqueciSenha() {
         </p>
         <ol className="text-muted-foreground list-decimal space-y-1 pl-5">
           <li>Peça ao Guilherme um link de redefinição de senha.</li>
-          <li>Abra o link no aparelho em que você usa a Bússola.</li>
+          <li>Abra o link no aparelho em que você usa a Tríade.</li>
           <li>Crie a nova senha e pronto.</li>
         </ol>
         <p className="text-muted-foreground">

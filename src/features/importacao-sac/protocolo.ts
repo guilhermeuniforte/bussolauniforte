@@ -1,6 +1,6 @@
 // Módulo 46 — Importação dos anexos do SacWeb (D185).
 // A aba do SacWeb (logada pelo usuário) baixa os anexos e manda cada arquivo, por postMessage, para a
-// aba receptora da Bússola, que grava no Storage com a sessão do usuário. Funções puras, para testar.
+// aba receptora da Tríade, que grava no Storage com a sessão do usuário. Funções puras, para testar.
 import { z } from 'zod'
 
 export const ORIGEM_SAC = 'https://datasetparceiros.com.br'
@@ -35,7 +35,7 @@ const PALAVRAS_VAZIAS = new Set([
   '-',
 ])
 
-/** A seguradora da Bússola ("PORTO SEGURO") corresponde à opção do SAC ("PORTO SEGURO CIA")? */
+/** A seguradora da Tríade ("PORTO SEGURO") corresponde à opção do SAC ("PORTO SEGURO CIA")? */
 export function seguradoraCorresponde(nomeBussola: string, opcaoSac: string) {
   const b = semAcento(nomeBussola)
     .split(/\s+/)

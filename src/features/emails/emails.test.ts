@@ -87,7 +87,7 @@ describe('resumo diário', () => {
       [{ id: 't1', titulo: 'Ligar para cliente', hora: '09:30:00', cliente: 'Cliente A' }],
       2,
     )
-    expect(m.assunto).toBe('Resumo do dia 10/12/2026 — Bússola')
+    expect(m.assunto).toBe('Resumo do dia 10/12/2026 — Tríade')
     expect(m.texto).toContain('Bom dia, Francisco!')
     expect(m.texto).toContain('14:00 — Visita')
     expect(m.texto).toContain('09:30 — Ligar para cliente')

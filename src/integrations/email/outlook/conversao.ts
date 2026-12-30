@@ -1,7 +1,7 @@
 /**
- * Conversão entre compromissos da Bússola e eventos do Outlook (Microsoft Graph).
- * Datas: a Bússola guarda timestamptz; o Graph recebe e devolve em UTC (Prefer: outlook.timezone="UTC").
- * Dia inteiro: na Bússola vai de 00:00 a 23:59 (Brasília); no Outlook, de 00:00 do dia ao 00:00 do dia
+ * Conversão entre compromissos da Tríade e eventos do Outlook (Microsoft Graph).
+ * Datas: a Tríade guarda timestamptz; o Graph recebe e devolve em UTC (Prefer: outlook.timezone="UTC").
+ * Dia inteiro: na Tríade vai de 00:00 a 23:59 (Brasília); no Outlook, de 00:00 do dia ao 00:00 do dia
  * seguinte ao último (fim exclusivo).
  */
 
@@ -154,7 +154,7 @@ export function completarComSerie(e: EventoGraph, serie: Partial<EventoGraph> | 
 
 /**
  * Lembrete do Outlook (minutos antes). Sem a informação no evento, não mexe no lembrete da
- * Bússola; lembrete desligado no Outlook = sem lembrete.
+ * Tríade; lembrete desligado no Outlook = sem lembrete.
  */
 export function lembreteDoEvento(e: EventoGraph): { lembrete_minutos?: number | null } {
   if (e.isReminderOn === undefined) return {}
@@ -163,7 +163,7 @@ export function lembreteDoEvento(e: EventoGraph): { lembrete_minutos?: number | 
   return { lembrete_minutos: Number.isFinite(min) ? Math.min(Math.max(min, 0), 10080) : 15 }
 }
 
-/** Evento do Outlook → dados para aplicar na Bússola. */
+/** Evento do Outlook → dados para aplicar na Tríade. */
 export function deEventoGraph(e: EventoGraph): EventoAplicar {
   if (e['@removed'] || !e.start || !e.end) return { id_externo: e.id, removido: true }
   let inicio: string

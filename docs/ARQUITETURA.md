@@ -35,7 +35,7 @@
 
 ## Ambientes e deploy
 
-- **Branch `main`** → produção (app.bussolaseguros.workers.dev + Supabase `bussola-v2-prod`).
+- **Branch `main`** → produção (app.triadeseg.workers.dev + Supabase `bussola-v2-prod`).
 - **Outras branches** → Worker de homologação (homolog) apontando para o Supabase `bussola-v2-homolog`
   (dados fictícios).
 - **Migrations:** criadas em `supabase/migrations/`, testadas na homologação, aplicadas em

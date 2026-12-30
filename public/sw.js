@@ -1,5 +1,5 @@
 /*
- * Service worker da Bússola.
+ * Service worker da Tríade.
  * - Abre rápido: guarda só arquivos estáticos (JS/CSS do build, ícones, fontes).
  * - Sem internet: mostra a página /offline.
  * - NUNCA guarda páginas com dados nem respostas de API/Supabase (LGPD: nada de cliente no aparelho).
@@ -76,10 +76,10 @@ self.addEventListener('push', (evento) => {
   try {
     dados = evento.data ? evento.data.json() : {}
   } catch {
-    dados = { titulo: 'Bússola', mensagem: evento.data ? evento.data.text() : '' }
+    dados = { titulo: 'Tríade', mensagem: evento.data ? evento.data.text() : '' }
   }
   evento.waitUntil(
-    self.registration.showNotification(dados.titulo || 'Bússola', {
+    self.registration.showNotification(dados.titulo || 'Tríade', {
       body: dados.mensagem || '',
       icon: '/icons/icone-192.png',
       badge: '/icons/icone-192.png',

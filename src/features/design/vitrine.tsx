@@ -156,7 +156,7 @@ export function Vitrine({ temaInicial }: { temaInicial: Tema }) {
     <div className="space-y-6">
       <CabecalhoPagina
         titulo="Componentes"
-        descricao="Vitrine do visual da Bússola. Dados fictícios; nada aqui é salvo."
+        descricao="Vitrine do visual da Tríade. Dados fictícios; nada aqui é salvo."
         acoes={
           <>
             <Button variant="contorno">

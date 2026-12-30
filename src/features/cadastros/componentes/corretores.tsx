@@ -19,7 +19,7 @@ function FormularioCorretor({ corretor }: { corretor?: LinhaCorretor }) {
       entidade="corretores"
       id={corretor?.id}
       titulo={corretor ? `Editar ${corretor.nome}` : 'Novo corretor'}
-      descricao="Corretor que atende clientes. Quem não usa a Bússola entra só aqui, sem usuário."
+      descricao="Corretor que atende clientes. Quem não usa a Tríade entra só aqui, sem usuário."
       gatilho={
         corretor ? (
           <Button size="sm" variant="fantasma" aria-label={`Editar ${corretor.nome}`}>
@@ -82,7 +82,7 @@ export function ListaCorretores({
     { chave: 'nome', titulo: 'Corretor', valor: (c) => c.nome, ordenavel: true },
     {
       chave: 'usuario',
-      titulo: 'Usuário da Bússola',
+      titulo: 'Usuário da Tríade',
       valor: (c) => c.usuario ?? 'Sem usuário',
       celula: (c) =>
         c.usuario ? c.usuario : <span className="text-muted-foreground">Sem usuário</span>,

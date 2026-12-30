@@ -32,10 +32,10 @@ const precisaReconectar = (e: unknown) =>
   (e.codigo === 'invalid_grant' || e.codigo === 'interaction_required' || e.status === 401)
 
 /**
- * Sincroniza o calendário de um usuário: primeiro envia o que mudou na Bússola (criar, alterar,
+ * Sincroniza o calendário de um usuário: primeiro envia o que mudou na Tríade (criar, alterar,
  * cancelar, excluir), depois recebe o que mudou no Outlook (delta). Usa a chave secreta: só para
  * rotinas do sistema, nunca para a IA. Desde o Módulo 50 (D190) o Outlook serve só para a agenda:
- * a Bússola não lê mais e-mails.
+ * a Tríade não lê mais e-mails.
  */
 export async function sincronizarUsuario(
   usuarioId: string,
@@ -52,7 +52,7 @@ export async function sincronizarUsuario(
 
   try {
     const token = (await tokensDoUsuario(db, usuarioId)).access_token
-    // 1) Exclusões feitas na Bússola.
+    // 1) Exclusões feitas na Tríade.
     const { data: exclusoes } = await db
       .from('outlook_exclusoes')
       .select('id, id_externo')
@@ -68,7 +68,7 @@ export async function sincronizarUsuario(
       resultado.apagados++
     }
 
-    // 2) Compromissos criados/alterados/cancelados na Bússola.
+    // 2) Compromissos criados/alterados/cancelados na Tríade.
     const { data: pendentes } = await db.rpc('outlook_pendentes', { p_usuario: usuarioId })
     for (const c of (pendentes ?? []) as CompromissoSinc[]) {
       if (c.cancelado) {
