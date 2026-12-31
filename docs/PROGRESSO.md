@@ -396,3 +396,5 @@ Legenda: ✅ concluído · 🔨 em andamento · ⏳ a fazer · ⛔ fora do escop
 
 - Nome "Tríade" em todas as telas, e-mails, Jarvis, app instalado e notificações; logo novo no menu e no login; ícones do app.
 - Endereço: `app.triadeseg.workers.dev` (subdomínio da conta Cloudflare trocado). Atualizados código, Supabase Auth (URLs) e o cofre `url_app`.
+
+- 31/12/2026: logo trocado pela versão sem âncora (letras vazadas), em todas as telas e ícones.
