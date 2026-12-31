@@ -20,7 +20,7 @@ export function MolduraAutenticacao({
             src="/marca/triade-logo.png"
             alt="Tríade"
             width={160}
-            height={206}
+            height={160}
             className="mx-auto mb-6 h-auto w-44 rounded-2xl bg-white p-2"
             priority
           />
